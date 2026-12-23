@@ -4,7 +4,7 @@
 检查项：
 1. 代码中静态引用的全部 assets/** 文件及动态前缀拼接音频/贴图均存在且非空；
 2. assets/art/*.clip XML 指向的纹理 PNG 存在且非空，代码引用的图集帧名全部存在于对应 .clip 中；
-3. 全仓库 init.ts 与 Script/watch/**/*.ts（含模板字符串）中出现的全部非 ASCII 界面字与符号
+3. Web 页面、样式与脚本，以及旧版源码存在时的 init.ts 与 Script/watch/**/*.ts（含模板字符串）中出现的全部非 ASCII 界面字与符号
    均被正文宋体字库 lxgw-neo-zhisong.ttf 覆盖（0 缺字），且 banner/title 静态字被龙藏体覆盖；
 4. Script/watch/** 下不存在裸 require("watch.*") 导致双加载。
 """
@@ -143,7 +143,11 @@ def check_font_coverage() -> tuple[int, list[str]]:
     brush_path = ROOT / "assets" / "font" / "longcang-brush.ttf"
     brush_cmap = read_ttf_cmap(brush_path) if brush_path.is_file() else set()
 
-    ui_chars: set[str] = set()
+    ui_chars = {
+        ch for path in (ROOT / "Web").rglob("*")
+        if path.suffix in {".html", ".css", ".js"}
+        for ch in path.read_text(encoding="utf-8") if ord(ch) >= 0x80
+    }
     banner_chars: set[str] = set()
     targets = [
         ROOT / "init.ts",

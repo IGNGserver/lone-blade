@@ -1,7 +1,6 @@
 using System;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Westward
@@ -25,26 +24,20 @@ namespace Westward
     {
         public static void Build()
         {
-            if (Application.unityVersion != "6000.0.65f1" ||
+            if (Application.unityVersion != "6000.7.1f1" ||
                 EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL ||
                 !BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
-                throw new InvalidOperationException("Use Unity 6000.0.65f1 with Web Build Support.");
+                throw new InvalidOperationException("Use Unity 6000.7.1f1 with Web Build Support.");
 
-            const string entry = "Assets/Watch.unity";
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var player = new GameObject("Watch", typeof(WatchPlayer));
-            // Include the default sprite material in the build for pooled renderers.
-            player.AddComponent<SpriteRenderer>().enabled = false;
-            if (!EditorSceneManager.SaveScene(scene, entry))
-                throw new InvalidOperationException("Cannot create entry scene.");
+            NativeScene.Validate();
 
-            PlayerSettings.productName = "Westward Watch";
+            PlayerSettings.productName = "孤锋出关";
             PlayerSettings.companyName = "IGNGserver";
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
             PlayerSettings.WebGL.threadsSupport = false;
             PlayerSettings.runInBackground = false;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-                target = BuildTarget.WebGL, scenes = new[] { entry },
+                target = BuildTarget.WebGL, scenes = new[] { NativeScene.Entry },
                 locationPathName = Environment.GetEnvironmentVariable("WATCH_OUTPUT"),
                 options = BuildOptions.None
             });

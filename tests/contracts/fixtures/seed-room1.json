@@ -1,0 +1,9 @@
+{
+  "Seed": 20261222, "Revision": 1, "Room": 1, "Tier": 0, "Mode": 0, "Cycle": 0,
+  "Expected": {
+    "TemplateId": 1, "ChunkIds": [1, 2, 3], "PropIds": [],
+    "Packets": [[1], [2], [1, 2]], "TotalEnemyHp": 140,
+    "FirstGunnerX": 315, "FirstLockTick": 30, "FirstResolveTick": 96,
+    "DraftCardIds": [2, 5, 4]
+  }
+}

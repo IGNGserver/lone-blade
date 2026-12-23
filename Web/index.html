@@ -3,30 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>向西守望 · 城门夜战</title>
+  <title>孤锋出关</title>
   <link rel="stylesheet" href="watch.css">
 </head>
 <body>
   <main>
     <div id="field">
-      <canvas id="game" width="640" height="360" tabindex="-1" aria-label="向西守望"></canvas>
+      <canvas id="game" width="640" height="360" tabindex="-1" aria-label="孤锋出关"></canvas>
       <header hidden>
         <section id="stats">
-          <div><strong>周戍</strong> <span id="hp"></span></div>
+          <div>体力　<span id="hp"></span></div>
           <div id="life"><i></i></div>
-          <div id="ammo"></div>
+          <div id="ammo" role="img"></div>
         </section>
         <section id="mission">
           <b id="objective"></b>
           <span id="detail"></span>
+          <div id="boss" hidden><span></span><i></i></div>
+          <div id="counter" role="status" aria-label="反击就绪，开火造成双倍伤害" hidden><span aria-hidden="true"></span><i></i></div>
         </section>
+        <div id="mobility"><b id="rollState"></b><div id="kills"></div><div id="seals" role="status"></div></div>
+        <button id="pause" data-action="pause" aria-keyshortcuts="Escape" aria-label="暂停"><span></span></button>
       </header>
       <aside>
-        <div id="keys">A D 移动 · W S 闪避枪线<br>左键瞄射 · F 连射 · E 交互<br>空格翻滚 · Esc 暂停</div>
-        <div id="pad" hidden>左杆移动 · 右杆选向<br>RT 连射 · Y 交互<br>A 翻滚 · Start 暂停</div>
+        <div id="keys" hidden>WASD 移动　左键瞄射　F 连射　E 交互　空格翻滚　Esc 暂停</div>
+        <div id="pad" hidden>左杆移动　右杆选向　RT 连射　Y 交互　A 翻滚　Start 暂停</div>
       </aside>
+
+      <section id="menu" aria-labelledby="heading">
+        <div class="copy">
+          <small id="chapter">西门夜行</small>
+          <h1 id="heading">孤锋出关</h1>
+          <p id="message" role="status">正在点灯…</p>
+          <p id="record" hidden></p>
+          <div id="cards" role="group" aria-label="选择一张" hidden>
+            <button data-pick="1"><small></small><b></b><span></span></button>
+            <button data-pick="2"><small></small><b></b><span></span></button>
+            <button data-pick="3"><small></small><b></b><span></span></button>
+          </div>
+          <div id="commands">
+            <button id="go" data-action="use" hidden>出关</button>
+            <button id="alternate" hidden></button>
+          </div>
+          <p id="hint" hidden></p>
+        </div>
+        <a href="credits.html" target="_blank" rel="noopener">署名与源码</a>
+      </section>
+      <section id="paused" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+        <div class="copy">
+          <small id="pauseRoom"></small>
+          <h2 id="pauseTitle">暂时歇脚</h2>
+          <p id="pauseHint"></p>
+          <p id="pauseGuide"></p>
+          <button id="resume" data-action="pause" aria-keyshortcuts="Escape">继续</button>
+        </div>
+      </section>
+      <div id="settings" role="group" aria-label="辅助设置" hidden>
+        <label><input type="checkbox" name="mute">静音</label>
+        <label><input type="checkbox" name="reducedFlash">减少闪烁</label>
+        <label><input type="checkbox" name="noShake">关闭震屏</label>
+      </div>
+      <p id="mismatch" role="alert" hidden>界面版本不匹配，请刷新页面。</p>
     </div>
-    <button id="pause" data-action="pause" aria-label="暂停" hidden>Ⅱ</button>
     <div id="touch" hidden>
       <div id="stick" data-action="move" aria-label="虚拟摇杆"><i></i></div>
       <div id="actions">
@@ -35,17 +73,9 @@
         <button data-action="fire" id="fire">开火</button>
       </div>
     </div>
-    <section id="menu">
-      <div>
-        <small>向西守望　／　城门夜战</small>
-        <h1>向西守望</h1>
-        <p id="message" role="status">正在点灯…</p>
-        <button id="go" data-action="use" hidden>开始护送</button>
-        <p id="hint" hidden>按 E 或手柄 Y 确认</p>
-      </div>
-      <a href="credits.html" target="_blank" rel="noopener">局外人 OUTSIDER　·　署名与源码</a>
-    </section>
   </main>
+  <script src="profile.js"></script>
+  <script src="hud.js"></script>
   <script src="watch.js"></script>
   <script src="boot.js"></script>
 </body>

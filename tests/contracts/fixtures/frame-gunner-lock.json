@@ -1,0 +1,23 @@
+{
+  "Tick": 420, "Phase": "Combat", "Paused": false,
+  "Actors": [
+    {"Id": 1, "Kind": "Player", "Pose": "Aim", "Facing": 1, "X": 90, "Y": 306,
+     "Hp": 85, "MaxHp": 100, "PoseAgeTicks": 3, "Flags": 2},
+    {"Id": 2, "Kind": "Gunner", "Pose": "Windup", "Facing": -1, "X": 315, "Y": 306,
+     "Hp": 20, "MaxHp": 30, "PoseAgeTicks": 42, "Flags": 0}
+  ],
+  "ActorCount": 2,
+  "Attacks": [
+    {"Id": 41, "OwnerId": 2, "Kind": "GunLine",
+     "Bounds": {"X0": 25, "Y0": 298, "X1": 315, "Y1": 314},
+     "LockTicks": 66, "TicksToResolve": 24, "Stage": 0, "Flags": 3}
+  ],
+  "AttackCount": 1,
+  "Props": [
+    {"Id": 11, "Kind": "Wood", "State": "Cracked", "X": 160, "Y": 295,
+     "Durability": 2, "TicksRemaining": 0}
+  ],
+  "PropCount": 1,
+  "Exit": {"Id": 21, "X": 587, "Y": 306, "State": "Locked", "CanUse": false},
+  "Room": 2, "Kills": 9, "RemainingEnemies": 1, "BossHp": 0, "BossMaxHp": 0
+}

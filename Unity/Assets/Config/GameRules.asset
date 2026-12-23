@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfdcd4cde3594403ad49831acd643670, type: 3}
+  m_Name: GameRules
+  m_EditorClassIdentifier: Assembly-CSharp::Westward.Data.GameRulesAsset
+  Enemies: {fileID: 11400000, guid: 084b55038ae14453b5f1b799174549c3, type: 2}
+  Rooms: {fileID: 11400000, guid: 6744394ca36645e0815f9fbb3c16e821, type: 2}
+  Rewards: {fileID: 11400000, guid: 591235fe99c94b928c3424d5b0b9248a, type: 2}
+  Revision: 2
+  MaxHp: 100
+  Damage: 10
+  FireIntervalTicks: 19
+  ManualReloadTicks: 69
+  EmptyReloadTicks: 99
+  WalkSpeed: 125
+  DepthSpeed: 58
+  RollCooldownTicks: 81
+  NormalPct: 40
+  ElevatedPct: 60
+  TierRecoveryPct: 640000006400000055000000
+  ElevatedRoomIds: 05000000090000000c000000
+  Weapons:
+  - Id: 1
+    Damage: 10
+    FireIntervalTicks: 19
+    ManualReloadTicks: 69
+    EmptyReloadTicks: 99
+    NearX: 0
+    FarX: 640
+    FarDamage: 10
+  - Id: 2
+    Damage: 13
+    FireIntervalTicks: 19
+    ManualReloadTicks: 69
+    EmptyReloadTicks: 99
+    NearX: 100
+    FarX: 640
+    FarDamage: 8

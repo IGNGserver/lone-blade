@@ -1,0 +1,165 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e465c0c7c7394733904d7f5bc7f451b3, type: 3}
+  m_Name: RoomBook
+  m_EditorClassIdentifier: Assembly-CSharp::Westward.Data.RoomBookAsset
+  Rooms:
+  - Id: 1
+    District: 1
+    TemplateId: 1
+    ActiveTargetSeconds: 25
+    Fixed: 1
+    ChunkIds: 010000000200000003000000
+    Packets: 01000000020000000100000002000000
+    HazardIds:
+  - Id: 2
+    District: 1
+    TemplateId: 2
+    ActiveTargetSeconds: 35
+    Fixed: 0
+    ChunkIds: 04000000020000000c00000003000000
+    Packets: 010000000200000001000000020000000100000002000000
+    HazardIds:
+  - Id: 3
+    District: 1
+    TemplateId: 3
+    ActiveTargetSeconds: 42
+    Fixed: 0
+    ChunkIds: 010000000b00000005000000030000000d000000
+    Packets: 01000000020000000200000002000000010000000200000001000000
+    HazardIds:
+  - Id: 4
+    District: 1
+    TemplateId: 4
+    ActiveTargetSeconds: 50
+    Fixed: 0
+    ChunkIds: 0400000005000000030000000d000000
+    Packets: 010000000200000001000000020000000200000001000000020000000100000002000000
+    HazardIds:
+  - Id: 5
+    District: 2
+    TemplateId: 5
+    ActiveTargetSeconds: 44
+    Fixed: 1
+    ChunkIds: 0b0000000c00000003000000
+    Packets: 0300000001000000020000000300000002000000010000000200000001000000
+    HazardIds:
+  - Id: 6
+    District: 2
+    TemplateId: 6
+    ActiveTargetSeconds: 50
+    Fixed: 0
+    ChunkIds: 0400000006000000030000000d000000
+    Packets: 010000000200000003000000020000000100000002000000030000000200000001000000
+    HazardIds:
+  - Id: 7
+    District: 2
+    TemplateId: 7
+    ActiveTargetSeconds: 56
+    Fixed: 0
+    ChunkIds: 07000000020000000c00000008000000
+    Packets: 03000000020000000100000001000000020000000200000001000000030000000100000002000000
+    HazardIds:
+  - Id: 8
+    District: 2
+    TemplateId: 8
+    ActiveTargetSeconds: 62
+    Fixed: 0
+    ChunkIds: 09000000020000000c0000000a000000
+    Packets: 020000000100000002000000010000000300000002000000010000000200000001000000020000000300000003000000
+    HazardIds:
+  - Id: 9
+    District: 3
+    TemplateId: 9
+    ActiveTargetSeconds: 56
+    Fixed: 0
+    ChunkIds: 010000000b000000020000000c00000003000000
+    Packets: 0300000002000000010000000100000002000000030000000200000001000000030000000100000002000000
+    HazardIds: 01000000
+  - Id: 10
+    District: 3
+    TemplateId: 10
+    ActiveTargetSeconds: 63
+    Fixed: 0
+    ChunkIds: 0400000006000000030000000d000000
+    Packets: 02000000010000000300000001000000020000000100000003000000020000000200000001000000020000000100000003000000
+    HazardIds: 01000000
+  - Id: 11
+    District: 3
+    TemplateId: 11
+    ActiveTargetSeconds: 70
+    Fixed: 0
+    ChunkIds: 010000000b0000000500000003000000
+    Packets: 030000000100000003000000020000000100000002000000030000000200000001000000010000000200000002000000020000000300000001000000
+    HazardIds: 01000000
+  - Id: 12
+    District: 3
+    TemplateId: 12
+    ActiveTargetSeconds: 110
+    Fixed: 1
+    ChunkIds: 010000000200000003000000
+    Packets: 04000000
+    HazardIds:
+  Chunks:
+  - Id: 1
+    Socket: 1
+    PropIds:
+    SpawnSlotIds: 01000000
+  - Id: 2
+    Socket: 2
+    PropIds:
+    SpawnSlotIds: 02000000
+  - Id: 3
+    Socket: 3
+    PropIds:
+    SpawnSlotIds: 0300000004000000
+  - Id: 4
+    Socket: 1
+    PropIds: 0b000000
+    SpawnSlotIds: 0100000005000000
+  - Id: 5
+    Socket: 2
+    PropIds: 15000000
+    SpawnSlotIds: 0200000006000000
+  - Id: 6
+    Socket: 2
+    PropIds: 1f000000
+    SpawnSlotIds: 0200000006000000
+  - Id: 7
+    Socket: 1
+    PropIds: 15000000
+    SpawnSlotIds: 0100000005000000
+  - Id: 8
+    Socket: 3
+    PropIds: 16000000
+    SpawnSlotIds: 0300000004000000
+  - Id: 9
+    Socket: 1
+    PropIds: 1f000000
+    SpawnSlotIds: 0100000005000000
+  - Id: 10
+    Socket: 3
+    PropIds: 20000000
+    SpawnSlotIds: 0300000004000000
+  - Id: 11
+    Socket: 1
+    PropIds:
+    SpawnSlotIds: 0100000005000000
+  - Id: 12
+    Socket: 2
+    PropIds:
+    SpawnSlotIds: 0200000006000000
+  - Id: 13
+    Socket: 3
+    PropIds:
+    SpawnSlotIds: 03000000
+  FallbackRoomIds: 01000000050000000c000000

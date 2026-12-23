@@ -12,15 +12,15 @@ import threading
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRATCH = Path(os.environ.get("BUILD_SCRATCH_ROOT") or Path.home() / ".build").resolve() / "westward-watch/unity-web"
+SCRATCH = Path(os.environ.get("BUILD_SCRATCH_ROOT") or Path.home() / ".build").resolve() / "lone-blade/unity-web"
 VERSION = (ROOT / "Unity/ProjectSettings/ProjectVersion.txt").read_text().split()[1]
 SHEETS = {
     "actors-hd": "soldier_idle soldier_fire soldier_hit soldier_run soldier_step soldier_roll child_idle child_run child_step",
-    "actors_enemies_anim": "en_gun_ en_brk_",
-    "scene_dark_pixel": "dp_shadow_contact",
-    "props_ming": "pickup_ammo",
+    "actors_enemies_anim": "en_gun_ en_brk_ en_shd_ en_ldr_",
+    "scene_dark_pixel": "dp_shadow_contact dp_brazier dp_scorch_zone",
+    "props_ming": "pickup_ammo pickup_bell pickup_shield pickup_wedge pickup_quickbelt",
     "sprites": "cover_wood winch",
-    "vfx_ming_fx": "muzzle_0 hit_spark_0 flame_ debris_0",
+    "vfx_ming_fx": "muzzle_0 hit_spark_0 flame_ debris_0 flag_red_",
 }
 SOUNDS = (
     "combat/shot", "combat/actor_hit", "combat/gate_winch_start", "combat/reload_solved",
@@ -43,11 +43,15 @@ def stage(folder):
     for name in ("Packages", "ProjectSettings", "Assets"):
         shutil.copytree(ROOT / "Unity" / name, project / name)
     resources = project / "Assets/Resources"
-    resources.mkdir()
+    # Keep authored assets and their importer GUIDs intact in the build copy.
+    def verify(source, folder):
+        if source.read_bytes() != (folder / source.name).read_bytes():
+            raise ValueError(f"Unity resource differs from {source.name}")
+
     frames = []
-    for sheet in ["street", "gate", *SHEETS]:
+    for sheet in ["street", "gate", "tower", *SHEETS]:
         png = ROOT / f"assets/art/{sheet}.png"
-        shutil.copy(png, resources)
+        verify(png, resources)
         width, height = struct.unpack(">II", png.read_bytes()[16:24])
         if max(width, height) > 2048:
             raise ValueError(f"{sheet} would be resized by Unity")
@@ -63,18 +67,18 @@ def stage(folder):
             if x + w > width or y + h > height:
                 raise ValueError(f"Outside texture: {key}")
             frames.append(f"{sheet} {key} {x} {y} {w} {h}")
-    (resources / "frames.txt").write_text("\n".join(frames) + "\n", encoding="ascii")
-    (resources / "Combat").mkdir()
+    if (resources / "frames.txt").read_text(encoding="ascii").splitlines() != frames:
+        raise ValueError("Unity frames.txt differs from the source atlases")
     for sound in SOUNDS:
-        shutil.copy(ROOT / f"assets/audio/{sound}.ogg", resources / "Combat")
-    shutil.copy(ROOT / "assets/audio/bgm/gate_siege_45s.ogg", resources)
+        verify(ROOT / f"assets/audio/{sound}.ogg", resources / "Combat")
+    verify(ROOT / "assets/audio/bgm/gate_siege_45s.ogg", resources)
     return project
 
 
 def overlay(site):
     shutil.copytree(ROOT / "Web", site, dirs_exist_ok=True)
     shutil.copy(ROOT / "assets/art/gate.png", site)
-    for name in ("OFL-LXGW-NeoZhiSong.txt", "OFL-LongCang.txt", "lxgw-neo-zhisong.ttf", "longcang-brush.ttf"):
+    for name in ("OFL-LXGW-NeoZhiSong.txt", "OFL-LongCang.txt", "lxgw-neo-zhisong.ttf"):
         shutil.copy(ROOT / "assets/font" / name, site)
     shutil.copy(ROOT / "LICENSE", site / "LICENSE.txt")
     shutil.copy(ROOT / "LICENSE-ASSETS.md", site)
@@ -167,9 +171,14 @@ if __name__ == "__main__":
         test = folder / "checks"
         shutil.copytree(project / "Assets/Core", test)
         shutil.copy(Path(__file__).with_name("RunChecks.cs"), test)
+        for name in ("SliceRules.cs", "SliceSession.cs", "CampaignRun.cs", "Runtime/View/PixelPainter.cs", "Runtime/Audio/CueRouter.cs"):
+            shutil.copy(project / "Assets" / name, test)
+        for source in (ROOT / "tests/integration").glob("*.cs"):
+            shutil.copy(source, test)
+        shutil.copy(ROOT / "tests/contracts/fixtures/rules-min.json", folder)
         (test / "Checks.csproj").write_text(
             '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework>'
-            '<OutputType>Exe</OutputType><LangVersion>9.0</LangVersion></PropertyGroup></Project>')
+            '<OutputType>Exe</OutputType><LangVersion>9.0</LangVersion><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup></Project>')
         subprocess.run(["dotnet", "run", "--project", str(test), "--", str(project / "Assets/Resources")],
                        cwd=folder, check=True, env=dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1"))
         print(f"Test files: {folder}", flush=True)

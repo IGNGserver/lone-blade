@@ -1,0 +1,10 @@
+combat/actor_hit 21120
+combat/campaign_failed 60000
+combat/enemy_warn 17280
+gate/gate_slam 69600
+combat/gate_winch_start 27839
+combat/prop_break 32640
+combat/reload_solved 21120
+ui/segment_clear 44160
+combat/shot 32640
+bgm/gate_siege_45s 3840000

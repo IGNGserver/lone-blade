@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8046000084ed4c5c8155851a502b3144, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: Assembly-CSharp::Westward.SoundBank
+  siege: {fileID: 8300000, guid: bbf6376307b21bf4782c9d0dd30e1c81, type: 3}
+  cues:
+  - {fileID: 8300000, guid: bdad92bfce14a4f4ba14bf56bd1c1580, type: 3}
+  - {fileID: 8300000, guid: 81e21db6c4800cd459cfe0de897dd8c9, type: 3}
+  - {fileID: 8300000, guid: cb4fde6c3b99fd54ab53480f3c20b844, type: 3}
+  - {fileID: 8300000, guid: 14e521f09822c0847a63b4db6c9ee32f, type: 3}
+  - {fileID: 8300000, guid: 4985b9bbbe7565b4faa03282d0c0778f, type: 3}
+  - {fileID: 8300000, guid: d8e69007feb22804083c2332de8ee64e, type: 3}
+  - {fileID: 8300000, guid: df9b93c5c61f9784eacb813568bcdbb7, type: 3}
+  - {fileID: 8300000, guid: 9da92e639ebe0b14baed781ee621202b, type: 3}
+  - {fileID: 8300000, guid: a36dbfe58aca12b4cabff2c5d70c36c9, type: 3}
+  musicVolume: 0.35
+  effectsVolume: 0.65

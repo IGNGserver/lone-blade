@@ -1,0 +1,22 @@
+# Plastic SCM / Unity Version Control cloaked.conf.example
+# 用法：按各自岗位复制为本地工作区根目录的 cloaked.conf（已加入 ignore.conf，不提交到仓库）。
+# 被 cloak 的目录仍保留在服务器仓库中，但不会同步/更新到本地磁盘，适合 Gluon 美术/策划或轻量开发机。
+#
+# 语法：路径以 / 开头，相对于工作区根目录。取消对应行前的 # 即可启用。
+
+# === 方案 A：程序（Unity 6 开发 / WebGL 构建）===
+# 只需要 Unity/、Web/、tools/ 和 assets/（打包脚本读取根目录 assets/），可屏蔽源美术与历史 Dora 脚本：
+# /art-source
+# /Script/watch
+# /docs
+
+# === 方案 B：美术 / 策划（主要使用 Gluon）===
+# 需要 assets/、art-source/、docs/，通常不需要历史 Dora 代码和构建工具脚本：
+# /Script/watch
+# /tools
+
+# === 方案 C：仅审阅文档或剧情 ===
+# /Unity
+# /Web
+# /Script/watch
+# /tools

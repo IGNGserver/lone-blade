@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02f9c7ca558040cea34f5f020bd98447, type: 3}
+  m_Name: SpriteCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Westward.SpriteCatalog
+  frames: {fileID: 4900000, guid: 8a2424770ada8f242ace78f24b0ac7f0, type: 3}
+  sheets:
+  - {fileID: 2800000, guid: 612892e0fd9cd4c41894f100be80d391, type: 3}
+  - {fileID: 2800000, guid: b44af37c357173145bc4072ab714123f, type: 3}
+  - {fileID: 2800000, guid: d060dbda2e600424eac9564f1271c121, type: 3}
+  - {fileID: 2800000, guid: abc2c0a58eb8f2c4f8d67c6c0fd40c2d, type: 3}
+  - {fileID: 2800000, guid: 517e1977959786643b8d3270cfd2feac, type: 3}
+  - {fileID: 2800000, guid: bf37550438e471a439a117d77dc00d83, type: 3}
+  - {fileID: 2800000, guid: 8959a374113bd4243aca0968fcace587, type: 3}
+  - {fileID: 2800000, guid: 89665ed88a0d4aba936bf8cb93df559f, type: 3}
+  - {fileID: 2800000, guid: 13900027077088348986f124bd870406, type: 3}

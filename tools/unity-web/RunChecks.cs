@@ -62,6 +62,17 @@ class RunChecks
         var names = File.ReadAllLines(Path.Combine(root,"frames.txt")).Select(x => x.Split(' ')[1]).ToList();
         art = new HashSet<string>(names);
         Check(art.Count == names.Count, "Duplicate sprite names");
+        if (args.Length == 1) SliceChecks.Run(root, art);
+        else if (args[1] == "campaign")
+        {
+            SliceChecks.BrowserCampaign();
+            return;
+        }
+        else if (args[1] == "v2")
+        {
+            SliceChecks.Browser();
+            return;
+        }
         run = new GateRun { Sound = s => Check(File.Exists(Path.Combine(root,"Combat",s+".ogg")), s) };
         // Browser test driver only. One line exchanges one input sample for a HUD update.
         if (args.Length > 1)

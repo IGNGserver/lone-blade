@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <BUILD_SCRATCH_ROOT Condition="'$(BUILD_SCRATCH_ROOT)' == ''">$(HOME)/.build</BUILD_SCRATCH_ROOT>
+    <BaseIntermediateOutputPath>$(BUILD_SCRATCH_ROOT)/westward-watch/gf-w1-input/tests/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(BUILD_SCRATCH_ROOT)/westward-watch/gf-w1-input/tests/bin/</BaseOutputPath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>9.0</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Unity/Assets/Core/Contracts/InputContracts.cs" />
+    <Compile Include="../../Unity/Assets/Core/Input/*.cs" />
+    <None Include="../contracts/fixtures/input-v2-13.json" Link="input-v2-13.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

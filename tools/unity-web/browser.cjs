@@ -10,12 +10,45 @@ const project = folder + '/Unity/Assets';
 const bridge = fs.readFileSync(project + '/Plugins/WebGL/Watch.jslib', 'utf8');
 const boot = `
   const LibraryManager = {library:{}}, mergeInto = Object.assign, HEAPF32 = new Float32Array(16);
+  const HEAPU8 = new Uint8Array(16384);
+  const bytes = text => new TextEncoder().encode(text);
+  const lengthBytesUTF8 = text => bytes(text).length;
+  const _malloc = size => { if (size > HEAPU8.length - 8) throw Error('oversize'); return 8; };
+  const stringToUTF8 = (text, ptr, size) => {
+    if (size <= lengthBytesUTF8(text)) throw Error('truncated');
+    HEAPU8.set(bytes(text), ptr);
+    HEAPU8[ptr + lengthBytesUTF8(text)] = 0;
+  };
+  const UTF8ToString = ptr => new TextDecoder().decode(HEAPU8.subarray(ptr, HEAPU8.indexOf(0, ptr)));
   ${bridge}
+  window.loadProfile = () => UTF8ToString(LibraryManager.library.WatchLoadProfile());
+  window.showCampaign = ({slots,meta,save}) => {
+    showSlice(slots);
+    if (meta) {
+      HEAPU8.set(bytes(meta), 8);
+      LibraryManager.library.WatchMetaV2(8, lengthBytesUTF8(meta));
+    }
+    if (save) {
+      stringToUTF8(JSON.stringify(save), 8, HEAPU8.length-8);
+      LibraryManager.library.WatchSaveProfile(8);
+    }
+  };
+  window.hostAvailable = () => LibraryManager.library.WatchRead(8);
   window.read = () => {
-    LibraryManager.library.WatchRead(8);
+    if (!window.hostAvailable()) throw Error('Host input unavailable');
     return Array.from(HEAPF32.slice(2,12));
   };
   window.show = data => LibraryManager.library.WatchHud(...data);
+  const HEAP32 = new Int32Array(32);
+  window.readSlice = () => {
+    if (!LibraryManager.library.WatchReadV2(8)) throw Error('V2 host unavailable');
+    return Array.from(HEAPF32.slice(2,15));
+  };
+  window.showSlice = data => {
+    HEAP32.set(data, 3);
+    LibraryManager.library.WatchHudV2(12, 20);
+    HEAP32.fill(-1);
+  };
   window.devices = [];
   Object.defineProperty(navigator,'getGamepads',{value:()=>devices});
   window.pad = (indices = [], x = 0) => {
@@ -28,6 +61,7 @@ const boot = `
     progress(1);
     canvas.style.background = "url(gate.png) center / cover";
     window.fixtureReady = true;
+    return {SendMessage(...message) { window.lastMessage = message; }};
   };
 `;
 
@@ -163,6 +197,14 @@ async function test(browser, touch) {
       await page.evaluate(() => dispatchEvent(new Event('pageshow')));
       assert.deepEqual(await read(),Array(10).fill(0));
     }
+    assert.equal(await page.evaluate(() => {
+      const host = window.watch;
+      window.watch = undefined;
+      try {
+        show([0,0,100,5,0,0,0]);
+        return window.hostAvailable();
+      } finally { window.watch = host; }
+    }), 0);
     assert.deepEqual(errors,[]);
     console.log('PASS:', browser.version(), touch ? 'multi-touch + simulated pad' : 'keyboard/mouse + simulated pad');
   } finally {
@@ -170,8 +212,168 @@ async function test(browser, touch) {
     await page.close();
   }
 }
+// Run the production latch and fixed-step driver behind the real V2 exports.
+async function testSlice(browser, touch) {
+  const page = await browser.newPage({hasTouch:touch, viewport:{width:1280,height:720}});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const child = spawn('dotnet', [folder + '/checks/bin/Debug/net10.0/Checks.dll',
+    project + '/Resources', 'v2'], {stdio:['pipe','pipe','inherit']});
+  const lines = readline.createInterface({input:child.stdout})[Symbol.asyncIterator]();
+  const click = selector => touch ? page.tap(selector) : page.click(selector);
+  async function step(count = 1) {
+    const raw = await page.evaluate(() => readSlice());
+    let state;
+    for (let i = 0; i < count; i++) {
+      child.stdin.write(JSON.stringify(raw) + '\n');
+      state = JSON.parse((await lines.next()).value);
+    }
+    assert.equal(state.length, 20);
+    await page.evaluate(data => showSlice(data), state);
+    return state;
+  }
+  try {
+    await page.route('**/Build/test.loader.js', r => r.fulfill({contentType:'text/javascript',body:boot}));
+    await page.goto(url);
+    await page.waitForFunction(() => window.fixtureReady);
+    assert.equal((await step())[1], 0);
+    await page.check('input[name=mute]');
+    assert.deepEqual(await page.evaluate(() => [gufengProfile.read().settings.mute, lastMessage]),
+      [true, ['GameController','SetMuted',1]]);
+    await page.reload();
+    await page.waitForFunction(() => window.fixtureReady);
+    await step();
+    assert.ok(await page.isChecked('input[name=mute]'));
+    await click('#go');
+    const first = await step();
+    assert.deepEqual([first[1],first[3],first[7],first[8]], [1,100,1,4]);
+    await step();
+    await click('#pause');
+    assert.equal((await step())[2] & 1, 1);
+    await click('#resume');
+    assert.equal((await step())[2] & 1, 0);
+    await step(96);
+    await page.keyboard.down('KeyF');
+    const cleared = await step(1800);
+    await page.keyboard.up('KeyF');
+    assert.deepEqual([cleared[1],cleared[9]], [2,4]);
+    await page.keyboard.down('KeyD');
+    assert.ok((await step(300))[2] & 2);
+    await page.keyboard.up('KeyD');
+    await page.keyboard.press('KeyE');
+    const draft = await step();
+    assert.equal(draft[1], 3);
+    assert.deepEqual(draft.slice(15,18), [2,5,4]);
+    assert.equal((await step())[1], 3);
+    await click('[data-pick="1"]');
+    const next = await step();
+    assert.deepEqual([next[1],next[7],next[8],next[14]], [1,2,6,-1]);
+    assert.equal(next[3], Math.min(100, Math.max(40,draft[3]+8)));
+    await step();
+    await page.keyboard.down('KeyF');
+    assert.equal((await step(2400))[1], 2);
+    await page.keyboard.up('KeyF');
+    await page.keyboard.down('KeyD');
+    await step(300);
+    await page.keyboard.up('KeyD');
+    await page.keyboard.press('KeyE');
+    assert.equal((await step())[1], 4);
+    await step();
+    await click('#go');
+    assert.equal((await step())[7], 1);
+    assert.equal((await step(1600))[1], 5);
+    await step();
+    await click('#go');
+    assert.equal((await step())[3], 100);
+    assert.deepEqual(errors, []);
+    console.log('PASS V2 13/20: settings reload, pause, exit, draft, heal, win/lose/retry,',
+      touch ? 'touch + keys' : 'mouse + keys');
+  } finally {
+    child.stdin.end();
+    await page.close();
+  }
+}
+
+async function testCampaign(browser, touch) {
+  const page = await browser.newPage({hasTouch:touch, viewport:{width:1280,height:720}});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const child = spawn('dotnet', [folder + '/checks/bin/Debug/net10.0/Checks.dll',
+    project + '/Resources', 'campaign'], {stdio:['pipe','pipe','inherit']});
+  const lines = readline.createInterface({input:child.stdout})[Symbol.asyncIterator]();
+  const click = selector => touch ? page.tap(selector) : page.click(selector);
+  async function step(count = 1) {
+    const raw = await page.evaluate(() => readSlice());
+    let reply;
+    for (let i = 0; i < count; i++) {
+      child.stdin.write(JSON.stringify(raw) + '\n');
+      reply = JSON.parse((await lines.next()).value);
+      if (reply.save || reply.meta || i === count-1)
+        await page.evaluate(data => showCampaign(data), reply);
+    }
+    return reply.slots;
+  }
+  try {
+    await page.route('**/Build/test.loader.js', r => r.fulfill({contentType:'text/javascript',body:boot}));
+    await page.goto(url);
+    await page.waitForFunction(() => window.fixtureReady);
+    // Start at a previously earned first-watch clear, on a fresh isolated origin.
+    const initial = await page.evaluate(() => {
+      const p = gufengProfile;
+      const run = p.beginRun(0);
+      p.award(run, {Kind:17,A:1,B:4,C:1,Value:1});
+      p.award(run, {Kind:17,A:1,B:8,C:2,Value:1});
+      p.result(run, 0, 18000);
+      return loadProfile();
+    });
+    child.stdin.write(initial + '\n');
+    assert.equal((await step())[18], 5);
+    await click('#alternate');
+    assert.equal((await step())[1], 6);
+    await step();
+    await click('[data-pick="3"]');
+    assert.equal((await step())[18], 0);
+    assert.match(await page.locator('#chapter').innerText(), /短铳/);
+    await click('#alternate');
+    assert.equal((await step())[19], 1);
+    await step();
+    await click('#go');
+    assert.equal((await step())[1], 1);
+    await step();
+    await page.keyboard.down('KeyF');
+    const clear = await step(1800);
+    await page.keyboard.up('KeyF');
+    assert.deepEqual([clear[1],clear[9],clear[19]],[2,4,1]);
+    await page.keyboard.down('KeyD');
+    await step(300);
+    await page.keyboard.up('KeyD');
+    await page.keyboard.press('KeyE');
+    assert.equal((await step())[1],3);
+    await step();
+    await click('[data-pick="1"]');
+    assert.equal((await step())[7],2);
+    await step();
+    assert.equal((await step(3000))[1],5);
+    await page.reload();
+    await page.waitForFunction(() => window.fixtureReady);
+    const saved = await page.evaluate(() => JSON.parse(loadProfile()));
+    assert.deepEqual([saved.run,saved.weapon,saved.seals,saved.unlocked,saved.awardMask],[2,2,0,[2],8]);
+    assert.deepEqual(errors,[]);
+    console.log('PASS campaign profile bridge, loadout, short gun, tier, draft, loss and reload',touch?'touch':'mouse');
+  } finally {
+    child.stdin.end();
+    await page.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
-  try { await test(browser,false); await test(browser,true); }
+  try {
+    for (const touch of [false, true]) {
+      await test(browser, touch);
+      await testSlice(browser, touch);
+      await testCampaign(browser, touch);
+    }
+  }
   finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

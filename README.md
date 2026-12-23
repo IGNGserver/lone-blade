@@ -1,4 +1,8 @@
-# 向西守望 · Westward Watch
+# 孤锋出关 · Lone Blade: Beyond the Pass
+
+当前开发使用 Unity 6 和 C#，目标平台为浏览器。参见 [Unity Web 开发指南](Unity/README.md)、[贡献指南](CONTRIBUTING.md) 和 [GitHub 仓库](https://github.com/IGNGserver/lone-blade)。
+
+## 比赛原版《向西守望》
 
 > 本仓是比赛结束后独立维护的公开 fork，继承「局外人（OUTSIDER）」团队的[比赛原版](https://github.com/hxsx1016/dora-game)。下列试玩包与说明对应比赛原版，本仓尚未发布自己的版本。下面的主题与玩法是比赛版记录，不代表个人版接下来的方向；旧计划见[文档索引](docs/README.md)。
 
@@ -11,7 +15,7 @@
 | Windows 10/11 x64 · 键鼠 | 下载 `windows-x64.zip` 结尾的通用便携包，完整解压后双击根目录的 `WestwardWatch.exe`。 |
 | Android / KTR 掌机 · 触屏或手柄 | 下载 `android-universal.apk` 结尾的通用安装包（兼容 64/32 位 ARM、手机/平板与安卓掌机，支持横竖屏与手柄）。掌机默认触屏，**按下手柄任意键即切到手柄并隐藏触控浮钮**；画面默认铺满全屏（20:9 等长屏也不再两侧留黑边），可在设置「画面比例」切回「标准 16:9」。 |
 | 浏览器 · 键鼠、触屏或手柄 | 下载文件名以 `-web-html.zip` 结尾的网页离线包，完整解压后用浏览器打开 `WestwardWatch-Web/WestwardWatch.html`。 |
-| Dora SSR（v1.10）源码运行 | 在 Dora SSR（含掌机端 Dora Go）中打开项目根目录并运行 `init.lua`（横屏 Android / 掌机端自动启用触屏与手柄双模）。 |
+| Dora SSR（v1.10）源码运行 | 在 Dora SSR（含掌机端 Dora Go）中打开比赛原版源码根目录并运行 `init.lua`（横屏 Android / 掌机端自动启用触屏与手柄双模）。 |
 
 ## 操作说明
 

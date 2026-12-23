@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05b9aa8822354ec891dea3c9503afa77, type: 3}
+  m_Name: EnemyBook
+  m_EditorClassIdentifier: Assembly-CSharp::Westward.Data.EnemyBookAsset
+  Enemies:
+  - Id: 1
+    Kind: 1
+    Hp: 30
+    Speed: 48
+    PreferRange: 260
+    BlockedWoodTicks: 0
+    Attacks:
+    - Id: 1
+      Shape: 0
+      LockTicks: 66
+      RecoveryTicks: 120
+      Damage: 15
+      A: 8
+      B: 0
+  - Id: 2
+    Kind: 2
+    Hp: 40
+    Speed: 67
+    PreferRange: 38
+    BlockedWoodTicks: 30
+    Attacks:
+    - Id: 2
+      Shape: 1
+      LockTicks: 39
+      RecoveryTicks: 60
+      Damage: 20
+      A: 54
+      B: 9
+  - Id: 3
+    Kind: 3
+    Hp: 60
+    Speed: 42
+    PreferRange: 76
+    BlockedWoodTicks: 30
+    Attacks:
+    - Id: 3
+      Shape: 2
+      LockTicks: 54
+      RecoveryTicks: 84
+      Damage: 18
+      A: 88
+      B: 48
+  - Id: 4
+    Kind: 4
+    Hp: 1650
+    Speed: 64
+    PreferRange: 180
+    BlockedWoodTicks: 0
+    Attacks:
+    - Id: 4
+      Shape: 0
+      LockTicks: 66
+      RecoveryTicks: 72
+      Damage: 18
+      A: 8
+      B: 0
+    - Id: 5
+      Shape: 4
+      LockTicks: 84
+      RecoveryTicks: 60
+      Damage: 20
+      A: 62
+      B: 25
+    - Id: 6
+      Shape: 3
+      LockTicks: 54
+      RecoveryTicks: 84
+      Damage: 22
+      A: 150
+      B: 110
+    - Id: 7
+      Shape: 0
+      LockTicks: 54
+      RecoveryTicks: 0
+      Damage: 15
+      A: 8
+      B: 0
+    - Id: 8
+      Shape: 0
+      LockTicks: 48
+      RecoveryTicks: 96
+      Damage: 15
+      A: 8
+      B: 0
+  Boss:
+    Id: 4
+    Hp: 1650
+    PhaseHp: 825
+    RestTicks: 60
+    AboveHalf: 040000000500000006000000
+    BelowHalf: 0700000008000000060000000500000004000000

@@ -10,6 +10,16 @@ namespace Westward
     {
         public float X, Y, AimX, AimY;
         public bool Point, Fire, Use, Roll, Pause, Interrupt;
+
+        public static Controls FromHost(float[] controls, bool interrupted = false)
+        {
+            return new Controls {
+                X = controls[0], Y = controls[1], AimX = controls[2], AimY = controls[3],
+                Point = controls[4] > 0, Fire = controls[5] > 0, Use = controls[6] > 0,
+                Roll = controls[7] > 0, Pause = controls[8] > 0,
+                Interrupt = interrupted || controls[9] > 0
+            };
+        }
     }
 
     public sealed class Raider
@@ -47,12 +57,7 @@ namespace Westward
 
         public void Read(float[] controls, bool interrupted, float delta)
         {
-            Step(new Controls {
-                X = controls[0], Y = controls[1], AimX = controls[2], AimY = controls[3],
-                Point = controls[4] > 0, Fire = controls[5] > 0, Use = controls[6] > 0,
-                Roll = controls[7] > 0, Pause = controls[8] > 0,
-                Interrupt = interrupted || controls[9] > 0
-            }, delta);
+            Step(Controls.FromHost(controls, interrupted), delta);
         }
 
         public void Hud(Action<int, int, int, int, int, int, int> show)

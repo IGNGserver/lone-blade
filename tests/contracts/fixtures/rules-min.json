@@ -1,0 +1,45 @@
+{
+  "Revision": 1,
+  "Start": {
+    "MaxHp": 100, "Damage": 10, "FireIntervalTicks": 19, "ManualReloadTicks": 69,
+    "EmptyReloadTicks": 99, "WalkSpeed": 125, "DepthSpeed": 58, "RollCooldownTicks": 81
+  },
+  "Weapons": [
+    {"Id": 1, "Damage": 10, "FireIntervalTicks": 19, "ManualReloadTicks": 69,
+     "EmptyReloadTicks": 99, "NearX": 0, "FarX": 640, "FarDamage": 10}
+  ],
+  "TierRecoveryPct": [100, 100, 85],
+  "Heal": {"NormalPct": 40, "ElevatedPct": 60, "ElevatedRoomIds": [5, 9, 12]},
+  "Enemies": {
+    "Enemies": [
+      {"Id": 1, "Kind": "Gunner", "Hp": 30, "Speed": 48, "PreferRange": 260, "BlockedWoodTicks": 0,
+       "Attacks": [{"Id": 1, "Shape": "GunLine", "LockTicks": 66, "RecoveryTicks": 120, "Damage": 15, "A": 8, "B": 0}]},
+      {"Id": 2, "Kind": "Axe", "Hp": 40, "Speed": 67, "PreferRange": 38, "BlockedWoodTicks": 30,
+       "Attacks": [{"Id": 2, "Shape": "AxeWedge", "LockTicks": 39, "RecoveryTicks": 60, "Damage": 20, "A": 54, "B": 9}]}
+    ],
+    "Boss": null
+  },
+  "Rooms": {
+    "Rooms": [
+      {"Id": 1, "District": 1, "TemplateId": 1, "ActiveTargetSeconds": 25, "Fixed": true,
+       "ChunkIds": [1, 2, 3], "Packets": [1, 2, 1, 2], "HazardIds": []},
+      {"Id": 2, "District": 1, "TemplateId": 2, "ActiveTargetSeconds": 35, "Fixed": true,
+       "ChunkIds": [4, 2, 3], "Packets": [1, 2, 1, 2, 1, 2], "HazardIds": []}
+    ],
+    "Chunks": [
+      {"Id": 1, "Socket": 1, "PropIds": [], "SpawnSlotIds": [1]},
+      {"Id": 2, "Socket": 2, "PropIds": [], "SpawnSlotIds": [2]},
+      {"Id": 3, "Socket": 3, "PropIds": [], "SpawnSlotIds": [3, 4]},
+      {"Id": 4, "Socket": 1, "PropIds": [11], "SpawnSlotIds": [1]}
+    ],
+    "FallbackRoomIds": [1]
+  },
+  "Rewards": {
+    "Cards": [
+      {"Id": 2, "Kind": "Stat", "Effect": "Damage", "Amount": 2, "RankCap": 3, "UnlockId": 0, "SealPrice": 0},
+      {"Id": 5, "Kind": "Relic", "Effect": "Bell", "Amount": 18, "RankCap": 1, "UnlockId": 0, "SealPrice": 0},
+      {"Id": 4, "Kind": "Stat", "Effect": "Mobility", "Amount": 8, "RankCap": 2, "UnlockId": 0, "SealPrice": 0}
+    ],
+    "RelicIds": [5], "SupplyIds": []
+  }
+}
