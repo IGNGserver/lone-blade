@@ -1,4 +1,18 @@
 'use strict';
+// web.py stamps this from the staged scene and rules, never from the cached host.
+const requiredBridge = 3;
+function matchesBridge(host, version) {
+  if (!host || typeof host.read !== 'function' || typeof host.hud !== 'function') return false;
+  // The shipped V2 host has an explicit legacy reader and a positional HUD overload.
+  if (version === 1 && host.version === 2) return typeof host.readLegacy === 'function' && matchesBridge(host, 2);
+  if (version !== host.version) return false;
+  if (version === 1) return (host.inputCount === undefined || host.inputCount === 10) &&
+    (host.hudCount === undefined || host.hudCount === 7);
+  if (typeof host.meta !== 'function') return false;
+  if (version === 2) return (host.inputCount === undefined || host.inputCount === 13) &&
+    (host.hudCount === undefined || host.hudCount === 20);
+  return version === 3 && host.inputCount === 15 && host.hudCount === 32;
+}
 const statusLine = document.querySelector('#message');
 function failed(error) {
   console.error(error);
@@ -21,7 +35,7 @@ loader.onload = () => {
     if (document.querySelector('#go').hidden)
       statusLine.textContent = '正在点灯　' + Math.floor(progress * 100) + '%';
   }).then(instance => {
-    if (!instance || !window.gufengProfile) return;
+    if (!instance || !window.gufengProfile || requiredBridge === 1) return;
     const profile = window.gufengProfile;
     const settings = profile.read().settings;
     window.watch.meta(JSON.stringify({rev: -1, settings}));
@@ -37,7 +51,7 @@ loader.onload = () => {
     });
   }).catch(failed);
 };
-if (window.watch?.version === 2 && typeof window.watch.meta === 'function') {
+if (matchesBridge(window.watch, requiredBridge)) {
   document.body.appendChild(loader);
 } else {
   document.querySelector('#mismatch').hidden = false;

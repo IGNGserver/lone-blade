@@ -65,6 +65,7 @@ namespace Westward.Sim
         void EnterRoom(int index)
         {
             roomIndex = index;
+            if (round2 != null) { EnterWorld(index + 1); return; }
             room = rules.Rooms.Rooms[index];
             roomStart = tick;
             phase = RunPhase.Combat;
@@ -325,7 +326,8 @@ namespace Westward.Sim
         void ClearRoom()
         {
             phase = RunPhase.ExitReady;
-            CancelDanger();
+            if (round2 == null) CancelDanger();
+            else StopWorld();
             Emit(SimEventKind.RoomCleared, room.Id, room.District, value: tick - roomStart, flags: 4);
             if (room.Id == 4 || room.Id == 8)
             {
@@ -352,7 +354,8 @@ namespace Westward.Sim
             phase = RunPhase.Draft;
             Selection = 0;
             // The host can supply the campaign draw without a dependency on Content.
-            if (draft != null) Array.Copy(draft(room), cards, cards.Length);
+            if (round2 != null) Array.Copy(round2.Rewards.Offer(room.Id), cards, cards.Length);
+            else if (draft != null) Array.Copy(draft(room), cards, cards.Length);
             else
             {
                 foreach (var card in rules.Rewards.Cards)
@@ -375,7 +378,21 @@ namespace Westward.Sim
             {
                 if (card.Id != id) continue;
                 int before = player.Hp;
-                if (campaign == null) ApplyCard(card);
+                if (round2 != null)
+                {
+                    var rewards = round2.Rewards;
+                    if (!rewards.TryEnter(room.Id, id, ref player.Hp)) return;
+                    player.MaxHp = rewards.Stats.MaxHp;
+                    bonusWindow = rewards.RelicBonus((int)RewardEffect.Bell);
+                    belt = rewards.RelicBonus((int)RewardEffect.Quickbelt) > 0;
+                    wedge = rewards.RelicBonus((int)RewardEffect.FireWedge) > 0;
+                    mirror = rewards.RelicBonus((int)RewardEffect.HeartMirror) > 0;
+                    echo = rewards.RelicBonus((int)RewardEffect.EchoShot) > 0;
+                    boots = rewards.RelicBonus((int)RewardEffect.TravelBoots) > 0;
+                    instantReload = rewards.InstantReload;
+                    ward |= card.Effect == RewardEffect.SupplyWard;
+                }
+                else if (campaign == null) ApplyCard(card);
                 else
                 {
                     if (!campaign.Choose(id, ref player.Hp)) throw new InvalidOperationException(nameof(id));
@@ -393,7 +410,7 @@ namespace Westward.Sim
                 Selection = -1;
                 Array.Clear(cards, 0, cards.Length);
                 EnterRoom(roomIndex + 1);
-                if (campaign != null)
+                if (campaign != null || round2 != null)
                     Emit(SimEventKind.HealApplied, player.Id, room.Id, value: player.Hp - before);
                 return;
             }

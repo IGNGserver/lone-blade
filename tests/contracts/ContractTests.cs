@@ -15,11 +15,24 @@ void Check(bool ok, string message)
     if (!ok) throw new InvalidDataException(message);
 }
 
-// Require an exact field set, including zero/false values.
+// Keep the v0 files frozen. Every added field must have its explicit neutral
+// value when reading these packets. Still require the exact original field set.
 T Decode<T>(JsonNode node)
 {
     var value = node.Deserialize<T>(json);
-    Check(JsonNode.DeepEquals(node, JsonSerializer.SerializeToNode(value, json)), typeof(T).Name);
+    var expected = node.DeepClone();
+    if (typeof(T) == typeof(TickInput))
+        foreach (string key in new[] { "JumpPressed", "JumpHeld", "SlidePressed", "UseReleased" })
+            expected.AsObject().Add(key, false);
+    if (typeof(T) == typeof(Frame)) expected.AsObject().Add("World", null);
+    if (typeof(T) == typeof(SimEvent[]))
+        foreach (var row in expected.AsArray())
+        {
+            row.AsObject().Add("RoomInstance", 0);
+            row.AsObject().Add("SubjectKind", "None");
+            row.AsObject().Add("TargetKind", "None");
+        }
+    Check(JsonNode.DeepEquals(expected, JsonSerializer.SerializeToNode(value, json)), typeof(T).Name);
     return value;
 }
 
@@ -33,6 +46,8 @@ void CheckSlots(Type type, int count, string names)
 
 Check(SimTime.Hz == 60 && SimTime.MaxCatchUpTicks == 5 && SimTime.RollExitBufferTicks == 6, "time");
 Check(WatchReadV2.Version == 2 && HudSlots.Version == 2, "version");
+CheckSlots(typeof(WatchReadV1), WatchReadV1.Count, "X Y AimX AimY Point Fire Use Roll Pause Interrupt");
+CheckSlots(typeof(HudSlotsV1), HudSlotsV1.Count, "Phase Flags Hp Ammo Seconds Kills Enemies");
 CheckSlots(typeof(WatchReadV2), WatchReadV2.Count, "X Y AimX AimY Point Fire Use Roll Pause Interrupt UseHeld NavEdge Pick");
 CheckSlots(typeof(HudSlots), Count, "Ver Phase Flags Hp MaxHp Ammo Capacity Room Enemies Kills RollTicks CounterTicks BossHp BossMax Selection CardA CardB CardC Seals Tier");
 var inputs = Read("input-v2-13").AsArray();
@@ -129,3 +144,4 @@ var cards = expected["DraftCardIds"].Deserialize<int[]>();
 Check(cards.Distinct().Count() == 3 && cards.SequenceEqual(snapshot.Rewards.Cards.Select(c => c.Id))
     && cards.SequenceEqual(samples["Draft"][CardA..(CardC + 1)]), "draft");
 Console.WriteLine($"PASS Contract v0: {ticks.Count} inputs, gunner lock, {events.Length} events, {samples.Count} HUD packets, rules + seed");
+Round2Checks.Run(Path.Combine(args[0], "v3"));

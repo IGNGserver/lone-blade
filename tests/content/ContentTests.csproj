@@ -9,11 +9,15 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
+    <DefineConstants>$(DefineConstants);M2_INTEGRATION</DefineConstants>
     <LangVersion>9.0</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Unity/Assets/Core/Contracts/*.cs" />
+    <Compile Include="../../Unity/Assets/Runtime/Data/*.cs" />
+    <Compile Include="../../Unity/Assets/Core/Sim/**/*.cs" />
+    <Compile Include="../../Unity/Assets/Core/Spatial/**/*.cs" />
     <Compile Include="../../Unity/Assets/Core/Content/*.cs" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />

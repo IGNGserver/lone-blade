@@ -2,17 +2,17 @@
 import json
 from pathlib import Path
 import re
-import runpy
 import struct
 
 import yaml
+
 
 
 PROJECT = Path(__file__).resolve().parents[2] / "Unity"
 ASSETS = PROJECT / "Assets"
 GUID = re.compile(r"[0-9a-f]{32}")
 HEADER = re.compile(r"^--- !u!(\d+) &(-?\d+)(?: stripped)?$", re.M)
-IMPORT_IDS = {".cs": 11500000, ".png": 2800000, ".ogg": 8300000, ".txt": 4900000}
+IMPORT_IDS = {".cs": 11500000, ".png": 2800000, ".ogg": 8300000, ".txt": 4900000, ".ttf": 12800000}
 BUILTINS = {"0000000000000000f000000000000000", "0000000000000000e000000000000000"}
 
 
@@ -45,6 +45,8 @@ def mappings(value):
 
 
 def check_assets():
+    from web import SOUNDS, WAVE2
+
     assets = {}
     docs = {}
     for path in ASSETS.rglob("*"):
@@ -109,11 +111,43 @@ def check_assets():
     controller, = (obj for obj in mappings(docs[ASSETS / "Watch.unity"]) if "campaign" in obj)
     require(not controller["useLegacy"] and assets[controller["campaign"]["guid"]] == config / "GameRules.asset",
             "Watch must use the campaign")
+    font = config / "lxgw-neo-zhisong.ttf"
+    require(assets[controller["hudFont"]["guid"]] == font, "Wrong native HUD font")
+    importer = yaml.safe_load(font.with_suffix(".ttf.meta").read_text())["TrueTypeFontImporter"]
+    require(importer["includeFontData"] == 1 and importer["forceTextureCase"] == -2 and
+            importer["fontSize"] == 16 and "LXGW Neo ZhiSong" in importer["fontNames"],
+            "Expected a dynamic 16px LXGW font with embedded font data")
+    for name in (font.name, "OFL-LXGW-NeoZhiSong.txt"):
+        require((config / name).read_bytes() == (PROJECT.parent / "assets/font" / name).read_bytes(),
+                f"Native and Web font sources differ: {name}")
     rules = docs[config / "GameRules.asset"][11400000]["MonoBehaviour"]
+    require(rules["Revision"] == 3, "Watch must use the Round 2 campaign")
+    web = PROJECT.parent / "Web"
+    require((web / "index.html").read_text(encoding="utf-8").count('data-bridge="3"') == 1 and
+            (web / "boot.js").read_text(encoding="utf-8").count("const requiredBridge = 3;") == 1,
+            "Expected V3 page and loader")
     for key, book in (("Enemies", "EnemyBook"), ("Rooms", "RoomBook"), ("Rewards", "RewardBook")):
         require(assets[rules[key]["guid"]] == config / (book + ".asset"), f"Wrong {key} binding")
     rooms = docs[config / "RoomBook.asset"][11400000]["MonoBehaviour"]["Rooms"]
     require([row["Id"] for row in rooms] == list(range(1, 13)), "Expected ordered campaign rooms")
+    layouts = docs[config / "RoomBook.asset"][11400000]["MonoBehaviour"]
+    require([r["RoomId"] for r in layouts["Layouts"]] == list(range(1, 13)) and
+            all(r["SafeRoute"] and r["Surfaces"] for r in layouts["Layouts"]) and
+            sorted(c["ChunkId"] for c in layouts["MapChunks"]) == [1, 3, *range(101, 113)],
+            "Missing Round 2 layouts, routes or chunks")
+    enemies = docs[config / "EnemyBook.asset"][11400000]["MonoBehaviour"]
+    require(sorted(e["EnemyId"] for e in enemies["Motions"]) == list(range(1, 7)) and
+            sorted(a["AttackId"] for a in enemies["Volumes"]) == [*range(1, 9), 100, 101],
+            "Missing Round 2 motion or attack rows")
+    sound = docs[config / "SoundBank.asset"][11400000]["MonoBehaviour"]
+    resources = ASSETS / "Resources"
+    require(assets[sound["siege"]["guid"]] == resources / "gate_siege_45s.ogg" and
+            sorted(assets[cue["guid"]] for cue in sound["cues"]) ==
+            sorted(resources / "Combat" / (Path(key).name + ".ogg") for key in SOUNDS), "Wrong SoundBank")
+    wave = ASSETS / "Runtime/Audio/Resources/Wave2"
+    require(set(ASSETS.rglob("*.ogg")) == {assets[sound["siege"]["guid"]],
+            *(assets[cue["guid"]] for cue in sound["cues"]),
+            *(wave / (Path(key).name + ".ogg") for key in WAVE2)}, "Unexpected native audio inventory")
     catalog = docs[config / "SpriteCatalog.asset"][11400000]["MonoBehaviour"]
     sheets = [assets[item["guid"]] for item in catalog["sheets"]]
     require(len(sheets) == 9 and set(sheets) == set((ASSETS / "Resources").glob("*.png")) and
@@ -140,18 +174,68 @@ def check_frames():
     print(f"PASS: {len(names)} frames across {len(sizes)} sheets")
 
 
-def check_web_font():
+def mapped_characters(path):
+    """Read Unicode cmap 4/12. A segment can contain gaps mapped to .notdef (glyph 0)."""
+    data = path.read_bytes()
+
+    def u16(offset):
+        return struct.unpack_from(">H", data, offset)[0]
+
+    tables = dict((tag, offset) for tag, _, offset, _ in
+                  (struct.unpack_from(">4sIII", data, 12 + i * 16) for i in range(u16(4))))
+    cmap = tables[b"cmap"]
+    glyphs = u16(tables[b"maxp"] + 4)
+    result = set()
+    for i in range(u16(cmap + 2)):
+        platform, encoding, start = struct.unpack_from(">HHI", data, cmap + 4 + 8 * i)
+        if platform != 0 and (platform, encoding) not in ((3, 1), (3, 10)):
+            continue
+        base = cmap + start
+        if u16(base) == 4:
+            stride = u16(base + 6)
+            for pos in range(base + 14, base + 14 + stride, 2):
+                begin = pos + stride + 2
+                delta = u16(begin + stride)
+                pointer = begin + 2 * stride
+                offset = u16(pointer)
+                first, last = u16(begin), u16(pos)
+                for code in range(first, min(last + 1, 0xffff)):
+                    raw = u16(pointer + offset + 2 * (code - first)) if offset else code
+                    if (not offset or raw) and 0 < ((raw + delta) & 0xffff) < glyphs:
+                        result.add(code)
+        elif u16(base) == 12:
+            count, = struct.unpack_from(">I", data, base + 12)
+            for j in range(count):
+                first, last, glyph = struct.unpack_from(">III", data, base + 16 + 12 * j)
+                result.update(range(first + (glyph == 0), min(last + 1, first + glyphs - glyph)))
+    return result
+
+
+def check_font():
     root = PROJECT.parent
-    cmap = runpy.run_path(str(root / "tools/audit-assets.py"))["read_ttf_cmap"](
-        root / "assets/font/lxgw-neo-zhisong.ttf")
-    chars = {c for path in (root / "Web").iterdir() if path.suffix in (".html", ".css", ".js")
-             for c in path.read_text(encoding="utf-8") if ord(c) > 127}
+    cmap = mapped_characters(ASSETS / "Config/lxgw-neo-zhisong.ttf")
+    chars = {c for path in (root / "Web").rglob("*") if path.suffix in (".html", ".css", ".js")
+             for c in path.read_text(encoding="utf-8-sig") if ord(c) > 127}
+    web_count = len(chars)
+    samples = json.loads((root / "tests/contracts/fixtures/v3/hud-zh.json").read_text(encoding="utf-8"))
+    texts = list(samples["Labels"]) + [row[key] for row in samples["Samples"] for key in ("Text", "Hint")]
+    for path in (ASSETS / "Runtime/UI").rglob("*"):
+        if path.suffix in (".json", ".txt", ".csv", ".cs"):
+            text = path.read_text(encoding="utf-8-sig")
+            if path.suffix == ".json":
+                text = json.dumps(json.loads(text), ensure_ascii=False)
+            if path.suffix == ".cs":
+                text = "".join(re.findall(r'"(?:[^"\\]|\\.)*"', text))
+            texts.append(text)
+    chars.update(c for text in texts for c in text if c.isprintable() and not c.isspace())
+    require(not chars.intersection("燧阱"), "Use 烽火台 and 机关区 in visible copy")
     missing = sorted(c for c in chars if ord(c) not in cmap)
-    require(chars and not missing, f"Check Web font coverage: {missing}")
-    print(f"PASS: bundled font covers {len(chars)} non-ASCII Web characters")
+    require(web_count and not missing, f"Check HUD font coverage: {missing}")
+    print(f"PASS: same native/Web TTF + OFL, {web_count} non-ASCII Web characters, "
+          f"{len(chars)} distinct characters including UI and V3 samples, zero missing glyphs")
 
 
 if __name__ == "__main__":
     check_assets()
     check_frames()
-    check_web_font()
+    check_font()

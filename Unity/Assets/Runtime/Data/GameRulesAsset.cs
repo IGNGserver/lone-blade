@@ -38,9 +38,10 @@ namespace Westward.Data
         public Weapon[] Weapons;
 
         // Explicit initialization for newly created assets only. Never reset authored rows on load.
-        public void LoadDefaults()
+        public void LoadDefaults() => Load(CampaignRules.Create());
+
+        public void Load(GameRules rules)
         {
-            var rules = CampaignRules.Create();
             Revision = rules.Revision;
             MaxHp = rules.Start.MaxHp;
             Damage = rules.Start.Damage;
@@ -52,25 +53,33 @@ namespace Westward.Data
             RollCooldownTicks = rules.Start.RollCooldownTicks;
             NormalPct = rules.Heal.NormalPct;
             ElevatedPct = rules.Heal.ElevatedPct;
-            ElevatedRoomIds = rules.Heal.ElevatedRoomIds;
-            TierRecoveryPct = rules.TierRecoveryPct;
+            ElevatedRoomIds = rules.Heal.ElevatedRoomIds.ToArray();
+            TierRecoveryPct = rules.TierRecoveryPct.ToArray();
             Weapons = rules.Weapons.Select(Weapon.From).ToArray();
         }
 
-        GameRules Source() => new GameRules
+        public GameRules ToDto()
         {
-            Revision = Revision,
-            Start = new StatBlock(MaxHp, Damage, FireIntervalTicks, ManualReloadTicks, EmptyReloadTicks,
-                WalkSpeed, DepthSpeed, RollCooldownTicks),
-            Heal = new HealRule(NormalPct, ElevatedPct, ElevatedRoomIds),
-            Weapons = Weapons?.Select(w => w?.ToDto()).ToArray(),
-            TierRecoveryPct = TierRecoveryPct,
-            Enemies = Enemies ? Enemies.ToDto() : null,
-            Rooms = Rooms ? Rooms.ToDto() : null,
-            Rewards = Rewards ? Rewards.ToDto() : null
-        };
+            GameRules rules = Revision == GameEntry.Round2Revision ? new GameRulesV3 {
+                Round2 = new Round2Book {
+                    Enemies = Enemies ? Enemies.Motions?.Select(e => e.ToDto()).ToArray() : null,
+                    Attacks = Enemies ? Enemies.Volumes?.Select(a => a.ToDto()).ToArray() : null,
+                    Rooms = Rooms ? Rooms.Layouts?.Select(r => r?.ToDto()).ToArray() : null,
+                    Chunks = Rooms ? Rooms.MapChunks?.Select(c => c?.ToDto()).ToArray() : null
+                }
+            } : new GameRules { Revision = Revision };
+            rules.Start = new StatBlock(MaxHp, Damage, FireIntervalTicks, ManualReloadTicks, EmptyReloadTicks,
+                WalkSpeed, DepthSpeed, RollCooldownTicks);
+            rules.Heal = new HealRule(NormalPct, ElevatedPct, ElevatedRoomIds?.ToArray());
+            rules.Weapons = Weapons?.Select(w => w?.ToDto()).ToArray();
+            rules.TierRecoveryPct = TierRecoveryPct?.ToArray();
+            rules.Enemies = Enemies ? Enemies.ToDto() : null;
+            rules.Rooms = Rooms ? Rooms.ToDto() : null;
+            rules.Rewards = Rewards ? Rewards.ToDto() : null;
+            return rules;
+        }
 
-        public ValidationReport Validate() => new RulesCompiler().Validate(Source());
-        public CompiledRules Compile() => new RulesCompiler().Compile(Source());
+        public ValidationReport Validate() => new RulesCompiler().Validate(ToDto());
+        public CompiledRules Compile() => new RulesCompiler().Compile(ToDto());
     }
 }

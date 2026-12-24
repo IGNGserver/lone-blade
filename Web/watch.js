@@ -4,15 +4,24 @@ window.watch = (() => {
   const canvas = $('game'), stick = $('stick');
   const held = new Set(), pointers = new Map(), pads = new Map(), blocked = new Set();
   const edges = new Set(), taps = new Set();
-  const bindings = {
-    KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-    KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
-    KeyF: 'fire', KeyE: 'use', Enter: 'use', NumpadEnter: 'use', Space: 'roll', Escape: 'pause'
-  };
   let active = !document.hidden, interrupted = false, blurred = false, hiddenPage = false;
   let owner = null, sequence = 0, keyOrder = 0, pick = null, stickId = null;
   let previousKeys = 0, previousTouch = 0, rearmPads = false, rearmDom = false, badMeta = false;
+  let syncHud = true, useHeld = false;
   const ui = createWatchHud(clear);
+  // M8 opts in as a group. boot.js independently checks the staged rules.
+  // Never send a V3 packet to the legacy renderer, or sample to detect a version.
+  const round2 = typeof ui.hudV3 === 'function';
+  if (round2 && (typeof ui.meta !== 'function' || !document.querySelector('[data-action="jump"]') ||
+      !document.querySelector('[data-action="slide"]'))) return null;
+  const version = round2 ? 3 : 2, inputCount = round2 ? 15 : 13, hudCount = round2 ? 32 : 20;
+  const actions = new Set(['move', 'fire', 'use', 'pause', ...(round2 ? ['jump', 'slide'] : ['roll'])]);
+  const bindings = {
+    KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
+    KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
+    KeyF: 'fire', KeyE: 'use', Enter: 'use', NumpadEnter: 'use', Escape: 'pause',
+    ...(round2 ? {Space: 'jump', ShiftLeft: 'slide', ShiftRight: 'slide', KeyC: 'slide'} : {Space: 'roll'})
+  };
 
   window.addEventListener('keydown', e => {
     const action = bindings[e.code];
@@ -55,6 +64,7 @@ window.watch = (() => {
     if (!element || element.disabled) return;
     const action = element.hasAttribute('data-pick') ? 'pick' :
       element === canvas ? 'aim' : element.dataset.action;
+    if (action !== 'aim' && action !== 'pick' && !actions.has(action)) return;
     if (action === 'aim' && (ui.inMenu || e.pointerType === 'touch')) return;
     if (action === 'move' && stickId !== null) return;
     e.preventDefault();
@@ -62,11 +72,12 @@ window.watch = (() => {
     try { element.setPointerCapture(e.pointerId); } catch { return; }
     if (action === 'move') stickId = e.pointerId;
     const source = e.pointerType === 'touch' ? 'touch' : 'keys';
+    const duplicate = round2 && [...pointers.values()].some(p => p.source === source && p.action === action);
     const p = {action, element, source, order: ++sequence};
     pointers.set(e.pointerId, p);
     element.classList.add('down');
     move(e);
-    if (action !== 'move' && action !== 'pick') taps.add(p);
+    if (!duplicate && action !== 'move' && action !== 'pick') taps.add(p);
   }, true);
 
   function release(e) {
@@ -79,8 +90,14 @@ window.watch = (() => {
     }
     if (![...pointers.values()].some(other => other.element === p.element))
       p.element.classList.remove('down');
-    if (e.type !== 'pointerup') taps.delete(p);
-    else if (p.action === 'pick' && p.element.contains(document.elementFromPoint(e.clientX, e.clientY)))
+    if (e.type !== 'pointerup') {
+      taps.delete(p);
+      // A sampled use is committed on release. Cancellation must abort it,
+      // not manufacture a release in the next 15-slot packet.
+      if (round2 && p.action === 'use' && useHeld && owner === p.source &&
+          ![...pointers.values()].some(other => other.source === p.source && other.action === 'use'))
+        interrupted = true;
+    } else if (p.action === 'pick' && p.element.contains(document.elementFromPoint(e.clientX, e.clientY)))
       choose(p.element, p.source);
     if (p.element.hasPointerCapture(e.pointerId)) p.element.releasePointerCapture(e.pointerId);
   }
@@ -103,13 +120,20 @@ window.watch = (() => {
     previousTouch = 0;
     for (const pointerId of pointers.keys()) release({pointerId});
   }
-  window.addEventListener('resize', cancelPointers);
-  window.addEventListener('orientationchange', cancelPointers);
-  window.screen.orientation?.addEventListener('change', cancelPointers);
-  window.visualViewport?.addEventListener('resize', cancelPointers);
-  window.visualViewport?.addEventListener('scroll', cancelPointers);
+  function refit() {
+    if (!round2) return cancelPointers();
+    if (useHeld) interrupted = true;
+    clear();
+  }
+  window.addEventListener('resize', refit);
+  window.addEventListener('orientationchange', refit);
+  window.screen.orientation?.addEventListener('change', refit);
+  window.visualViewport?.addEventListener('resize', refit);
+  window.visualViewport?.addEventListener('scroll', refit);
 
   function clear() {
+    // Overlay transitions already reset the latch. No synthetic interrupt.
+    useHeld = false;
     cancelPointers();
     held.clear();
     edges.clear();
@@ -136,9 +160,15 @@ window.watch = (() => {
   function detach(index) {
     pads.delete(index);
     blocked.add(index);
-    if (owner === index) owner = null;
+    if (owner === index) {
+      if (round2 && useHeld) interrupted = true;
+      owner = null;
+    }
   }
   window.addEventListener('gamepaddisconnected', e => detach(e.gamepad.index));
+  window.addEventListener('gamepadconnected', e => {
+    if (pads.has(e.gamepad.index)) detach(e.gamepad.index);
+  });
   const axis = value => Number.isFinite(value) && Math.abs(value) > .2 ? Math.sign(value) * Math.min(1, Math.abs(value)) : 0;
   const direction = x => Math.abs(x) >= .5 ? Math.sign(x) : 0;
 
@@ -154,9 +184,10 @@ window.watch = (() => {
       const down = i => !!pad.buttons[i]?.pressed;
       const left = axis(pad.axes[0]), vertical = axis(pad.axes[1]), aim = axis(pad.axes[2]);
       const x = left + down(15) - down(14), y = vertical + down(13) - down(12);
-      const fire = down(7) || down(2), useHeld = down(3) || down(5), roll = down(0), pause = down(9);
+      const fire = down(7) || down(2), useHeld = down(3) || down(5), pause = down(9);
+      const roll = !round2 && down(0), jumpHeld = round2 && down(0), slide = round2 && down(1);
       const engaged = left || vertical || aim || down(15) || down(14) || down(13) || down(12) ||
-        fire || useHeld || roll || pause;
+        fire || useHeld || roll || jumpHeld || slide || pause;
       const prev = pads.get(id);
       if (rearmPads || (prev && prev.name !== pad.id)) detach(id);
       if (blocked.has(id)) {
@@ -164,14 +195,16 @@ window.watch = (() => {
         blocked.delete(id);
       }
       const dir = direction(x);
-      const state = {name: pad.id, useHeld, roll, pause, fire, dir, engaged,
-        moving: !!(x || y), aiming: !!aim, up: down(12), down: down(13)};
+      const state = {name: pad.id, useHeld, roll, jumpHeld, slide, pause, fire, dir, engaged,
+        moving: !!(x || y), aim, up: down(12), down: down(13)};
       pads.set(id, state);
       const sample = {source:id, x, y, aimX:aim, fire, useHeld, use:useHeld && !prev?.useHeld,
+        jumpHeld, jump:jumpHeld && !prev?.jumpHeld, slide:slide && !prev?.slide,
         roll:roll && !prev?.roll, pause:pause && !prev?.pause, nav:dir && dir !== prev?.dir ? dir : 0};
       // Polled edges lose ties to timestamped DOM presses. Stick drift never steals a held action.
       if (engaged && (!prev?.engaged || sample.nav || sample.use || sample.roll || sample.pause ||
-          (fire && !prev.fire) || (state.moving && !prev.moving) || (state.aiming && !prev.aiming) ||
+          sample.jump || sample.slide ||
+          (fire && !prev.fire) || (state.moving && !prev.moving) || (aim && (!prev.aim || aim * prev.aim < 0)) ||
           (state.up && !prev.up) || (state.down && !prev.down))) sample.order = 1;
       samples.push(sample);
     }
@@ -182,12 +215,14 @@ window.watch = (() => {
 
   function sampleDom() {
     const keys = {source:'keys', order:keyOrder, x:0, y:0, fire:edges.has('fire'),
-      use:edges.has('use'), pause:edges.has('pause'), roll:edges.has('roll')};
+      use:edges.has('use'), pause:edges.has('pause'), roll:edges.has('roll'),
+      jump:edges.has('jump'), slide:edges.has('slide')};
     const touch = {source:'touch', order:0, x:0, y:0};
     for (const code of held) {
       const action = bindings[code];
       if (action === 'fire') keys.fire = true;
       if (action === 'use') keys.useHeld = true;
+      if (action === 'jump') keys.jumpHeld = true;
       keys.x += (action === 'right') - (action === 'left');
       keys.y += (action === 'down') - (action === 'up');
     }
@@ -202,6 +237,7 @@ window.watch = (() => {
         s.point = s.fire = true;
       } else if (pressed || p.action === 'fire') s[p.action] = true;
       else if (p.action === 'use') s.useHeld = true;
+      else if (p.action === 'jump') s.jumpHeld = true;
     }
     for (const p of taps) apply(p, true);
     for (const p of pointers.values()) { apply(p, false); p.order = 0; }
@@ -222,12 +258,17 @@ window.watch = (() => {
     return [keys, touch];
   }
 
+  function interruptPacket() {
+    interrupted = false;
+    clear();
+    const empty = Array(inputCount).fill(0);
+    empty[9] = 1;
+    return empty;
+  }
+
   function read(legacy = false) {
-    if (!active || interrupted || !ui.ready || badMeta) {
-      const loss = +interrupted;
-      interrupted = false;
-      return [0,0,0,0,0,0,0,0,0,loss,0,0,0];
-    }
+    if (interrupted) return interruptPacket();
+    if (!active || !ui.ready || badMeta) return Array(inputCount).fill(0);
     const samples = sampleDom();
     // Keyup may be lost while backgrounded. Discard repeats and require one
     // foreground neutral sample before accepting new keyboard or pointer holds.
@@ -235,7 +276,8 @@ window.watch = (() => {
     if (waiting) rearmDom = !!(held.size || pointers.size || samples.some(s => s.order));
     if (legacy) rearmPads = false;
     samplePads(samples);
-    if (waiting) return Array(13).fill(0);
+    if (interrupted) return interruptPacket();
+    if (waiting) return Array(inputCount).fill(0);
     // Pause wins globally. Otherwise the latest fresh action owns the entire packet.
     // Inactive sources still advance their edge history, so old holds cannot replay.
     let chosen;
@@ -249,13 +291,16 @@ window.watch = (() => {
       ui.hint(typeof owner === 'number' ? 'pad' : owner);
     }
     const s = legacy ? legacyMix(samples) : samples.find(value => value.source === owner);
-    if (!s) return Array(13).fill(0);
+    if (!s) return Array(inputCount).fill(0);
+    useHeld = !!s.useHeld;
     const scale = Math.max(1, Math.hypot(s.x, s.y));
-    return [s.x / scale, s.y / scale, s.aimX || 0, s.aimY || 0, +!!s.point, +!!s.fire,
-      +!!s.use, +!!s.roll, +!!s.pause, 0, +!!s.useHeld, s.nav || 0, s.pick || 0];
+    const packet = [s.x / scale, s.y / scale, s.aimX || 0, s.aimY || 0, +!!s.point, +!!s.fire,
+      +!!s.use, +!!(round2 ? s.slide : s.roll), +!!s.pause, 0, +!!s.useHeld, s.nav || 0, s.pick || 0];
+    if (round2) packet.push(+!!s.jump, +!!s.jumpHeld);
+    return packet;
   }
 
-  // M0 cutover: remove with readLegacy and the V1 mixed-device browser scenario.
+  // The V1 compatibility adapter alone combines multiple devices.
   function legacyMix(samples) {
     const result = {x:0, y:0, aimX:0};
     for (const s of samples) {
@@ -266,20 +311,39 @@ window.watch = (() => {
       for (const key of ['fire','use','roll','pause']) result[key] ||= s[key];
       if (typeof s.source === 'number' && s.order) ui.hint('pad');
     }
+    if (!result.point) result.aimX = Math.max(-1, Math.min(1, result.aimX));
     return result;
   }
 
   function mismatch(kind) {
     if (kind === 'meta') badMeta = true;
-    ui.hud(null);
+    syncHud = true;
+    clear();
+    if (round2) ui.hudV3(null, true);
+    else ui.hud(null);
+    return false;
   }
   function hud(slots, ...legacy) {
-    if (legacy.length === 6 && typeof slots === 'number') return ui.hud(slots, ...legacy);
+    if (!round2 && legacy.length === 6 && validInts([slots, ...legacy]) &&
+        slots >= 0 && slots <= 7 && !(legacy[0] & ~127) && legacy[2] >= 0 && legacy[2] <= 5) {
+      ui.hud(slots, ...legacy);
+      return true;
+    }
     if (badMeta || legacy.length || !(slots instanceof Int32Array || Array.isArray(slots)) ||
-        slots.length !== 20 || slots[0] !== 2 ||
-        (Array.isArray(slots) && !validInts(slots)))
-      return mismatch('hud');
-    (ui.hudV2 || ui.hud)(slots);
+        slots.length !== hudCount || slots[0] !== version ||
+        (Array.isArray(slots) && !validInts(slots)) ||
+        slots[1] < 0 || slots[1] > 6 || (slots[2] & ~15) || slots[6] < 0 || slots[6] > 64 ||
+        (round2 && !validRound2(slots))) return mismatch('hud');
+    const accepted = round2 ? ui.hudV3(slots, syncHud) : (ui.hudV2 || ui.hud)(slots);
+    if (accepted === false) return mismatch('hud');
+    syncHud = false;
+    return true;
+  }
+  function validRound2(s) {
+    // Enum and flag domains come from EncounterContracts and HudContracts.
+    for (let i = 20; i < 32; ++i) if (s[i] < 0) return false;
+    return s[8] >= 0 && s[10] >= 0 && s[20] <= 6 && !(s[24] & ~31) &&
+      s[25] <= 6 && !(s[26] & ~3) && !(s[30] & ~63);
   }
   function validInts(slots) {
     for (let i = 0; i < slots.length; i++)
@@ -290,12 +354,16 @@ window.watch = (() => {
     // rev is a data revision (including boot's -1), independent of the wire version.
     try {
       const value = JSON.parse(json);
-      if (!Number.isInteger(value?.rev) || (value.version !== undefined && value.version !== 2) ||
-          (value.protocol !== undefined && value.protocol !== 2))
+      if (!value || value.rev !== (value.rev | 0) || value.rev < -1 ||
+          (value.version !== undefined && value.version !== version) ||
+          (value.protocol !== undefined && value.protocol !== version))
         return mismatch('meta');
-      ui.meta(json);
+      if (ui.meta(json) === false) return mismatch('meta');
       badMeta = false;
-    } catch { mismatch('meta'); }
+      return true;
+    } catch { return mismatch('meta'); }
   }
-  return {version: 2, read: () => read(), readLegacy: () => read(true).slice(0, 10), hud, meta, mismatch};
+  const host = {version, inputCount, hudCount, read: () => read(), hud, meta, mismatch};
+  if (!round2) host.readLegacy = () => read(true).slice(0, 10);
+  return host;
 })();

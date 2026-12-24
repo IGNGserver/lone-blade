@@ -5,12 +5,15 @@ using Westward.Sim;
 
 namespace Westward
 {
-    // Runtime counterpart of rules-min.json. The integration test compares every
-    // DTO field to the frozen fixture. Do not load test files in a Unity build.
     internal static class SliceRules
     {
+        // Headless default. The scene uses its authored, validated copy of the same book.
+        public static CompiledRules DefaultCampaign() =>
+            new RulesCompiler().Compile(CampaignRules.CreateRound2());
+
+        // Frozen two-room regression only. Never infer a mode from room count.
         public static GameRules Create() => new GameRules {
-            Revision = 1,
+            Revision = GameEntry.FixtureRevision,
             Start = new StatBlock(100, 10, 19, 69, 99, 125, 58, 81),
             Weapons = new[] {
                 new WeaponDef { Id = 1, Damage = 10, FireIntervalTicks = 19,
@@ -53,6 +56,8 @@ namespace Westward
 
         public static CombatSim Start(CompiledRules rules, int seed)
         {
+            if (rules.Revision != GameEntry.FixtureRevision || rules.Rooms.Rooms.Length != 2)
+                throw new ArgumentException("Expected the two-room Revision 1 fixture", nameof(rules));
             var planner = new RoomPlanner(rules);
             // Only props cross the layout seam in v0. M1 owns spawn timing and
             // packet scheduling. Neither side may modify the compiled arrays.

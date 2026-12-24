@@ -10,6 +10,8 @@ namespace Westward
         bool padOwner, blockPad, blockKeys;
         InputFrame lastKeys, lastPad;
 
+        public bool PadUsing => padOwner && lastPad.UseHeld;
+
         public void ResetPad()
         {
             blockPad = true;
@@ -23,27 +25,29 @@ namespace Westward
             lastKeys = default;
         }
 
-        static bool Active(in InputFrame f) => f.X != 0 || f.Y != 0 || f.AimX != 0 ||
+        internal static bool Active(in InputFrame f) => f.X != 0 || f.Y != 0 || f.AimX != 0 ||
+            f.JumpPressed || f.JumpHeld || f.SlidePressed ||
             f.Point || f.Fire || f.UseHeld || f.Roll || f.Pause || f.Use || f.NavEdge != 0 || f.Pick != 0;
 
         static bool Fresh(in InputFrame now, in InputFrame last) =>
-            now.Pause || now.Use || now.Roll || now.NavEdge != 0 || now.Pick != 0 ||
-            (now.Fire && !last.Fire) || (now.Point && !last.Point) ||
-            (now.UseHeld && !last.UseHeld) || (now.AimX != 0 && last.AimX == 0 && !now.Point) ||
+            now.Pause || now.Use || now.Roll || now.JumpPressed || now.SlidePressed ||
+            now.NavEdge != 0 || now.Pick != 0 || (now.Fire && !last.Fire) ||
+            (now.Point && !last.Point) || (now.UseHeld && !last.UseHeld) ||
+            (now.AimX != 0 && !now.Point && (last.AimX == 0 || now.AimX * last.AimX < 0)) ||
             ((now.X != 0 || now.Y != 0) && last.X == 0 && last.Y == 0);
 
         public InputFrame Select(InputFrame keys, InputFrame pad, bool keyPress = false,
-            bool padPress = false, bool padHeld = false)
+            bool padPress = false, bool padHeld = false, bool keysHeld = false)
         {
             if (blockKeys)
             {
-                blockKeys = Active(keys);
+                blockKeys = keysHeld || Active(keys);
                 keys = default;
                 keyPress = false;
             }
             if (blockPad)
             {
-                // Roll and pause are edge-only on the wire. Check their physical
+                // Slide, roll and pause are edge-only on the wire. Check their physical
                 // holds too, including a D-pad opposing the left stick.
                 blockPad = padHeld || Active(pad);
                 pad = default;
@@ -61,10 +65,18 @@ namespace Westward
     // request zero ticks. Preserve short taps in order without queuing idle frames.
     public sealed class InputLatch : IInputLatch
     {
-        readonly Queue<InputFrame> pending = new Queue<InputFrame>(SimTime.MaxCatchUpTicks);
+        readonly Queue<(InputFrame Frame, bool Released)> pending = new(SimTime.MaxCatchUpTicks);
+        readonly bool round2;
         InputFrame held;
         int budget, rollRemaining;
         bool blocked, lost, interrupt, pause, buffered;
+
+        public InputLatch(int version = WatchReadV2.Version)
+        {
+            if (version != WatchReadV2.Version && version != WatchReadV3.Version)
+                throw new System.ArgumentOutOfRangeException(nameof(version));
+            round2 = version == WatchReadV3.Version;
+        }
 
         // Set from Frame.Exit.CanUse before each tick. The wire has no world state.
         public bool CanExit { get; set; }
@@ -100,17 +112,21 @@ namespace Westward
                 // A new navigation edge or card tap may still operate a menu.
                 // Neither can re-arm held gameplay actions.
                 blocked = raw.X != 0 || raw.Y != 0 || raw.AimX != 0 || raw.Point ||
-                    raw.Fire || raw.UseHeld || raw.Roll;
+                    raw.Fire || raw.UseHeld || raw.Roll || raw.JumpPressed || raw.JumpHeld || raw.SlidePressed;
                 if (!blocked) lost = false;
                 if (raw.NavEdge != 0 || raw.Pick != 0)
-                    pending.Enqueue(new InputFrame { NavEdge = raw.NavEdge, Pick = raw.Pick });
+                    pending.Enqueue((new InputFrame { NavEdge = raw.NavEdge, Pick = raw.Pick }, false));
                 return;
             }
 
-            if (raw.Use || raw.Roll || raw.NavEdge != 0 || raw.Pick != 0 || (raw.Fire && !held.Fire))
-                pending.Enqueue(raw);
+            // Derive release at sampling time. A quick tap can have both edges,
+            // even if no sim tick ran while the button was down.
+            bool released = round2 && !raw.UseHeld && (held.UseHeld || raw.Use);
+            if (raw.Use || released || raw.Roll || raw.JumpPressed || raw.SlidePressed ||
+                raw.NavEdge != 0 || raw.Pick != 0 || (raw.Fire && !held.Fire))
+                pending.Enqueue((raw, released));
             held = raw;
-            held.Use = held.Roll = false;
+            held.Use = held.Roll = held.JumpPressed = held.SlidePressed = false;
             held.NavEdge = 0;
             held.Pick = 0;
         }
@@ -129,7 +145,7 @@ namespace Westward
                 return true;
             }
 
-            var sample = pending.Count > 0 ? pending.Dequeue() : held;
+            var (sample, released) = pending.Count > 0 ? pending.Dequeue() : (held, false);
             if (overlay)
             {
                 input.Pick = sample.Pick;
@@ -149,22 +165,30 @@ namespace Westward
                 return true;
             }
 
-            if (rollRemaining == 0 && (buffered || sample.Roll))
+            if (round2)
+            {
+                // Sim owns jump/slide arbitration, grace periods and use + fire.
+                input.JumpPressed = sample.JumpPressed;
+                input.JumpHeld = sample.JumpHeld;
+                input.SlidePressed = sample.SlidePressed;
+                input.UseReleased = released;
+            }
+            else if (rollRemaining == 0 && (buffered || sample.Roll))
             {
                 input.RollExitBuffered = buffered;
                 input.RollPressed = !buffered;
                 buffered = false;
                 return true;
             }
-            if (sample.Roll && rollRemaining <= SimTime.RollExitBufferTicks) buffered = true;
+            else if (sample.Roll && rollRemaining <= SimTime.RollExitBufferTicks) buffered = true;
 
             input.AimX = sample.AimX;
             input.AimY = sample.AimY;
             input.Point = sample.Point;
             input.FireHeld = sample.Fire;
-            // Fire consumes the reload press but keeps the prop-target modifier.
+            // Only V2 consumes a reload press here.
             input.UseHeld = sample.UseHeld;
-            input.UsePressed = sample.Use && !sample.Fire;
+            input.UsePressed = sample.Use && (round2 || !sample.Fire);
             return true;
         }
     }

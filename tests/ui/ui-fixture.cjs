@@ -83,9 +83,13 @@ async function run(browser, hasTouch) {
   const page = await browser.newPage({hasTouch, viewport: {width:1280, height:720}});
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  // Use the real page, profile, boot and M4 host. Substitute only the Unity loader.
+  // Request the V2 compatibility version of the same page and loader.
   await page.route('**/*', route => {
     const file = new URL(route.request().url()).pathname.slice(1);
+    if (!file) return route.fulfill({contentType:'text/html', body:
+      fs.readFileSync(path.join(root,'Web/index.html'),'utf8').replace('data-bridge="3"', 'data-bridge="2"')});
+    if (file === 'boot.js') return route.fulfill({contentType:'text/javascript', body:
+      fs.readFileSync(path.join(root,'Web/boot.js'),'utf8').replace('const requiredBridge = 3;', 'const requiredBridge = 2;')});
     if (file.startsWith('Build/')) return route.fulfill({contentType:'text/javascript', body:`
       window.createUnityInstance = async canvas => {
         canvas.style.background = 'url(street.png) center / cover';

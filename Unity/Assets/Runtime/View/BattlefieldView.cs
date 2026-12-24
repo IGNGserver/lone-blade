@@ -45,12 +45,14 @@ namespace Westward
         public void BeginRun() => painter.BeginRun();
 
         public void Render(Frame frame, IReadOnlyList<SimEvent> events = null,
-            IReadOnlyList<Sim.CombatSim.Spawn> markers = null, bool reducedFlash = false)
+            IReadOnlyList<Sim.CombatSim.Spawn> markers = null, bool reducedFlash = false,
+            RoomBlueprint blueprint = null)
         {
             used = 0;
             painter.ReducedFlash = reducedFlash;
+            painter.Blueprint = blueprint;
             painter.Paint(frame, events);
-            if (markers != null)
+            if (frame.World == null && markers != null)
                 foreach (var marker in markers)
                 {
                     float reach = Mathf.Clamp(marker.At - frame.Tick, 0, 45) / 3f;

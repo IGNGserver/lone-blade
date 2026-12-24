@@ -17,35 +17,21 @@ const assert = require('node:assert/strict');
     await page.goto(process.argv[2]);
     await page.locator('#go').waitFor({state:'visible', timeout:120000});
     assert.ok(wasm, 'No Unity WASM fetched');
-    const phase = id => page.waitForFunction(value =>
-      document.querySelector('#field').dataset.phase === String(value), id, {timeout:60000});
-    await phase(0);
-    await page.click('#go');
-    await phase(1);
-    await page.click('#pause');
-    await page.locator('#resume').waitFor({state:'visible'});
-    await page.click('#resume');
-    await page.locator('#paused').waitFor({state:'hidden'});
-    for (let room = 1; room <= 2; room++) {
-      // Let the latch observe a neutral frame after the overlay closes.
-      await page.waitForFunction(() => document.querySelector('#pause').hidden === false);
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      await page.keyboard.down('KeyF');
-      await phase(2);
-      await page.keyboard.up('KeyF');
-      await page.keyboard.down('KeyD');
-      await page.waitForFunction(() => document.querySelector('#use').textContent === '出门');
-      await page.keyboard.up('KeyD');
-      await page.keyboard.press('KeyE');
-      await phase(3);
-      await page.click('[data-pick="1"]');
-      await phase(1);
+    assert.deepEqual(await page.evaluate(() => [watch.version,watch.inputCount,watch.hudCount]),[3,15,32]);
+    const keys = {right:'KeyD',jump:'Space',use:'KeyE',fire:'KeyF'};
+    let previous = [];
+    async function hold(...actions) {
+      for (const k of previous) if (!actions.includes(k)) await page.keyboard.up(keys[k]);
+      for (const k of actions) if (!previous.includes(k)) await page.keyboard.down(keys[k]);
+      previous = actions;
     }
-    // The campaign continues after the second exit. Idle in room 3 to exercise retry.
-    await phase(5);
-    await page.click('#go');
-    await phase(1);
+    await require('./first-rooms.cjs')(page, {hold,click: selector => page.click(selector)});
+    await page.reload();
+    await page.locator('#go').waitFor({state:'visible', timeout:120000});
+    const saved = await page.evaluate(() => gufengProfile.read());
+    assert.equal(saved.bestRoom,3);
+    assert.equal(saved.awardMask,8);
     assert.deepEqual(errors,[]);
-    console.log('PASS: Unity WASM V2, pause, two drafts, room 3 loss and retry');
+    console.log('PASS: Unity WASM V3, pause, lanterns, locks, two drafts, room 3 loss, retry and reload');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

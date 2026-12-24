@@ -17,7 +17,9 @@ namespace Westward.Contracts
 
     public enum AttackKind : byte
     {
-        GunLine, AxeWedge, ShieldBash, Bayonet, BossGun, FallingFire, BrazierBurn, BarrelBlast
+        GunLine, AxeWedge, ShieldBash, Bayonet, BossGun, FallingFire, BrazierBurn, BarrelBlast,
+        // Appended causes only. Keep the original V2 wire ordinals 0..7.
+        LowCharge, Lob, RollingLog, Arrow, FallingBrick, Pit
     }
 
     public enum PropKind : byte
@@ -80,7 +82,7 @@ namespace Westward.Contracts
     }
 
     // Sim owns the arrays. Read only the counted entries during the current display frame.
-    public sealed class Frame
+    public sealed partial class Frame
     {
         public int Tick;
         public RunPhase Phase;

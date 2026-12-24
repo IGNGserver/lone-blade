@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using Westward;
+using Westward.Content;
 using System.Text.Json;
 
 class RunChecks
@@ -65,7 +66,12 @@ class RunChecks
         if (args.Length == 1) SliceChecks.Run(root, art);
         else if (args[1] == "campaign")
         {
-            SliceChecks.BrowserCampaign();
+            SliceChecks.BrowserCampaign(new RulesCompiler().Compile(CampaignRules.Create()));
+            return;
+        }
+        else if (args[1] == "v3" || args[1] == "v3-market")
+        {
+            SliceChecks.BrowserCampaign(CampaignChecks.Load(root), args[1] == "v3-market");
             return;
         }
         else if (args[1] == "v2")

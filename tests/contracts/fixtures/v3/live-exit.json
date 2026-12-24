@@ -1,0 +1,25 @@
+{
+  "Revision": 3, "Seed": 20261222, "Tier": 0, "Room": 1, "RoomInstance": 1,
+  "Spawn": {"ReservationId": 17, "EnemyId": 1, "SlotId": 4, "WarningTick": 80,
+            "DueTick": 125, "Priority": "Ordinary", "Foot": {"X": 115200, "Z": 0, "Y": 0}},
+  "Objective": {
+    "Objective": {"RoomInstance": 1, "Kind": "Objective", "Id": 1},
+    "Kind": "Light", "Phase": "ExitReady", "Flags": "Completed, ExitReady",
+    "Done": 2, "Required": 2, "RemainingTicks": 0, "CompletedThisTick": true
+  },
+  "Events": [
+    {"Seq": 18, "Tick": 120, "RoomInstance": 1, "Kind": 20, "A": 1, "B": 12, "C": 61, "Value": 2,
+     "SubjectKind": "Objective", "TargetKind": "Prop"},
+    {"Seq": 19, "Tick": 120, "RoomInstance": 1, "Kind": 21, "A": 1, "B": 4, "C": 61, "Value": 2,
+     "SubjectKind": "Objective"},
+    {"Seq": 20, "Tick": 120, "RoomInstance": 1, "Kind": "RoomCleared", "A": 1, "B": 1, "Value": 120, "Flags": 4},
+    {"Seq": 21, "Tick": 120, "RoomInstance": 1, "Kind": "ExitReady", "A": 1}
+  ],
+  "Steps": [
+    {"Tick": 119, "Alive": 2, "Kills": 1, "Pending": 1, "Phase": "Combat", "CanUse": false},
+    {"Tick": 120, "Alive": 2, "Kills": 1, "Pending": 0, "Phase": "ExitReady", "CanUse": false, "UsePressed": true},
+    {"Tick": 121, "Alive": 2, "Kills": 1, "Pending": 0, "Phase": "ExitReady", "CanUse": false, "AboveDoor": true},
+    {"Tick": 122, "Alive": 2, "Kills": 1, "Pending": 0, "Phase": "ExitReady", "CanUse": true},
+    {"Tick": 123, "Alive": 2, "Kills": 1, "Pending": 0, "Phase": "Draft", "CanUse": false, "UsePressed": true}
+  ]
+}

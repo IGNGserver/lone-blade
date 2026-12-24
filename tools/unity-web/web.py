@@ -4,6 +4,7 @@ import functools
 import http.server
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -26,6 +27,10 @@ SOUNDS = (
     "combat/shot", "combat/actor_hit", "combat/gate_winch_start", "combat/reload_solved",
     "combat/enemy_warn", "combat/prop_break", "combat/campaign_failed", "gate/gate_slam", "ui/segment_clear"
 )
+WAVE2 = (
+    "combat/afterimage_whoosh", "combat/shot_enemy", "ui/talent_pick", "ui/menu_confirm",
+    "bgm/street_alley_tension", "bgm/layer_combat_pulse"
+)
 FILES = {"LOADER": "*.loader.js", "FRAMEWORK": "*.framework.js", "DATA": "*.data", "WASM": "*.wasm"}
 
 
@@ -47,6 +52,9 @@ def stage(folder):
     def verify(source, folder):
         if source.read_bytes() != (folder / source.name).read_bytes():
             raise ValueError(f"Unity resource differs from {source.name}")
+
+    for name in ("lxgw-neo-zhisong.ttf", "OFL-LXGW-NeoZhiSong.txt"):
+        verify(ROOT / "assets/font" / name, project / "Assets/Config")
 
     frames = []
     for sheet in ["street", "gate", "tower", *SHEETS]:
@@ -72,7 +80,48 @@ def stage(folder):
     for sound in SOUNDS:
         verify(ROOT / f"assets/audio/{sound}.ogg", resources / "Combat")
     verify(ROOT / "assets/audio/bgm/gate_siege_45s.ogg", resources)
+    wave = project / "Assets/Runtime/Audio/Resources/Wave2"
+    for sound in WAVE2:
+        verify(ROOT / f"assets/audio/{sound}.ogg", wave)
+    if {p.stem for p in wave.glob("*.ogg")} != {Path(s).name for s in WAVE2}:
+        raise ValueError("Unexpected Wave 2 audio inventory")
     return project
+
+
+def read_campaign(project, output):
+    """Decode the staged Unity fields, including little-endian packed int arrays."""
+    import json
+    import yaml
+
+    config = project / "Assets/Config"
+
+    def fields(name):
+        raw = (config / (name + ".asset")).read_text(encoding="utf-8").split("MonoBehaviour:\n", 1)[1]
+        # A numeric-looking blob with leading zeros must not become an octal integer.
+        data = yaml.load(raw, Loader=yaml.BaseLoader)
+        return {k: v for k, v in data.items() if not k.startswith("m_")}
+
+    def decode(value, key=None):
+        if isinstance(value, dict):
+            return {k: decode(v, k) for k, v in value.items()}
+        if isinstance(value, list):
+            return [decode(v) for v in value]
+        if key in ("AboveHalf", "BelowHalf", "ChunkIds", "Packets", "HazardIds", "PropIds", "SpawnSlotIds",
+                   "FallbackRoomIds", "RelicIds", "SupplyIds", "TierRecoveryPct", "ElevatedRoomIds"):
+            return [x for x, in struct.iter_unpack("<i", bytes.fromhex(value))]
+        if key in ("CanJump", "CanRide", "Counterable", "Fixed", "BlocksShots", "Enabled", "CriticalFallback",
+                   "Duel", "Point", "FireHeld", "UsePressed", "UseHeld", "RollPressed", "PausePressed",
+                   "Interrupt", "RollExitBuffered", "SlidePressed", "JumpPressed", "JumpHeld", "UseReleased"):
+            return {"0": False, "1": True}[value]
+        return json.loads(value)
+
+    rules = fields("GameRules")
+    for key, book in (("Enemies", "EnemyBook"), ("Rooms", "RoomBook"), ("Rewards", "RewardBook")):
+        guid = yaml.safe_load((config / (book + ".asset.meta")).read_text())["guid"]
+        if rules[key]["guid"] != guid:
+            raise ValueError(f"Wrong {key} reference")
+        rules[key] = fields(book)
+    output.write_text(json.dumps(decode(rules)), encoding="utf-8")
 
 
 def overlay(site):
@@ -95,8 +144,9 @@ def payload(site):
 
 
 def build():
+    hub = Path("/Applications/Unity/Hub/Editor") / VERSION / "Unity.app/Contents/MacOS/Unity"
     editor = os.environ.get("UNITY_EDITOR") or shutil.which("Unity") or str(
-        Path.home() / "Unity/Hub/Editor" / VERSION / "Editor/Unity")
+        hub if hub.is_file() else Path.home() / "Unity/Hub/Editor" / VERSION / "Editor/Unity")
     if not Path(editor).is_file() or not os.access(editor, os.X_OK):
         raise SystemExit(f"Set UNITY_EDITOR to licensed Unity {VERSION} with Web Build Support")
     folder = workspace("build")
@@ -104,22 +154,59 @@ def build():
     site = folder / "site"
     log = folder / "editor.log"
     print(f"Unity log: {log}", flush=True)
-    subprocess.run([editor, "-batchmode", "-nographics", "-quit", "-projectPath", str(project),
+    result = subprocess.run([editor, "-batchmode", "-nographics", "-quit", "-projectPath", str(project),
                     "-buildTarget", "WebGL", "-executeMethod", "Westward.WebBuild.Build",
-                    "-logFile", str(log)], env=dict(os.environ, WATCH_OUTPUT=str(site)), check=True)
+                    "-logFile", str(log)], env=dict(os.environ, WATCH_OUTPUT=str(site)))
+    if result.returncode:
+        detail = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
+        reason = "No valid Unity Editor license found" if "No valid Unity Editor license" in detail else "Unity build failed"
+        raise SystemExit(f"{reason} (exit {result.returncode}). See {log}")
     names = payload(site)
-    prepare_site(site, names)
+    prepare_site(site, names, project)
     (SCRATCH / "last-build.txt").write_text(str(site))
     print(f"Web root: {site}")
 
 
-def prepare_site(site, names):
+def bridge_version(project):
+    def field(path, key):
+        values = re.findall(rf"^  {key}: (\d+)\s*$", (project / "Assets" / path).read_text(), re.M)
+        if len(values) != 1:
+            raise ValueError(f"Expected one {key} in {path}")
+        return int(values[0])
+
+    legacy = field("Watch.unity", "useLegacy")
+    if legacy == 1:
+        return 1
+    revision = field("Config/GameRules.asset", "Revision")
+    # Keep the mapping explicit, separate from the profile and metadata revisions.
+    by_revision = {2: 2, 3: 3}
+    if legacy != 0 or revision not in by_revision:
+        raise ValueError(f"Unsupported Watch scene: useLegacy={legacy}, Revision={revision}")
+    return by_revision[revision]
+
+
+def prepare_site(site, names, project):
+    stamp_site(site, names, bridge_version(project))
+
+
+def stamp_site(site, names, version):
     overlay(site)
+    # V1 uses the V2 page's explicit readLegacy + positional HUD adapter.
+    page = site / "index.html"
+    html = page.read_text(encoding="utf-8")
+    marker = 'data-bridge="3"'
+    if html.count(marker) != 1:
+        raise ValueError("Missing or ambiguous HTML bridge marker")
+    page.write_text(html.replace(marker, f'data-bridge="{max(2, version)}"'), encoding="utf-8")
     boot = site / "boot.js"
-    script = boot.read_text()
+    script = boot.read_text(encoding="utf-8")
+    marker = "const requiredBridge = 3;"
+    if script.count(marker) != 1:
+        raise ValueError("Missing or ambiguous boot.js bridge marker")
+    script = script.replace(marker, f"const requiredBridge = {version};")
     for token, name in names.items():
         script = script.replace("{{" + token + "}}", name)
-    boot.write_text(script)
+    boot.write_text(script, encoding="utf-8")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -171,20 +258,33 @@ if __name__ == "__main__":
         test = folder / "checks"
         shutil.copytree(project / "Assets/Core", test)
         shutil.copy(Path(__file__).with_name("RunChecks.cs"), test)
-        for name in ("SliceRules.cs", "SliceSession.cs", "CampaignRun.cs", "Runtime/View/PixelPainter.cs", "Runtime/Audio/CueRouter.cs"):
-            shutil.copy(project / "Assets" / name, test)
-        for source in (ROOT / "tests/integration").glob("*.cs"):
-            shutil.copy(source, test)
+        for pattern in ("SliceRules.cs", "SliceSession.cs", "CampaignRun.cs", "Runtime/View/PixelPainter*.cs",
+                        "Runtime/Audio/CueRouter*.cs", "Runtime/UI/Round2Hud.cs", "Runtime/Data/*.cs",
+                        "Runtime/Input/BrowserHost.cs"):
+            for source in (project / "Assets").glob(pattern):
+                shutil.copy(source, test)
+        shutil.copy(ROOT / "tests/core-sim/Round2Pilot.cs", test)
+        shutil.copy(ROOT / "tests/input/TestBridge.cs", test)
+        read_campaign(project, folder / "campaign.json")
+        integration = ROOT / "tests/integration"
+        for source in integration.rglob("*.cs"):
+            target = test / "Integration" / source.relative_to(integration)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(source, target)
         shutil.copy(ROOT / "tests/contracts/fixtures/rules-min.json", folder)
         (test / "Checks.csproj").write_text(
             '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework>'
+            '<DefineConstants>UNITY_WEBGL</DefineConstants>'
             '<OutputType>Exe</OutputType><LangVersion>9.0</LangVersion><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup></Project>')
         subprocess.run(["dotnet", "run", "--project", str(test), "--", str(project / "Assets/Resources")],
                        cwd=folder, check=True, env=dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1"))
         print(f"Test files: {folder}", flush=True)
         if args.command == "browser":
             site = folder / "fixture"
-            prepare_site(site, {key: "test" + pattern[1:] for key, pattern in FILES.items()})
+            names = {key: "test" + pattern[1:] for key, pattern in FILES.items()}
+            prepare_site(site, names, project)
+            for version in (1, 2):
+                stamp_site(site / f"v{version}", names, version)
             with http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=site)) as http:
                 threading.Thread(target=http.serve_forever, daemon=True).start()
                 try:

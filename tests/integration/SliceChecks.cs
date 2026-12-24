@@ -23,20 +23,34 @@ static class SliceChecks
         if (!ok) throw new Exception(detail);
     }
 
-    public static void BrowserCampaign()
+    public static void BrowserCampaign(CompiledRules rules, bool market = false)
     {
         var data = JsonSerializer.Deserialize<ProfileData>(Console.ReadLine(), Json);
         ProfileData changed = null;
         var profile = new ProfileSession(data, snapshot => changed = snapshot);
-        var session = new SliceSession(Seed, profile: profile);
+        var session = new SliceSession(Seed, rules, profile);
+        if (market) CampaignChecks.ReachMarket(session);
+        int version = GameEntry.Bridge(session.Mode);
+        var host = new BrowserHost();
         int revision = -1;
         string line;
         while ((line = Console.ReadLine()) != null)
         {
-            var input = InputPacket.Decode(JsonSerializer.Deserialize<float[]>(line));
+            WatchBridge.Packet = JsonSerializer.Deserialize<float[]>(line);
+            Check(host.TryRead(version, out var input), "Rejected browser packet");
             session.Display(input, false, 1d / 60);
             var hud = session.Hud;
-            Console.WriteLine(JsonSerializer.Serialize(new {
+            if (version == WatchReadV3.Version)
+            {
+                WatchBridge.Slots = null;
+                WatchBridge.Metadata = null;
+                host.PresentV3(hud);
+                Check(WatchBridge.Slots == hud.Slots, "Missing V3 presentation");
+                Console.WriteLine(JsonSerializer.Serialize(new {
+                    slots = WatchBridge.Slots, meta = WatchBridge.Metadata, save = changed
+                }, Json));
+            }
+            else Console.WriteLine(JsonSerializer.Serialize(new {
                 slots = hud.Slots, meta = revision == hud.MetaRevision ? null : hud.MetaJson, save = changed
             }, Json));
             revision = hud.MetaRevision;
@@ -58,16 +72,66 @@ static class SliceChecks
         }
     }
 
+    // Sample the same holds and single edges on 2-tick boundaries. At 120 Hz
+    // some displays take no step, at 30 Hz the pair shares one event flush.
+    static void CheckRound2Clock(CompiledRules rules)
+    {
+        var expected = new List<string>();
+        foreach (int hz in new[] { 60, 30, 120 })
+        {
+            var session = new SliceSession(Seed, rules);
+            session.Display(new InputFrame { Use = true }, false, 0);
+            var sim = session.Sim;
+            session.Display(default, false, 0);
+            sim.ClearEvents();
+            var events = new List<SimEvent>();
+            for (int t = 0; t < 240; t += 2)
+            {
+                events.Clear();
+                for (int i = 0; i < hz / 30; i++)
+                {
+                    session.Display(new InputFrame {
+                        JumpPressed = i == 0 && t == 0, JumpHeld = t < 12,
+                        Fire = t < 30 || t >= 90, SlidePressed = i == 0 && t == 46,
+                        X = t >= 46 && t < 76 ? 1 : 0, Use = i == 0 && t == 80, UseHeld = t == 80
+                    }, false, 1d / hz);
+                    events.AddRange(sim.Events);
+                    sim.ClearEvents();
+                }
+                var f = sim.Frame;
+                var w = f.World;
+                var snapshot = JsonSerializer.Serialize(new {
+                    f.Tick, f.Phase, f.Room, f.Exit, f.Kills, actors = f.Actors.Take(f.ActorCount),
+                    w.Objective, w.Interaction, w.Aim, bodies = w.Bodies.Take(w.BodyCount),
+                    surfaces = w.Surfaces.Take(w.SurfaceCount), mechanisms = w.Mechanisms.Take(w.MechanismCount),
+                    threats = w.Threats.Take(w.ThreatCount), projectiles = w.Projectiles.Take(w.ProjectileCount),
+                    spawns = w.Spawns.Take(w.SpawnCount), events
+                }, Json);
+                if (hz == 60) expected.Add(snapshot);
+                Check(f.Tick == t + 2 && expected[t / 2] == snapshot, $"V3 clock {hz} Hz, seed {Seed}, tick {t + 2}");
+            }
+            Check(session.Hud.Slots[HudSlotsV3.Done] == 1, "V3 clock must light one lantern");
+        }
+        Console.WriteLine("PASS V3 SliceSession 30/60/120 Hz, 240 ticks, jump, slide, fire, lantern, frames and events");
+    }
+
     public static void Run(string resources, HashSet<string> art)
     {
         var source = SliceRules.Create();
         Check(JsonNode.DeepEquals(JsonNode.Parse(File.ReadAllText("rules-min.json")),
             JsonSerializer.SerializeToNode(source, Json)), "Runtime rules drifted from rules-min");
         var rules = new RulesCompiler(false).Compile(source);
+        CheckEntries(rules);
         var original = JsonSerializer.Serialize(rules, Json);
         var cues = Directory.GetFiles(Path.Combine(resources, "Combat"), "*.ogg")
             .Select(Path.GetFileNameWithoutExtension).ToHashSet();
         CampaignChecks.Run(art, cues);
+        var wave = Path.Combine(resources, "../Runtime/Audio/Resources/Wave2");
+        cues.UnionWith(Directory.GetFiles(wave, "*.ogg").Select(Path.GetFileNameWithoutExtension));
+        var round2 = CampaignChecks.Load(resources);
+        CheckRound2Clock(round2);
+        using (var ledger = File.CreateText(Path.Combine(resources, "../../../ledger.jsonl")))
+            CampaignChecks.Round2(round2, art, cues, p => ledger.WriteLine(JsonSerializer.Serialize(p, Json)));
         string[] expected = null;
         foreach (int hz in new[] { 30, 60, 120 })
         {
@@ -165,5 +229,28 @@ static class SliceChecks
         Check(session.Sim.Frame.Phase == RunPhase.Won && slots[H.Kills] == 10 && healed == 1 && picked == 1, "win");
         Check(JsonNode.Parse(session.Hud.MetaJson)["result"]["kills"].GetValue<int>() == 10, "result meta");
         Console.WriteLine("PASS V2 rules, focus, death/retry, draft, wood, floor heal, 2 rooms, 10 kills");
+    }
+
+    static void CheckEntries(CompiledRules fixture)
+    {
+        var campaign = new RulesCompiler().Compile(CampaignRules.Create());
+        Check(new SliceSession(Seed, fixture).Mode == CampaignMode.TwoRoomFixture &&
+            new SliceSession(Seed, campaign).Mode == CampaignMode.Campaign, "Revision 1/2 route");
+        var session = new SliceSession(Seed);
+        Check(session.Mode == CampaignMode.Round2 && GameEntry.Matches(3, 15, session.Hud.Slots),
+            "default Round 2 menu");
+        // Deliberately use the fixture's two rooms. A count-based selector would start V2 here.
+        var v3 = new CompiledRules(new GameRulesV3 { Rooms = fixture.Rooms, Round2 = new Round2Book() });
+        var profile = new ProfileSession(new ProfileData(), _ => throw new Exception("Invalid book wrote a profile"));
+        try { _ = new SliceSession(Seed, v3, profile); throw new Exception("V3 fell through to V2"); }
+        catch (ArgumentException e) when (e.ParamName == "rules") { }
+        try { _ = SliceRules.Start(v3, Seed); throw new Exception("V3 ran as fixture"); }
+        catch (ArgumentException e) when (e.ParamName == "rules") { }
+        try { _ = new CampaignRun(v3, Seed, 0, profile.Read()); throw new Exception("V3 used old packets"); }
+        catch (ArgumentException e) when (e.ParamName == "rules") { }
+        var wrong = new CompiledRules(new GameRules { Revision = 2, Rooms = fixture.Rooms });
+        try { _ = new SliceSession(Seed, wrong); throw new Exception("Revision 2 used two-room fallback"); }
+        catch (ArgumentException e) when (e.ParamName == "rules") { }
+        Console.WriteLine("PASS V1/V2/V3 rules: revision selects campaign, mismatched books rejected before play");
     }
 }

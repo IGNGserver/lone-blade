@@ -43,6 +43,8 @@ namespace Westward.Sim
                 Ammo = Capacity;
                 Emit(SimEventKind.ReloadDone, player.Id, value: Ammo);
             }
+            else if (round2 != null)
+                reloadEnd = tick + (empty ? round2.Rewards.Stats.EmptyReloadTicks : round2.Rewards.Stats.ManualReloadTicks);
             else if (campaign != null)
                 reloadEnd = tick + (empty ? campaign.Stats.EmptyReloadTicks : campaign.Stats.ManualReloadTicks);
             else reloadEnd = tick + (empty ? rules.Start.EmptyReloadTicks - 9 * tempo :
@@ -53,10 +55,11 @@ namespace Westward.Sim
         int WalkSpeed => campaign?.Stats.WalkSpeed ?? rules.Start.WalkSpeed + mobility;
         int DepthSpeed => campaign?.Stats.DepthSpeed ?? rules.Start.DepthSpeed + mobility / 2;
         int Age => tick - rollStart;
-        bool Protected => Age < 12 || tick < graceEnd;
+        bool Protected => tick < graceEnd || (round2 == null ? Age < 12 :
+            Locomotion.Protected(player.Spec, player.Body));
         public int Ammo { get; private set; }
-        public int RollTicks => Math.Max(0, 15 - Age); // unplayed movement ticks for the latch
-        public int CooldownTicks => Math.Max(0, nextRoll - tick);
+        public int RollTicks => round2 == null ? Math.Max(0, 15 - Age) : Math.Max(0, player.Body.SlideTicks - 1); // unplayed movement ticks for the latch
+        public int CooldownTicks => round2 == null ? Math.Max(0, nextRoll - tick) : player.Body.SlideCooldownTicks;
         public int ReloadTicks => Math.Max(0, reloadEnd - tick);
         public int CounterTicks => Math.Max(0, counterEnd - tick);
 

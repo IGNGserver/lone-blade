@@ -239,3 +239,131 @@ main.stacked #roll { order: 0 }
   #use { grid-column: 2 }
   #roll { order: 0 }
 }
+
+/* Round 2 keeps the playfield clear. The measured controls live in its side
+   gutters or in a separate row under the canvas on portrait devices. */
+.round2 { grid-template: 100% / 100% }
+.round2 #game:focus-visible { outline: 1px solid #c8975278; outline-offset: 0 }
+.touch .round2 #field { --hit: clamp(52px,11cqw,88px) }
+.touch .round2 #pauseGuide { margin-bottom: .5em }
+.round2 #touch {
+  --btn: clamp(52px,9cqw,88px);
+  --edge: clamp(6px,1.3cqw,24px);
+  --base: clamp(8px,5cqh,48px);
+}
+.round2.stacked #touch { --btn: clamp(54px,20cqw,88px); --base: 8px }
+.round2 #actions {
+  grid-template: repeat(2,var(--btn)) / repeat(2,var(--btn));
+  grid-template-areas: "use fire" "slide jump"; gap: max(8px,1cqw);
+}
+.round2 #actions button {
+  width: var(--btn); height: var(--btn); font-size: clamp(13px,2.1cqw,18px);
+  background: radial-gradient(circle,#253540,#0d1826); box-shadow: inset 0 0 0 4px #07111c;
+}
+.round2 #actions #fire { grid-area: fire; background: radial-gradient(#ab4830,#69251c); color: var(--paper) }
+.round2 #actions #use { grid-area: use }
+.round2 #jump { grid-area: jump }
+.round2 #slide { grid-area: slide; position: relative; opacity: 1 }
+#slide::before {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%;
+  background: conic-gradient(var(--gold) var(--ready,1turn),#422e24 0);
+  mask: radial-gradient(closest-side,transparent calc(100% - 3px),black calc(100% - 2px));
+}
+#slide.cooling { color: #b6b5b1 }
+.round2 #stick { width: clamp(78px,13cqw,138px) }
+.round2 #touch #pause { width: var(--btn); height: var(--btn) }
+.round2.stacked #touch #pause { top: auto; bottom: calc(var(--base) + var(--btn) + max(8px,1cqw)) }
+.round2.stacked #stick { width: var(--btn) }
+.round2 #touch .down { box-shadow: inset 0 0 0 3px #ffd087; color: white; border-color: white }
+.round2 #touch .down span { scale: .97 }
+.round2 header {
+  display: grid; align-items: start; grid-template-columns: 24% 52% 24%; padding: 1.65% 2.4% 4%;
+  font-size: min(2.25cqw,27px); line-height: 1.25;
+  background: linear-gradient(#060e1afa 0%,#091424dc 48%,transparent 100%);
+}
+.round2 #stats, .round2 #mission, .round2 #mobility {
+  position: static; transform: none; width: auto; padding: 0; white-space: nowrap;
+  font-size: inherit; letter-spacing: 0;
+}
+.round2 #stats { justify-self: start; width: 87% }
+.round2 #mobility { justify-self: end; margin-right: max(44px,6.6cqw) }
+.touch .round2 #mobility { margin-right: 0 }
+.round2 header #pause { right: 1.2%; top: 1.4cqw }
+#route { display: flex; justify-content: center; gap: .75em; font-size: .88em; margin-bottom: .14em; color: #d3c4ab }
+#pressure:not(:empty) { background: #572c20; border-inline: 1px solid #db9262; color: #ffe6ac; padding-inline: .5em }
+#pressure:empty { display: none }
+.round2 #objective { display: inline-block; font-size: 1.16em; font-weight: normal; color: #ffdc93 }
+.round2 #detail { width: max-content; margin: .15em auto 0; font-size: .92em }
+.round2 #boss { margin: 1.35em auto 0; width: 83%; height: .3em }
+.round2 #boss span { font-size: .95em; bottom: .4em }
+.round2 #counter, #hit { margin: .25em auto 0; font-size: .95em; width: max-content }
+.round2 #counter span { padding-block: 0 }
+.round2 #seals.earned::after { top: 0; right: calc(100% + .35em); animation: seal-gain .8s ease-out }
+@keyframes seal-gain { 0%,60% { opacity: 1 } to { opacity: 0 } }
+#hit { background: #291a0d; padding-inline: .5em; color: var(--gold); border-inline: 2px solid }
+#hit:not([hidden]) + #counter { display: none }
+.round2 #life { position: relative; isolation: isolate; overflow: hidden }
+.round2 #life i { transition: none }
+#loss { position: absolute; top: 0; z-index: -1; background: #ffc686 }
+.round2 #life.pulse #loss { transition: width 140ms 65ms ease-out }
+#defenses { display: flex; gap: .35em; margin-top: .38em; font-size: .92em }
+#defenses span {
+  position: relative; padding: 0 .23em; border: 1px solid currentColor;
+  background: #382519; color: #ffd690;
+}
+#defenses .empty { color: #b1aa9d; background: #111a23; border-style: dashed; text-decoration: line-through }
+#defenses .pulse::after {
+  content: attr(data-saved); position: absolute; top: 110%; left: 0; width: 100%;
+  color: #ffce8b; text-align: center; background: #3e1f19; opacity: 0; animation: count-gain .8s ease-out;
+}
+#combo { display: inline-block; color: #ffb973; font-weight: bold; margin-top: .22em }
+#combo i { height: 2px; background: #ffb973; transition: none }
+#combo.pulse { animation: chain .13s ease-out }
+#objective.pulse { animation: complete 1s ease-out }
+#hit.pulse { animation: mint .48s ease-out }
+.round2 #life.pulse, .round2 #ammo.pulse { animation: impact .16s ease-out }
+.round2 #menu.choices .copy, .round2 #paused .copy { animation: unfold .16s ease-out }
+.round2 #cards button b { animation: unfold .16s ease-out }
+.round2 #cards button:nth-child(2) b { animation-delay: 20ms }
+.round2 #cards button:nth-child(3) b { animation-delay: 40ms }
+.round2 #cards button.down b, .round2 #cards button:active b { scale: .97 }
+@keyframes impact { 25%,75% { translate: 1px } 50% { translate: -1px } }
+@keyframes unfold { from { opacity: .48; translate: 0 5px } }
+@keyframes complete { 20% { scale: 1.08; color: white } 35%,85% { text-shadow: 0 0 .5em #ffb55c } }
+@keyframes chain { from { scale: 1.12 } }
+.no-shake .round2 *, .no-shake .round2 *::before, .no-shake .round2 *::after { animation: none !important; scale: none !important }
+.reduced-flash .round2 * { scale: none !important }
+.round2:lang(en) :is(small,#go,#resume,#cards b) { letter-spacing: 0 }
+.round2:lang(en) #cards button b { font-size: 3.2cqw }
+.round2:lang(en) [data-phase="0"] h1 { font-size: 9cqw }
+.round2:lang(en) [data-phase="0"] h1::after { content: none }
+.round2:lang(en) #boss span { font-size: .88em }
+.round2:lang(en) #ammo { letter-spacing: 0 }
+@container (width < 560px) {
+  .round2 header { font-size: 2.6cqw }
+  .round2 #objective { font-size: 1.1em }
+  .round2 #mission { font-size: .96em }
+  .round2 #stats { width: 100% }
+  .round2 #boss { width: 92% }
+  .round2 #ammo { font-size: .88em; letter-spacing: 0 }
+  body:not(.touch) .round2 header { grid-template-columns: 22% 46% 32% }
+  .round2 #pauseGuide { font-size: max(10px,2.4cqw); margin-bottom: .4em }
+  .round2:lang(en) #cards button small { font-size: 2.4cqw }
+  .round2:lang(en) #cards button span { font-size: min(11px,2.65cqw) }
+  .round2:lang(en) #settings { font-size: min(11px,2.9cqw) }
+}
+.round2.above header {
+  top: auto; bottom: 100%; padding: 3% 2% 2.5%; font-size: min(3.55cqw,20px);
+  background: linear-gradient(transparent,#0b1725ea 30%,#0b1725); border-bottom: 1px solid #845a34;
+}
+.round2.above #mission { font-size: .94em }
+.round2.above #stats { width: 100%; font-size: .94em }
+.round2.above #boss { width: 100% }
+.round2.above #ammo { font-size: .87em; letter-spacing: 0 }
+.round2.above #route { font-size: .85em }
+.round2.above #defenses { font-size: .88em }
+.round2.above:lang(en) header { font-size: min(3.1cqw,19px) }
+.round2.above:lang(en) #defenses { font-size: .82em }
+@media (prefers-reduced-motion: reduce) {
+  .round2 *, .round2 *::before, .round2 *::after { animation: none !important; transition: none !important; scale: none !important }
+}

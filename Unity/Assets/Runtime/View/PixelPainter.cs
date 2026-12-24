@@ -8,7 +8,7 @@ namespace Westward
     public delegate void PixelDraw(string key, float x, float y, float width, float height,
         bool flip = false, uint rgba = 0xffffffff, float degrees = 0);
 
-    public sealed class PixelPainter
+    public sealed partial class PixelPainter
     {
         const uint Gold = 0xffd079ff, Red = 0xff613dff, Dark = 0x170f13ee;
         const byte CounterArmed = 2, Danger = 2, Windup = 0, Active = 1;
@@ -19,6 +19,14 @@ namespace Westward
         static readonly string[] Flames = { "flame_0", "flame_1", "flame_2", "flame_3" };
         static readonly string[] Flags = { "flag_red_0", "flag_red_1", "flag_red_2", "flag_red_3" };
         readonly PixelDraw draw;
+        readonly PixelDraw output;
+        bool dimForeground = false;
+
+        void DrawLayer(string key, float x, float y, float w, float h, bool flip, uint color, float angle)
+        {
+            if (dimForeground) color = color & 0xffffff00 | (color & 255) * 2 / 5;
+            output(key, x, y, w, h, flip, color, angle);
+        }
 
         // A fatal hit can remove its target before the next display frame.
         readonly List<ActorView> previous = new List<ActorView>();
@@ -28,7 +36,8 @@ namespace Westward
 
         public PixelPainter(PixelDraw draw, Func<string, bool> contains)
         {
-            this.draw = draw;
+            output = draw;
+            this.draw = DrawLayer;
             void Require(string key)
             {
                 if (!contains(key)) throw new KeyNotFoundException("Missing sprite: " + key);
@@ -106,9 +115,14 @@ namespace Westward
             }
         }
 
+        // The legacy independent fixture compiles this file with the V2 contracts alone.
+        partial void PaintWorld(Frame frame, IReadOnlyList<SimEvent> events, ref bool handled);
+        partial void ResetWorld();
+
         public void BeginRun()
         {
             lastSeq = room = 0;
+            ResetWorld();
             ClearEffects();
         }
 
@@ -155,6 +169,9 @@ namespace Westward
 
         public void Paint(Frame frame, IReadOnlyList<SimEvent> events = null)
         {
+            bool handled = false;
+            PaintWorld(frame, events, ref handled);
+            if (handled) return;
             Effects(frame, events);
             int tick = frame.Tick;
             draw(frame.Room >= 9 ? "gate" : frame.Room >= 5 ? "tower" : "street", 320, 180, 640, 360);
@@ -196,10 +213,13 @@ namespace Westward
             for (int i = 0; i < frame.AttackCount; i++) Caps(frame.Attacks[i]);
         }
 
+        static float BossBar(float x) => Math.Max(58, Math.Min(582, x));
+
         static float Snap(float v) => (float)Math.Round(v);
         static float Fraction(float value) => Math.Max(0, Math.Min(1, value));
 
-        void Actor(ActorView actor, int tick)
+        void Actor(ActorView actor, int tick, bool leaving = false, bool onWorld = false,
+            float slideHeight = 0, bool occluding = false)
         {
             float x = Snap(actor.X), y = Snap(actor.Y);
             bool player = actor.Kind == ActorKind.Player, boss = actor.Kind == ActorKind.Boss;
@@ -219,6 +239,7 @@ namespace Westward
                     "soldier_idle" => (24, 66), _ => (50, 61)
                 };
                 if (key == "soldier_fire") cx += side * 13;
+                if (slideHeight > 0) h = slideHeight;
             }
             float cy = y - h / 2;
             bool armed = player && (actor.Flags & CounterArmed) != 0;
@@ -232,24 +253,28 @@ namespace Westward
                 for (int edge = -1; edge <= 1; edge += 2)
                 {
                     float corner = cx + edge * (w / 2 + 2);
+                    if (onWorld) corner = Math.Max(2, Math.Min(638, corner));
                     draw("-", corner, y - h + 2, 2, 8, false, Gold);
                     draw("-", corner - edge * 3, y - h - 1, 8, 2, false, Gold);
                 }
             }
-            draw(key, cx, cy, w, h, left, (actor.Flags & 1) != 0 ? 0xffffffbf : 0xffffffff);
+            draw(key, cx, cy, w, h, left, leaving ? 0xb5c6cc60 : occluding ? 0xffffff69 :
+                (actor.Flags & 1) != 0 ? 0xffffffbf : 0xffffffff);
+            if (leaving) return;
             if (armed) draw("-", x, y + 1, 24, 3, false, Gold);
             if (pose == ActorPose.Windup && (actor.Kind == ActorKind.Gunner || boss))
                 draw("-", x + side * Snap(w * .4f), y - Snap(h * .8f), 4, 4);
-            if (pose == ActorPose.Fire && !ReducedFlash)
+            if (pose == ActorPose.Fire && !ReducedFlash && (!onWorld || actor.PoseAgeTicks < 5))
             {
                 float muzzle = cx + side * (w / 2 + 10);
                 draw("muzzle_0", muzzle, y - Snap(h * .78f), 34, 24, left);
                 draw("flame_0", muzzle, y - h + 2, 14, 20, left, 0xb1a7a066);
             }
-            if (pose == ActorPose.Thrust)
+            if (!onWorld && pose == ActorPose.Thrust)
                 draw("-", x + side * 52, y - 38, 90, 3, false, 0xfff0c9cc);
             if (!player && actor.MaxHp > 0 && actor.Hp > 0)
             {
+                if (boss && onWorld) x = BossBar(x);
                 float length = boss ? 84 : 24, hp = Math.Max(1, Snap(length * Fraction(actor.Hp / actor.MaxHp)));
                 draw("-", x, y - h - 7, length + 2, 5, false, Dark);
                 draw("-", x + (hp - length) / 2, y - h - 7, hp, 3, false, Red);

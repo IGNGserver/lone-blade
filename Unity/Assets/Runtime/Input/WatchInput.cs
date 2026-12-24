@@ -12,7 +12,7 @@ namespace Westward
 
         readonly BrowserHost host = new BrowserHost();
         readonly NativeInput native = new NativeInput();
-        int sampled = -1;
+        int sampled = -1, sampledVersion, presented = -1;
         InputFrame frame;
 
         void OnEnable() => InputSystem.onDeviceChange += native.DeviceChanged;
@@ -28,29 +28,38 @@ namespace Westward
 
         // Pass WatchHudV2.PickAt only on card screens. Its coordinates are screen pixels.
         public InputFrame SampleV2(bool menu, Func<Rect, Vector2, byte> pickAt = null) =>
-            Read(menu, pickAt, false);
+            Read(menu, pickAt, WatchReadV2.Version);
 
-        public void PresentV2(HudModel model)
+        public InputFrame SampleV3(bool menu, Func<Rect, Vector2, byte> pickAt = null) =>
+            Read(menu, pickAt, WatchReadV3.Version);
+
+        public void PresentV3(HudModel model)
         {
-            if (Hosted) host.Present(model);
+            if (!Hosted || sampled != Time.frameCount || sampledVersion != WatchReadV3.Version ||
+                presented == sampled) return;
+            presented = sampled;
+            host.PresentV3(model);
         }
 
-        InputFrame Read(bool menu, Func<Rect, Vector2, byte> pickAt, bool legacy)
+        InputFrame Read(bool menu, Func<Rect, Vector2, byte> pickAt, int version)
         {
-            if (sampled == Time.frameCount) return frame;
+            if (sampled == Time.frameCount)
+                return sampledVersion == version ? frame : new InputFrame { Interrupt = true };
             sampled = Time.frameCount;
+            sampledVersion = version;
             viewport.Fit();
-            bool wasHosted = Hosted;
-            Hosted = legacy ? host.TryReadLegacy(out frame) : host.TryRead(out frame);
-            if (wasHosted && !Hosted) native.Suspend();
-            if (!Hosted) frame = native.Read(viewport, menu, pickAt);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // An absent or incompatible browser host is a pause, never a native fallback.
+            Hosted = host.TryRead(version, out frame);
+#else
+            frame = native.Read(viewport, menu, pickAt, version == WatchReadV3.Version);
+#endif
             return frame;
         }
 
-        // M0 cutover: remove Sample and the legacy branch in Read with WatchPlayer.useLegacy.
         public Controls Sample(bool menu)
         {
-            var c = Read(menu, null, true);
+            var c = Read(menu, null, WatchReadV1.Version);
             return new Controls {
                 X = c.X, Y = c.Y, AimX = c.AimX, AimY = c.AimY, Point = c.Point,
                 Fire = c.Fire, Use = c.Use, Roll = c.Roll, Pause = c.Pause, Interrupt = c.Interrupt
@@ -63,10 +72,20 @@ namespace Westward
         readonly InputOwner owner = new InputOwner();
         Gamepad current;
         int previousKeys, previousPad;
+        bool cancelledUse;
+
+        void ResetPad()
+        {
+            // Device loss cannot commit an interaction on a synthetic release.
+            cancelledUse |= owner.PadUsing;
+            owner.ResetPad();
+            previousPad = 0;
+        }
 
         public void Suspend()
         {
             owner.Suspend();
+            cancelledUse = false;
             previousKeys = previousPad = 0;
         }
 
@@ -76,11 +95,7 @@ namespace Westward
                 change == InputDeviceChange.Enabled || change == InputDeviceChange.Disconnected ||
                 change == InputDeviceChange.Disabled || change == InputDeviceChange.Removed))
             {
-                if (pad == current || pad == Gamepad.current)
-                {
-                    owner.ResetPad();
-                    previousPad = 0;
-                }
+                if (pad == current || pad == Gamepad.current) ResetPad();
             }
         }
 
@@ -95,30 +110,34 @@ namespace Westward
             frame.Y = -move.y;
         }
 
-        InputFrame ReadPad(out bool pressed, out bool held)
+        InputFrame ReadPad(bool round2, out bool pressed, out bool held)
         {
             pressed = held = false;
             var pad = Gamepad.current;
             if (current != pad)
             {
-                owner.ResetPad();
-                previousPad = 0;
+                ResetPad();
                 current = pad;
             }
             if (pad == null || !pad.enabled) return default;
 
             var stick = pad.leftStick.ReadValue();
             var dpad = pad.dpad.ReadValue();
-            held = stick != Vector2.zero || dpad != Vector2.zero ||
-                pad.buttonSouth.isPressed || pad.startButton.isPressed;
+            held = stick != Vector2.zero || pad.dpad.up.isPressed || pad.dpad.down.isPressed ||
+                pad.dpad.left.isPressed || pad.dpad.right.isPressed ||
+                pad.buttonSouth.isPressed || pad.startButton.isPressed ||
+                (round2 && pad.buttonEast.isPressed);
             bool fire = pad.buttonWest.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame;
             pressed = fire || pad.dpad.up.wasPressedThisFrame || pad.dpad.down.wasPressedThisFrame;
             var result = new InputFrame {
-                AimX = pad.rightStick.ReadValue().x,
+                AimX = AimAxis(pad.rightStick.ReadUnprocessedValue().x),
                 Fire = fire || pad.buttonWest.isPressed || pad.rightTrigger.isPressed,
                 Use = pad.buttonNorth.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame,
                 UseHeld = pad.buttonNorth.isPressed || pad.rightShoulder.isPressed,
-                Roll = pad.buttonSouth.wasPressedThisFrame,
+                Roll = !round2 && pad.buttonSouth.wasPressedThisFrame,
+                JumpPressed = round2 && pad.buttonSouth.wasPressedThisFrame,
+                JumpHeld = round2 && pad.buttonSouth.isPressed,
+                SlidePressed = round2 && pad.buttonEast.wasPressedThisFrame,
                 Pause = pad.startButton.wasPressedThisFrame
             };
             int tap = (pad.dpad.right.wasPressedThisFrame ? 1 : 0) -
@@ -127,25 +146,39 @@ namespace Westward
             return result;
         }
 
-        public InputFrame Read(WatchViewport viewport, bool menu, Func<Rect, Vector2, byte> pickAt)
+        static float AimAxis(float x) => Mathf.Abs(x) > .2f ? Mathf.Clamp(x, -1, 1) : 0;
+
+        public InputFrame Read(WatchViewport viewport, bool menu, Func<Rect, Vector2, byte> pickAt, bool round2)
         {
             InputFrame c = default;
             var move = Vector2.zero;
             int tap = 0;
+            bool keysHeld = false;
             var k = Keyboard.current;
             if (k != null)
             {
-                if (k.aKey.isPressed || k.leftArrowKey.isPressed) move.x--;
-                if (k.dKey.isPressed || k.rightArrowKey.isPressed) move.x++;
-                if (k.wKey.isPressed || k.upArrowKey.isPressed) move.y++;
-                if (k.sKey.isPressed || k.downArrowKey.isPressed) move.y--;
+                bool left = k.aKey.isPressed || k.leftArrowKey.isPressed;
+                bool right = k.dKey.isPressed || k.rightArrowKey.isPressed;
+                bool up = k.wKey.isPressed || k.upArrowKey.isPressed;
+                bool down = k.sKey.isPressed || k.downArrowKey.isPressed;
+                if (left) move.x--;
+                if (right) move.x++;
+                if (up) move.y++;
+                if (down) move.y--;
                 if (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame) tap--;
                 if (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame) tap++;
                 c.Use = k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame ||
                     k.numpadEnterKey.wasPressedThisFrame;
                 c.UseHeld = k.eKey.isPressed || k.enterKey.isPressed || k.numpadEnterKey.isPressed;
                 c.Fire = k.fKey.isPressed || k.fKey.wasPressedThisFrame;
-                c.Roll = k.spaceKey.wasPressedThisFrame;
+                c.Roll = !round2 && k.spaceKey.wasPressedThisFrame;
+                c.JumpPressed = round2 && k.spaceKey.wasPressedThisFrame;
+                c.JumpHeld = round2 && k.spaceKey.isPressed;
+                c.SlidePressed = round2 && (k.leftShiftKey.wasPressedThisFrame ||
+                    k.rightShiftKey.wasPressedThisFrame || k.cKey.wasPressedThisFrame);
+                keysHeld = k.spaceKey.isPressed || k.escapeKey.isPressed ||
+                    (round2 && (k.leftShiftKey.isPressed || k.rightShiftKey.isPressed || k.cKey.isPressed)) ||
+                    left || right || up || down;
                 c.Pause = k.escapeKey.wasPressedThisFrame;
             }
 
@@ -155,6 +188,7 @@ namespace Westward
             var mouse = Mouse.current;
             if (mouse != null && (mouse.leftButton.isPressed || mouse.leftButton.wasPressedThisFrame))
             {
+                keysHeld |= mouse.leftButton.isPressed;
                 var screen = mouse.position.ReadValue();
                 if (menu && pickAt != null && mouse.leftButton.wasPressedThisFrame)
                 {
@@ -175,8 +209,13 @@ namespace Westward
             }
 
             Movement(ref c, move, tap, ref previousKeys);
-            var controller = ReadPad(out bool padPress, out bool padHeld);
-            return owner.Select(c, controller, keyPress, padPress, padHeld);
+            var controller = ReadPad(round2, out bool padPress, out bool padHeld);
+            if (round2 && cancelledUse)
+            {
+                Suspend();
+                return new InputFrame { Interrupt = true };
+            }
+            return owner.Select(c, controller, keyPress, padPress, padHeld, keysHeld);
         }
     }
 }

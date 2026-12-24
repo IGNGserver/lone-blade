@@ -78,6 +78,16 @@ namespace Westward.Sim
         public float X, Y;
         public int RemainderX, RemainderY;
         public EnemyDef Def;
+        public BodyState Body;
+        public WorldPoint Before;
+        public MotionMemory Memory;
+        public MotionSpec Spec;
+        public EnemyMotion Ability;
+        public NavigationState Navigation;
+        public int Booking, TurnAt;
+        public bool Critical;
+        public WorldPoint Foot => Body.Foot;
+        public EntityRef Entity => Body.Entity;
         public Attack Locked;
         public ActorPose Pose;
         public int PoseStart;
@@ -90,7 +100,7 @@ namespace Westward.Sim
         }
 
         public ActorView View(int tick, int flags) => new ActorView {
-            Id = Id, Kind = Def == null ? ActorKind.Player : (ActorKind)((int)Def.Kind + 1),
+            Id = Id, Kind = Def == null ? ActorKind.Player : Ability.EnemyId != 0 ? Ability.Actor : (ActorKind)((int)Def.Kind + 1),
             X = X, Y = Y, Hp = Hp, MaxHp = MaxHp, Pose = Pose,
             Facing = Facing, PoseAgeTicks = tick - PoseStart, Flags = (byte)flags
         };

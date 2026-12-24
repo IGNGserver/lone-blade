@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="zh-CN">
+<!-- M0 switches this with the staged scene, rules and boot.js bridge. -->
+<html lang="zh-CN" data-bridge="3">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,17 +13,25 @@
       <canvas id="game" width="640" height="360" tabindex="-1" aria-label="孤锋出关"></canvas>
       <header hidden>
         <section id="stats">
-          <div>体力　<span id="hp"></span></div>
-          <div id="life"><i></i></div>
+          <div><span id="healthLabel">体力</span>　<span id="hp"></span></div>
+          <div id="life"><i></i><i id="loss" hidden></i></div>
           <div id="ammo" role="img"></div>
+          <div id="defenses" hidden><span id="mirror">护心镜</span><span id="ward">护符</span></div>
         </section>
         <section id="mission">
-          <b id="objective"></b>
+          <div id="route" hidden><span id="district"></span><span id="pressure" role="status"></span></div>
+          <b id="objective" role="status"></b>
           <span id="detail"></span>
           <div id="boss" hidden><span></span><i></i></div>
+          <div id="hit" role="status" hidden></div>
           <div id="counter" role="status" aria-label="反击就绪，开火造成双倍伤害" hidden><span aria-hidden="true"></span><i></i></div>
         </section>
-        <div id="mobility"><b id="rollState"></b><div id="kills"></div><div id="seals" role="status"></div></div>
+        <div id="mobility">
+          <b id="rollState"></b>
+          <div id="kills"></div>
+          <div id="seals" role="status"></div>
+          <div id="combo" hidden><span></span><i></i></div>
+        </div>
         <button id="pause" data-action="pause" aria-keyshortcuts="Escape" aria-label="暂停"><span></span></button>
       </header>
       <aside>
@@ -69,6 +78,8 @@
       <div id="stick" data-action="move" aria-label="虚拟摇杆"><i></i></div>
       <div id="actions">
         <button data-action="roll" id="roll">翻滚</button>
+        <button data-action="jump" id="jump" aria-keyshortcuts="Space" hidden>跳跃</button>
+        <button data-action="slide" id="slide" aria-keyshortcuts="Shift C" hidden><span>滑铲</span></button>
         <button data-action="use" id="use">交互</button>
         <button data-action="fire" id="fire">开火</button>
       </div>

@@ -1,0 +1,34 @@
+{
+  "Revision": 3, "Seed": 20261223, "Tier": 1, "Room": 6, "Tick": 96,
+  "Links": [
+    {"Id": 1, "SensorId": 1, "Sensor": "Hit", "TargetId": 2, "DelayTicks": 1,
+     "Action": "Activate", "Priority": "Explicit"},
+    {"Id": 2, "SensorId": 2, "Sensor": "Chain", "TargetId": 3, "DelayTicks": 1,
+     "Action": "Activate", "Priority": "Periodic"}
+  ],
+  "Commands": [
+    {"ActivationId": 51, "CauseId": 50, "EffectiveTick": 97, "Hops": 0,
+     "Source": {"RoomInstance": 6, "Kind": "Actor", "Id": 1},
+     "Target": {"RoomInstance": 6, "Kind": "Mechanism", "Id": 2},
+     "Instigator": {"RoomInstance": 6, "Kind": "Actor", "Id": 1},
+     "Action": "Activate", "Priority": "Explicit"},
+    {"ActivationId": 52, "CauseId": 50, "EffectiveTick": 131, "Hops": 1,
+     "Source": {"RoomInstance": 6, "Kind": "Mechanism", "Id": 2},
+     "Target": {"RoomInstance": 6, "Kind": "Mechanism", "Id": 3},
+     "Instigator": {"RoomInstance": 6, "Kind": "Actor", "Id": 1},
+     "Action": "Activate", "Priority": "Periodic"}
+  ],
+  "FuseTicks": 33, "Deliveries": [0,0,1,1], "ExpectedActivations": [51,52],
+  "Events": [
+    {"Seq": 1, "Tick": 90, "RoomInstance": 6, "Kind": 18, "A": 1, "B": 2, "C": 0, "Value": 320,
+     "SubjectKind": "Actor", "TargetKind": "Surface"},
+    {"Seq": 2, "Tick": 95, "RoomInstance": 6, "Kind": 22, "A": 1, "B": 1, "C": 40, "Value": 8,
+     "SubjectKind": "Actor"},
+    {"Seq": 3, "Tick": 96, "RoomInstance": 6, "Kind": 23, "A": 1, "B": 2, "C": 49, "Value": 1,
+     "SubjectKind": "Actor", "TargetKind": "Actor"},
+    {"Seq": 4, "Tick": 97, "RoomInstance": 6, "Kind": 19, "A": 2, "B": 1, "C": 51, "Value": 33,
+     "SubjectKind": "Mechanism"},
+    {"Seq": 5, "Tick": 131, "RoomInstance": 6, "Kind": 19, "A": 3, "B": 1, "C": 52, "Value": 33,
+     "SubjectKind": "Mechanism"}
+  ]
+}

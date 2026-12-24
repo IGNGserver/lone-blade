@@ -265,6 +265,7 @@ MonoBehaviour:
   battlefield: {fileID: 302}
   sound: {fileID: 502}
   hud: {fileID: 402}
+  hudFont: {fileID: 12800000, guid: fa29873db0044209832d24dcfd894dc8, type: 3}
   campaign: {fileID: 11400000, guid: 454d273ec54a4a55ae4cb1008792feee, type: 2}
   useLegacy: 0
 --- !u!114 &203

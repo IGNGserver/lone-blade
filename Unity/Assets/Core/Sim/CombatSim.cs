@@ -35,9 +35,14 @@ namespace Westward.Sim
         public void ClearEvents() => events.Clear();
 
         public CombatSim(CompiledRules rules, int seed, Func<RoomDef, Placement[]> layout = null,
-            int tier = 0, Func<RoomDef, int[]> draft = null, ICampaign campaign = null)
+            int tier = 0, Func<RoomDef, int[]> draft = null, ICampaign campaign = null,
+            Round2Setup round2 = null)
         {
             this.rules = rules ?? throw new ArgumentNullException(nameof(rules));
+            if ((rules.Round2 != null) != (round2 != null) ||
+                round2 != null && (layout != null || draft != null || campaign != null))
+                throw new ArgumentException("Revision 3 requires only Round2Setup", nameof(round2));
+            this.round2 = round2;
             Seed = seed;
             this.layout = layout;
             this.draft = draft;
@@ -49,10 +54,12 @@ namespace Westward.Sim
             Publish();
         }
 
-        void Emit(SimEventKind kind, int a = 0, int b = 0, int c = 0, int value = 0, byte flags = 0)
+        void Emit(SimEventKind kind, int a = 0, int b = 0, int c = 0, int value = 0, byte flags = 0,
+            EntityKind subject = EntityKind.None, EntityKind target = EntityKind.None)
         {
             events.Add(new SimEvent { Seq = ++sequence, Tick = tick, Kind = kind,
-                A = a, B = b, C = c, Value = value, Flags = flags });
+                A = a, B = b, C = c, Value = value, Flags = flags, RoomInstance = visit,
+                SubjectKind = subject, TargetKind = target });
         }
 
         // Optional host driver. Supply seconds, never a timestamp. Deliver immediate
@@ -83,6 +90,7 @@ namespace Westward.Sim
                 paused = input.Interrupt || !paused;
                 accumulated = 0;
                 reloadArmed = bufferedFire = false;
+                if (round2 != null) InterruptActions();
             }
             else if (!paused)
             {
@@ -96,6 +104,7 @@ namespace Westward.Sim
         void Play(in TickInput input)
         {
             tick++;
+            if (round2 != null) { PlayWorld(input); return; }
             impacts.Clear();
             if (phase == RunPhase.ExitReady && NearExit && input.UsePressed)
             {
@@ -138,13 +147,14 @@ namespace Westward.Sim
             f.Paused = paused;
             f.Room = room.Id;
             f.Kills = kills;
-            f.RemainingEnemies = Remaining;
+            f.RemainingEnemies = round2 == null ? Remaining : enemies.Count;
             f.ActorCount = 1;
             f.Actors[0] = player.View(tick, (Protected ? 1 : 0) | (CounterTicks > 0 ? 2 : 0));
             f.BossHp = boss?.Hp ?? 0;
             f.BossMaxHp = boss?.MaxHp ?? 0;
             foreach (var e in enemies)
                 f.Actors[f.ActorCount++] = e.View(tick, ShieldUp(e) ? 4 : e == boss && enraged ? 8 : 0);
+            if (round2 != null) { PublishWorld(f); return; }
             int needed = attacks.Count + impacts.Count;
             if (needed > f.Attacks.Length) Array.Resize(ref f.Attacks, needed * 2);
             f.AttackCount = 0;

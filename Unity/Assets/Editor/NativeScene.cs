@@ -18,6 +18,7 @@ namespace Westward
         const string Art = "Assets/Config/SpriteCatalog.asset";
         const string Audio = "Assets/Config/SoundBank.asset";
         const string Rules = "Assets/Config/GameRules.asset";
+        const string HudFont = "Assets/Config/lxgw-neo-zhisong.ttf";
         const string Enemies = "Assets/Config/EnemyBook.asset";
         const string Rooms = "Assets/Config/RoomBook.asset";
         const string Rewards = "Assets/Config/RewardBook.asset";
@@ -102,6 +103,9 @@ namespace Westward
                 player.sound == Single<WatchAudio>(scene) && player.hud == Single<WatchHud>(scene) &&
                 player.hud.enabled && player.battlefield.enabled && player.sound.enabled,
                 "Check GameController references and enabled components.");
+            Check(player.hudFont == Load<Font>(HudFont) && player.hudFont.dynamic &&
+                "孤锋出关烽火台机关区跳跃滑铲".All(player.hudFont.HasCharacter),
+                "Check the dynamic LXGW Neo ZhiSong HUD font and its glyphs.");
 
             var field = player.battlefield;
             Check(field.layerPrefab != null && field.layerPrefab.sharedMaterial != null &&
@@ -115,11 +119,12 @@ namespace Westward
             Battlefield.Paint(new GateRun(), (key, x, y, w, h, flip, color, angle) =>
                 Check(names.Contains(key), "Missing initial frame " + key));
 
-            // WatchPlayer adds its V2 presenter to the existing HUD at runtime.
+            // WatchPlayer adds a single campaign presenter to the existing HUD at runtime.
             var painter = new PixelPainter((key, x, y, w, h, flip, color, angle) =>
                 Check(names.Contains(key), "Missing slice frame " + key), names.Contains);
             Check(names.Count == 79, "Expected 78 frames plus the solid pixel.");
             Check(!player.useLegacy && player.campaign == Load<GameRulesAsset>(Rules) &&
+                player.Mode == Contracts.CampaignMode.Round2 &&
                 player.campaign.Enemies == Load<EnemyBookAsset>(Enemies) &&
                 player.campaign.Rooms == Load<RoomBookAsset>(Rooms) &&
                 player.campaign.Rewards == Load<RewardBookAsset>(Rewards), "Check campaign references.");
@@ -127,6 +132,10 @@ namespace Westward
             Check(report.Ok, string.Join("\n", report.Errors));
             var slice = new SliceSession(20261222, player.campaign.Compile());
             slice.Display(new Contracts.InputFrame { Use = true }, false, 0);
+            Check(slice.Sim.Frame.World != null && slice.Sim.Blueprint?.RoomId == 1 &&
+                Contracts.GameEntry.Matches(Contracts.WatchReadV3.Version, Contracts.WatchReadV3.Count,
+                    slice.Hud.Slots), "Expected the first Round 2 room and V3 HUD.");
+            painter.Blueprint = slice.Sim.Blueprint;
             painter.Paint(slice.Sim.Frame, slice.Sim.Events);
 
             var sound = player.sound;
@@ -140,6 +149,12 @@ namespace Westward
                 bank.cues.All(c => c != null) && bank.cues.Length == CueNames.Length &&
                 new HashSet<string>(bank.cues.Select(c => c.name)).SetEquals(CueNames),
                 "Check siege music and combat clips.");
+            foreach (string key in WatchAudio.Wave2Keys)
+            {
+                var clip = Load<AudioClip>("Assets/Runtime/Audio/Resources/Wave2/" + key + ".ogg");
+                Check(clip == Resources.Load<AudioClip>("Wave2/" + key) && clip.channels == 2 &&
+                    clip.frequency == 48000 && !bank.cues.Contains(clip), "Check Wave2/" + key);
+            }
         }
 
         static T Config<T>(string path, Action<T> initialize = null) where T : ScriptableObject
@@ -190,10 +205,11 @@ namespace Westward
 
             foreach (string folder in new[] { "Config", "Prefabs" })
                 if (!AssetDatabase.IsValidFolder("Assets/" + folder)) AssetDatabase.CreateFolder("Assets", folder);
-            var campaign = Config<GameRulesAsset>(Rules, x => x.LoadDefaults());
-            campaign.Enemies = Config<EnemyBookAsset>(Enemies, x => x.LoadDefaults());
-            campaign.Rooms = Config<RoomBookAsset>(Rooms, x => x.LoadDefaults());
-            campaign.Rewards = Config<RewardBookAsset>(Rewards, x => x.LoadDefaults());
+            var defaults = Content.CampaignRules.CreateRound2();
+            var campaign = Config<GameRulesAsset>(Rules, x => x.Load(defaults));
+            campaign.Enemies = Config<EnemyBookAsset>(Enemies, x => x.Load(defaults));
+            campaign.Rooms = Config<RoomBookAsset>(Rooms, x => x.Load(defaults));
+            campaign.Rewards = Config<RewardBookAsset>(Rewards, x => x.Load(defaults));
             AssetDatabase.SaveAssetIfDirty(campaign.Enemies);
             AssetDatabase.SaveAssetIfDirty(campaign.Rooms);
             AssetDatabase.SaveAssetIfDirty(campaign.Rewards);
@@ -226,6 +242,7 @@ namespace Westward
             camera.gameObject.AddComponent<AudioListener>();
             var player = new GameObject("GameController").AddComponent<WatchPlayer>();
             player.campaign = campaign;
+            player.hudFont = Load<Font>(HudFont);
             player.input = player.gameObject.AddComponent<WatchInput>();
             player.input.viewport = camera.gameObject.AddComponent<WatchViewport>();
             player.battlefield = new GameObject("Battlefield").AddComponent<BattlefieldView>();

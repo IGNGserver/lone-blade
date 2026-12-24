@@ -2,16 +2,28 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
+using System.Text.Json;
+using System.IO;
+using Westward.Data;
 using Westward;
 using Westward.Content;
 using Westward.Contracts;
 using Westward.Sim;
 using H = Westward.Contracts.HudSlots;
 
+// Only the serialized fields and conversions are needed outside the Editor.
+namespace UnityEngine
+{
+    public class ScriptableObject
+    {
+        public static implicit operator bool(ScriptableObject asset) => asset != null;
+    }
+}
+
 static class CampaignChecks
 {
-    // Only public controls, including a real walk to every exit.
-    static InputFrame Pilot(CombatSim sim)
+    // V2 regression. Only public controls, including a real walk to every exit.
+    static InputFrame LegacyPilot(CombatSim sim)
     {
         var f = sim.Frame;
         var p = f.Actors[0];
@@ -112,7 +124,7 @@ static class CampaignChecks
                 }
                 if (room == 9 && sim.RoomTicks < 444)
                     Check(f.ActorCount == 1 && sim.Markers.Count == 0, "early spawn");
-                session.Display(Pilot(sim), false, 1d / 60);
+                session.Display(LegacyPilot(sim), false, 1d / 60);
                 foreach (var e in sim.Events)
                 {
                     if (e.Kind == SimEventKind.BossPhase) phases++;
@@ -131,7 +143,7 @@ static class CampaignChecks
             Check(saved.awardMask == 15 && saved.best[tier] == sim.Frame.Tick && saved.seals == 5 * (tier + 1) &&
                 slots[H.Seals] == saved.seals && JsonNode.Parse(session.Hud.MetaJson)["result"]["seals"].GetValue<int>() == 5,
                 "settlement");
-            Console.WriteLine($"PASS M2/M1/M5 tier={tier} seed={sim.Seed} rooms={room} kills={kills} picks={picks} ticks={sim.Frame.Tick} seals={sim.Seals}");
+            Console.WriteLine($"PASS V2 campaign tier={tier} seed={sim.Seed} rooms={room} kills={kills} picks={picks} ticks={sim.Frame.Tick} seals={sim.Seals}");
         }
         Menu(new InputFrame { Pick = 2 });
         Menu();
@@ -142,5 +154,182 @@ static class CampaignChecks
         Menu();
         session.Display(new InputFrame { Fire = true }, false, 1d / 60);
         Check(session.Sim.Events.Any(e => e.Kind == SimEventKind.ShotHit && e.B == 2 && e.Value == 8), "short gun");
+    }
+
+    internal static CompiledRules Load(string resources)
+    {
+        var options = new JsonSerializerOptions { IncludeFields = true,
+            UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow };
+        var raw = File.ReadAllText(Path.Combine(resources, "../../../campaign.json"));
+        var asset = JsonSerializer.Deserialize<GameRulesAsset>(raw, options);
+        var compiled = asset.Compile();
+        string Json(object value) => JsonSerializer.Serialize(value, value.GetType(), options);
+        if (!JsonNode.DeepEquals(JsonNode.Parse(raw), JsonNode.Parse(Json(asset))) ||
+            Json(asset.ToDto()) != Json(CampaignRules.CreateRound2()) ||
+            Json(compiled) != Json(SliceRules.DefaultCampaign()))
+            throw new Exception("Staged YAML, authored DTO and compiled Round 2 rules disagree");
+        return compiled;
+    }
+
+    static InputFrame Decode(TickInput action)
+    {
+        float Bit(bool value) => value ? 1 : 0;
+        var packet = new[] { action.X, action.Y, action.AimX, action.AimY, Bit(action.Point),
+            Bit(action.FireHeld), Bit(action.UsePressed), Bit(action.SlidePressed), 0, 0,
+            Bit(action.UseHeld), action.NavEdge, action.Pick, Bit(action.JumpPressed), Bit(action.JumpHeld) };
+        return InputPacket.Decode(packet, WatchReadV3.Version);
+    }
+
+    // Browser sample for room 6. Play through 1..5 without touching sim state
+    // or shipping a skip command in the game. Hand control over before tick 1.
+    internal static void ReachMarket(SliceSession session)
+    {
+        session.Display(new InputFrame { Use = true }, false, 0);
+        var sim = session.Sim;
+        session.Display(default, false, 0);
+        sim.ClearEvents();
+        foreach (var action in Round2Checks.Pilot(sim))
+        {
+            session.Display(Decode(action), false, 1d / 60);
+            sim.ClearEvents();
+            if (action.Pick != 0) session.Display(default, false, 0);
+            if (sim.Frame.Room == 6 && sim.RoomTicks == 0) return;
+        }
+        throw new Exception("Market entry not reached");
+    }
+
+    internal static void Round2(CompiledRules rules, HashSet<string> art, HashSet<string> cues,
+        Action<ProfileData> record)
+    {
+        const int seed = 20261222;
+        ProfileData disk = null;
+        var profile = new ProfileSession(new ProfileData(), snapshot => {
+            disk = snapshot;
+            record(snapshot);
+        });
+        var session = new SliceSession(seed, rules, profile);
+        var slots = session.Hud.Slots;
+        int layers = 0, seq = 0, exits = 0;
+        var heard = new List<string>();
+        var batch = new List<SimEvent>();
+        bool Known(string name) => name == "-" || art.Contains(name);
+        var painter = new PixelPainter((name, x, y, w, h, flip, tint, angle) => {
+            Check(Known(name), name);
+            layers++;
+        }, Known);
+        var audio = new CueRouter((name, gain) => {
+            Check(cues.Contains(name), name);
+            heard.Add(name);
+        }, cues.Contains);
+        void Check(bool ok, string reason)
+        {
+            var sim = session.Sim;
+            if (!ok) throw new Exception($"Round 2 {reason}, seed={sim?.Seed} room={slots[H.Room]} tick={sim?.Frame.Tick}");
+        }
+        void Display(InputFrame raw = default, double seconds = 0, bool lost = false)
+        {
+            if (session.Display(raw, lost, seconds))
+            {
+                painter.BeginRun();
+                audio.BeginRun();
+                batch.Clear();
+                heard.Clear();
+                exits = seq = 0;
+            }
+            Check(GameEntry.Matches(3, 15, slots) && slots == session.Hud.Slots, "wire");
+            var sim = session.Sim;
+            if (sim == null) return;
+            var f = sim.Frame;
+            if (!session.Loadout)
+            {
+                var current = profile.Read();
+                Check(slots[H.Room] == f.Room && slots[H.Enemies] == f.ActorCount - 1 &&
+                    slots[HudSlotsV3.Done] == f.World.Objective.Done && slots[HudSlotsV3.Run] == current.run &&
+                    slots[HudSlotsV3.Interaction] == (int)f.World.Interaction.Kind && slots[H.Seals] == current.seals,
+                    "frame/profile/HUD");
+            }
+            foreach (var e in sim.Events)
+            {
+                Check(e.Seq == ++seq, "event order");
+                batch.Add(e);
+            }
+            layers = 0;
+            painter.Blueprint = sim.Blueprint;
+            painter.Paint(f, sim.Events);
+            Check(layers > 0, "empty scene");
+            audio.Flush(f, sim.Events, session.Settings.mute);
+            sim.ClearEvents();
+        }
+
+        Check(slots[H.Phase] == 0 && disk == null, "title");
+        Console.WriteLine("PASS four staged YAML assets -> DTO -> compiled V3 defaults, 32-slot menu");
+        for (int turn = 0; turn < 4; turn++)
+        {
+            int tier = Math.Min(2, turn);
+            if (turn > 0)
+            {
+                Display();
+                Display(new InputFrame { Pick = 2 });
+                Check(session.Loadout, "loadout");
+                Display();
+                if (turn <= 2) Display(new InputFrame { Pause = true });
+                else for (byte pick = 1; pick <= 3; pick++) Display(new InputFrame { Pick = pick });
+                Display();
+            }
+            int balance = profile.Read().seals;
+            Display(new InputFrame { Use = true });
+            Display();
+            var sim = session.Sim;
+            var frame = sim.Frame;
+            Check(sim.Revision == 3 && sim.Tier == tier && sim.Seed == seed + turn &&
+                slots[HudSlotsV3.Run] == turn + 1 && profile.Read().weapon == (turn == 3 ? 2 : 1), "new run");
+            int alive = 0;
+            foreach (var action in Round2Checks.Pilot(sim))
+            {
+                if (action.UsePressed && frame.Exit.CanUse) exits++;
+                Display(Decode(action), 1d / 60);
+                if (frame.World.Objective.CompletedThisTick && frame.RemainingEnemies > 0) alive++;
+                if (action.Pick != 0) Display(); // Neutral on leaving the draft, no extra simulation tick.
+                Check(frame.Phase != RunPhase.Lost, "pilot died");
+            }
+            int Count(SimEventKind kind) => batch.Count(e => e.Kind == kind);
+            Check(frame.Phase == RunPhase.Won && alive > 0 && exits == 12 &&
+                Count(Round2Events.ObjectiveDone) == 12 && Count(SimEventKind.RoomCleared) == 12 &&
+                Count(SimEventKind.ExitReady) == 12 && Count(SimEventKind.RewardTaken) == 11 &&
+                batch.Count(e => e.Kind == SimEventKind.HealApplied && e.C == 0) == 11 &&
+                Count(SimEventKind.BossPhase) == 1 && Count(SimEventKind.ProfileAward) == 3 &&
+                batch[^2].Kind == SimEventKind.RunWon && batch[^1].Value == 3, "campaign ledger");
+            Check(heard.Count(n => n == "talent_pick") == 11 && heard.Contains("shot_enemy"), "Wave 2 cues");
+            var meta = JsonNode.Parse(session.Hud.MetaJson);
+            Check(disk.Valid() && disk.run == turn + 1 && disk.awardMask == 15 && disk.clearedTier == tier &&
+                disk.seals == balance + 5 && disk.best[tier] <= frame.Tick && meta["result"]["seals"].GetValue<int>() == 5 &&
+                meta["weapon"].GetValue<int>() == disk.weapon && meta["run"].GetValue<int>() == disk.run, "saved result");
+            Console.WriteLine($"PASS V3 session tier={tier} seed={sim.Seed} weapon={disk.weapon} ticks={frame.Tick} " +
+                $"kills={frame.Kills} counters={sim.Counters} aliveExits={alive} exits={exits} picks/heals=11 phase=1 seals=5 balance={disk.seals}");
+        }
+        Display();
+        Display(new InputFrame { Use = true });
+        Display();
+        Display(new InputFrame { JumpPressed = true, JumpHeld = true, Fire = true }, 2);
+        Check(session.Sim.Frame.Tick == 5 && session.Sim.Frame.World.Bodies[0].Foot.Y > 0 && slots[H.Ammo] == 4,
+            "catch-up and jump");
+        Display(default, 1, true);
+        Display(new InputFrame { Fire = true }, 1);
+        Check(session.Sim.Frame.Paused && session.Sim.Frame.Tick == 5, "focus freeze");
+        Display(new InputFrame { Pause = true });
+        Display();
+        // Leave the safe starting position and stop in the first lantern lane.
+        for (int i = 0; i < 8; i++) Display(default, 5d / 60);
+        Display(new InputFrame { X = 1, SlidePressed = true }, 1d / 60);
+        Check(slots[HudSlotsV3.SlideCooldown] == 81, "slide cooldown");
+        for (int i = 0; i < 6; i++) Display(new InputFrame { X = 1 }, 5d / 60);
+        Check(slots[HudSlotsV3.Interaction] == (int)InteractionKind.Light, "slide to lantern");
+        for (int i = 0; i < 1200 && session.Sim.Frame.Phase != RunPhase.Lost; i++) Display(default, 5d / 60);
+        Check(session.Sim.Frame.Phase == RunPhase.Lost && disk.awardMask == 8, "idle death");
+        Display();
+        Display(new InputFrame { Use = true });
+        Check(slots[HudSlotsV3.Run] == 6 && slots[H.Hp] == 100 && session.Sim.Frame.Tick == 0 &&
+            JsonNode.Parse(session.Hud.MetaJson)["result"] == null, "clean retry");
+        Console.WriteLine("PASS V3 catch-up, interruption, loss, retry and fresh feedback");
     }
 }

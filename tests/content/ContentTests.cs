@@ -10,6 +10,10 @@ using Westward.Contracts;
 
 var json = new JsonSerializerOptions { IncludeFields = true, Converters = { new JsonStringEnumConverter() } };
 string path = args.Length == 0 ? "tests/contracts/fixtures/rules-min.json" : args[0];
+SampleChecks.Run(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path),"../../content/round2-campaign.json")));
+#if M2_INTEGRATION
+AssetChecks.Run();
+#endif
 var source = JsonNode.Parse(File.ReadAllText(path));
 var seedFile = JsonNode.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(path), "seed-room1.json")));
 var fixture = new RulesCompiler(requireCampaign: false);
@@ -126,7 +130,7 @@ var limited = Rewards.Draft(compiled, 17, 7, partlyCapped, partlyOwned);
 Check(limited[0] == 3 && limited[1] == 7 && limited[2] >= 11, "capped, owned and locked exclusions");
 var rng = new SeedStream(1);
 Check(rng.Next() == 270369 && rng.Next() == 67634689 && new SeedStream(0).Next() != 0, "xorshift32 vector");
-Check(Enum.GetValues<StreamId>().Select(id => SeedStream.For(1, 0, 0, 1, id).Next()).Distinct().Count() == 3, "streams");
+Check(Enum.GetValues<StreamId>().Select(id => SeedStream.For(1, 0, 0, 1, id).Next()).Distinct().Count() == 5, "streams");
 Check(!RoomPlanner.Connected(new[] { new Placement(11, 280, 295), new Placement(12, 280, 306),
     new Placement(13, 280, 317) }), "sealed street");
 Check(RoomPlanner.Connected(new[] { new Placement(11, 160, 295), new Placement(12, 280, 317) }), "bypass");

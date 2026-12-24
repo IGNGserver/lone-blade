@@ -15,7 +15,7 @@ MonoBehaviour:
   Enemies: {fileID: 11400000, guid: 084b55038ae14453b5f1b799174549c3, type: 2}
   Rooms: {fileID: 11400000, guid: 6744394ca36645e0815f9fbb3c16e821, type: 2}
   Rewards: {fileID: 11400000, guid: 591235fe99c94b928c3424d5b0b9248a, type: 2}
-  Revision: 2
+  Revision: 3
   MaxHp: 100
   Damage: 10
   FireIntervalTicks: 19

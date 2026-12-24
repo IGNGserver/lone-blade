@@ -66,6 +66,8 @@ namespace Westward.Content
 
         public RoomPlanner(CompiledRules rules)
         {
+            if (rules.Revision == GameEntry.Round2Revision)
+                throw new ArgumentException("Use Round2Planner for Revision 3", nameof(rules));
             rooms = rules.Rooms.Rooms.ToDictionary(r => r.Id);
             var chunks = rules.Rooms.Chunks.ToDictionary(c => c.Id);
             choices = rooms.Values.ToDictionary(r => r.Id, r => r.ChunkIds.Select(id => chunks[id])

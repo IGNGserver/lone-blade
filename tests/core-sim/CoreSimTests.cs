@@ -56,6 +56,9 @@ static partial class CoreSimTests
     static void Main(string[] args)
     {
         fixtures = args.Length == 0 ? "tests/contracts/fixtures" : args[0];
+#if M4M5_INTEGRATION
+        Round2Checks.Run();
+#endif
         foreach (Action test in new Action[] {
             Geometry, WalkWindow, RollWindow, Counter, Pause, SeedTrace, Events, Transitions,
             Scheduler, DoubleDodge, Axe, Shield, Wood, FireAndBarrels, FallingFire, Trade,

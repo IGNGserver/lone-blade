@@ -1,0 +1,39 @@
+{
+  "Revision": 3, "Seed": 20261223, "Tier": 1, "Room": 6, "RoomInstance": 6, "Pixel": 256,
+  "Layout": {
+    "RoomId": 6, "MapId": 601,
+    "Entry": {"Id": 1, "SurfaceId": 1, "Foot": {"X": 23040, "Z": 0, "Y": 0}},
+    "Door": {"Id": 2, "SurfaceId": 1, "Foot": {"X": 150272, "Z": 0, "Y": 0}},
+    "Anchors": [
+      {"Id": 3, "SurfaceId": 1, "Foot": {"X": 76800, "Z": 0, "Y": 0}},
+      {"Id": 4, "SurfaceId": 2, "Foot": {"X": 76800, "Z": 0, "Y": 9216}}
+    ],
+    "Surfaces": [
+      {"Id": 1, "Bounds": {"X0": 0, "Z0": -4096, "X1": 163840, "Z1": 4096},
+       "TopY": 0, "Thickness": 2048, "Kind": "Solid", "BlocksShots": true},
+      {"Id": 2, "Bounds": {"X0": 61440, "Z0": -3072, "X1": 102400, "Z1": 3072},
+       "TopY": 9216, "Thickness": 1024, "Kind": "OneWay", "BlocksShots": false}
+    ],
+    "Edges": [{"Id": 1, "FromAnchor": 3, "ToAnchor": 4, "Travel": "Jump", "Ticks": 30}],
+    "Mechanisms": [], "Links": [],
+    "Objective": {"Id": 6, "Kind": "Destroy", "Required": 2, "AcceptedSources": "Player, Mechanisms"},
+    "Targets": [{"Id": 11, "AnchorId": 3, "Durability": 30, "Kind": "Prop"},
+                {"Id": 12, "AnchorId": 4, "Durability": 30, "Kind": "Prop"}],
+    "Spawns": [{"Id": 1, "AnchorId": 4, "CriticalFallback": false}],
+    "Director": {"LiveCap": 4, "EvaluationTicks": 15, "RefillTicks": 120, "BudgetCap": 4,
+                 "MarkerTicks": 45, "SafeStartTicks": 30, "MinDistanceX": 25600},
+    "SafeRoute": []
+  },
+  "Bodies": [
+    {"Entity": {"RoomInstance": 6, "Kind": "Actor", "Id": 1},
+     "Foot": {"X": 76800, "Z": 0, "Y": 0}, "SupportId": 1, "Height": 10752,
+     "Shadow": {"SurfaceId": 1, "Point": {"X": 76800, "Z": 0, "Y": 0}}},
+    {"Entity": {"RoomInstance": 6, "Kind": "Actor", "Id": 2},
+     "Foot": {"X": 76800, "Z": 0, "Y": 9216}, "SupportId": 2, "Height": 10752,
+     "Shadow": {"SurfaceId": 2, "Point": {"X": 76800, "Z": 0, "Y": 9216}}},
+    {"Entity": {"RoomInstance": 6, "Kind": "Actor", "Id": 3},
+     "Foot": {"X": 76800, "Z": 0, "Y": 12800}, "SupportId": 0, "Height": 10752,
+     "Shadow": {"SurfaceId": 2, "Point": {"X": 76800, "Z": 0, "Y": 9216}}}
+  ],
+  "ExpectedFootY": [306,270,256], "ExpectedShadowY": [306,270,270]
+}

@@ -85,7 +85,10 @@ namespace Westward.Content
 
             internal void Run(GameRules rules, bool fixture)
             {
-                Require(rules.Revision > 0, "Revision must be positive");
+                bool v3 = rules.Revision == GameEntry.Round2Revision;
+                Require(fixture ? rules.Revision == GameEntry.FixtureRevision :
+                    rules.Revision == GameEntry.CampaignRevision || v3, "Revision invalid");
+                Require(v3 == (rules is GameRulesV3), "Revision / Round2 type mismatch");
                 var start = rules.Start;
                 Range(start.MaxHp, 1, 130, "Start.MaxHp");
                 Range(start.Damage, 1, 16, "Start.Damage");
@@ -120,9 +123,10 @@ namespace Westward.Content
                 Require(Unique(rules.Heal.ElevatedRoomIds, "Heal.ElevatedRoomIds").SetEquals(new[] { 5, 9, 12 }),
                     "Heal.ElevatedRoomIds requires 5,9,12");
 
-                var enemies = Enemies(rules.Enemies, fixture);
+                var enemies = Enemies(rules.Enemies, fixture, v3);
                 Rooms(rules.Rooms, enemies, fixture);
                 Cards(rules.Rewards, start, fixture);
+                if (v3 && Errors.Count == 0) Round2Validation.Check((GameRulesV3)rules, Errors);
             }
 
             void Timing(int fire, int manual, int empty, string path)
@@ -133,7 +137,7 @@ namespace Westward.Content
                 Require(manual <= empty, path + ".ManualReloadTicks exceeds EmptyReloadTicks");
             }
 
-            Dictionary<int, EnemyDef> Enemies(EnemyBook book, bool fixture)
+            Dictionary<int, EnemyDef> Enemies(EnemyBook book, bool fixture, bool v3)
             {
                 var enemies = Rows(book?.Enemies, e => e.Id, "Enemies.Enemies");
                 var attackIds = new HashSet<int>();
@@ -157,11 +161,17 @@ namespace Westward.Content
                         Require(Enum.IsDefined(typeof(ShapeKind), a.Shape), q + ".Shape invalid");
                         Ticks(a.LockTicks, q + ".LockTicks");
                         bool bossAttack = e.Kind == EnemyKind.Boss;
-                        Require(bossAttack ? a.Id >= 4 && a.Id <= 8 : a.Id == e.Id, q + ".Id invalid for enemy");
+                        int attackId = e.Kind switch {
+                            EnemyKind.Gunner => 1, EnemyKind.Axe => 2, EnemyKind.Shield => 3,
+                            EnemyKind.Charger when v3 => 100, EnemyKind.Thrower when v3 => 101, _ => 0
+                        };
+                        Require(bossAttack ? a.Id >= 4 && a.Id <= 8 : attackId > 0 && a.Id == attackId,
+                            q + ".Id invalid for enemy");
                         ShapeKind expected = a.Id switch
                         {
                             2 => ShapeKind.AxeWedge, 3 => ShapeKind.ShieldBash, 5 => ShapeKind.FallingColumn,
-                            6 => ShapeKind.Bayonet, _ => ShapeKind.GunLine
+                            6 => ShapeKind.Bayonet, 100 => ShapeKind.LowCharge, 101 => ShapeKind.Lob,
+                            _ => ShapeKind.GunLine
                         };
                         Require(a.Shape == expected, q + ".Shape incompatible with attack");
                         if (bossAttack && a.Id == 7) Require(a.RecoveryTicks == 0, q + ".RecoveryTicks must chain");
@@ -328,7 +338,7 @@ namespace Westward.Content
         static GameRules Copy(GameRules r)
         {
             var boss = r.Enemies.Boss;
-            return new GameRules
+            var copy = new GameRules
             {
                 Revision = r.Revision, Start = r.Start, TierRecoveryPct = r.TierRecoveryPct.ToArray(),
                 Heal = new HealRule(r.Heal.NormalPct, r.Heal.ElevatedPct, r.Heal.ElevatedRoomIds.ToArray()),
@@ -378,6 +388,12 @@ namespace Westward.Content
                         RankCap = c.RankCap, UnlockId = c.UnlockId, SealPrice = c.SealPrice
                     }).ToArray()
                 }
+            };
+            if (!(r is GameRulesV3 v3)) return copy;
+            return new GameRulesV3 {
+                Start = copy.Start, TierRecoveryPct = copy.TierRecoveryPct, Heal = copy.Heal,
+                Weapons = copy.Weapons, Enemies = copy.Enemies, Rooms = copy.Rooms, Rewards = copy.Rewards,
+                Round2 = Round2Validation.Copy(v3.Round2)
             };
         }
     }

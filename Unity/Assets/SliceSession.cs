@@ -16,20 +16,36 @@ namespace Westward
         CampaignRun campaign;
         int tier, run, cursor;
         bool loadout;
+        public CampaignMode Mode { get; }
         public bool Loadout => loadout;
         public ProfileData.Options Settings => saved.settings;
-        readonly InputLatch latch = new InputLatch();
+        readonly InputLatch latch;
+        readonly Round2Hud round2Hud;
+        readonly WatchMetaV3 meta;
         int nextSeed;
         double ticks;
         public CombatSim Sim { get; private set; }
-        public HudModel Hud { get; } = new HudModel();
+        public HudModel Hud { get; private set; }
         public bool Picking => loadout || (Sim?.Frame.Phase == RunPhase.Draft && !Sim.Frame.Paused);
         public bool Overlay => Sim == null || Sim.Frame.Paused ||
             (Sim.Frame.Phase != RunPhase.Combat && Sim.Frame.Phase != RunPhase.ExitReady);
 
         public SliceSession(int seed, CompiledRules rules = null, ProfileSession profile = null)
         {
-            this.rules = rules ?? new RulesCompiler().Compile(CampaignRules.Create());
+            this.rules = rules ?? SliceRules.DefaultCampaign();
+            Mode = GameEntry.Select(false, this.rules.Revision);
+            int expected = Mode == CampaignMode.TwoRoomFixture ? 2 : 12;
+            if (this.rules.Rooms?.Rooms?.Length != expected)
+                throw new ArgumentException($"Revision {this.rules.Revision} requires {expected} rooms", nameof(rules));
+            latch = new InputLatch(GameEntry.Bridge(Mode));
+            if (Mode == CampaignMode.Round2)
+            {
+                if (this.rules.Round2?.Rooms?.Length != expected)
+                    throw new ArgumentException("Missing Round 2 layouts", nameof(rules));
+                round2Hud = new Round2Hud();
+                meta = new WatchMetaV3();
+            }
+            else Hud = new HudModel();
             this.profile = profile ?? new ProfileSession(new ProfileData());
             UpdateMeta(false);
             nextSeed = seed;
@@ -140,7 +156,7 @@ namespace Westward
             if (run == 0) return false;
             loadout = false;
             cursor = 0;
-            if (rules.Rooms.Rooms.Length == 2) Sim = SliceRules.Start(rules, nextSeed++);
+            if (Mode == CampaignMode.TwoRoomFixture) Sim = SliceRules.Start(rules, nextSeed++);
             else
             {
                 campaign = new CampaignRun(rules, nextSeed++, tier, saved);
@@ -161,15 +177,32 @@ namespace Westward
                 if (Overlay) latch.EnterOverlay();
                 else latch.LeaveOverlay();
             }
-            latch.SetRollRemaining(Sim.RollTicks);
+            if (Mode != CampaignMode.Round2) latch.SetRollRemaining(Sim.RollTicks);
         }
 
         void UpdateMeta(bool result)
         {
-            int rev = ++Hud.MetaRevision;
             saved = profile.Read();
             var rewards = loadout ? null : campaign?.Rewards;
             var settings = saved.settings;
+            if (Mode == CampaignMode.Round2)
+            {
+                meta.rev++;
+                meta.run = saved.run;
+                meta.weapon = saved.weapon;
+                meta.bestRoom = saved.bestRoom;
+                meta.clearedTier = saved.clearedTier;
+                meta.best = saved.best;
+                meta.unlocked = saved.unlocked;
+                meta.ranks = Enumerable.Range(1, 4).Select(i => rewards?.Rank(i) ?? 0).ToArray();
+                meta.relics = Enumerable.Range(5, 6).Where(i => rewards?.RelicBonus(i) > 0).ToArray();
+                meta.settings = new WatchMetaV3.Options {
+                    mute = settings.mute, reducedFlash = settings.reducedFlash, noShake = settings.noShake
+                };
+                return;
+            }
+
+            int rev = ++Hud.MetaRevision;
             string Flag(bool value) => value ? "true" : "false";
             string ranks = string.Join(",", Enumerable.Range(1, 4).Select(i => rewards?.Rank(i) ?? 0));
             string relics = string.Join(",", Enumerable.Range(5, 6).Where(i => rewards?.RelicBonus(i) > 0));
@@ -187,6 +220,14 @@ namespace Westward
 
         void BuildHud()
         {
+            if (Mode == CampaignMode.Round2)
+            {
+                Hud = Sim == null || loadout
+                    ? round2Hud.Menu(meta, loadout, tier, saved.seals, cursor, rules.Start.MaxHp)
+                    : round2Hud.Build(Sim, meta, saved.seals, cursor);
+                return;
+            }
+
             Hud.Clear();
             var slots = Hud.Slots;
             slots[H.Capacity] = CombatSim.Capacity;
@@ -195,7 +236,7 @@ namespace Westward
             if (Sim == null || loadout)
             {
                 if (loadout) slots[H.Phase] = (int)WirePhase.Loadout;
-                if (rules.Rooms.Rooms.Length == 12) slots[H.Selection] = cursor;
+                if (Mode == CampaignMode.Campaign) slots[H.Selection] = cursor;
                 slots[H.Room] = 1;
                 slots[H.Hp] = slots[H.MaxHp] = rules.Start.MaxHp;
                 slots[H.Ammo] = CombatSim.Capacity;

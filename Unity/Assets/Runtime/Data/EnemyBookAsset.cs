@@ -36,14 +36,14 @@ namespace Westward.Data
 
             internal static BossRow From(BossDef d) => new BossRow
             {
-                Id = d.Id, Hp = d.Hp, PhaseHp = d.PhaseHp, RestTicks = d.RestTicks, AboveHalf = d.AboveHalf,
-                BelowHalf = d.BelowHalf
+                Id = d.Id, Hp = d.Hp, PhaseHp = d.PhaseHp, RestTicks = d.RestTicks, AboveHalf = d.AboveHalf?.ToArray(),
+                BelowHalf = d.BelowHalf?.ToArray()
             };
 
             internal BossDef ToDto() => new BossDef
             {
-                Id = Id, Hp = Hp, PhaseHp = PhaseHp, RestTicks = RestTicks, AboveHalf = AboveHalf,
-                BelowHalf = BelowHalf
+                Id = Id, Hp = Hp, PhaseHp = PhaseHp, RestTicks = RestTicks, AboveHalf = AboveHalf?.ToArray(),
+                BelowHalf = BelowHalf?.ToArray()
             };
         }
 
@@ -59,9 +59,17 @@ namespace Westward.Data
         public Enemy[] Enemies;
         public BossRow Boss;
 
-        public void LoadDefaults()
+        public Round2Rows.EnemyMotionRow[] Motions;
+        public Round2Rows.AttackVolumeRow[] Volumes;
+
+        public void LoadDefaults() => Load(CampaignRules.Create());
+
+        public void Load(GameRules rules)
         {
-            var book = CampaignRules.Create().Enemies;
+            var book = rules.Enemies;
+            var v3 = (rules as GameRulesV3)?.Round2;
+            Motions = v3?.Enemies.Select(Round2Rows.EnemyMotionRow.From).ToArray();
+            Volumes = v3?.Attacks.Select(Round2Rows.AttackVolumeRow.From).ToArray();
             Enemies = book.Enemies.Select(e => new Enemy
             {
                 Id = e.Id, Kind = e.Kind, Hp = e.Hp, Speed = e.Speed, PreferRange = e.PreferRange,

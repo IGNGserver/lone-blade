@@ -7,10 +7,12 @@ namespace Westward.Contracts
 
     public struct InputFrame
     {
-        public float X, Y, AimX, AimY;      // X/Y 移动 [-1,1]；Aim 是 640×360 指针坐标，无效时 0
+        public float X, Y, AimX, AimY;      // Y moves in Z. Aim is a screen point, or signed AimX without Point.
         public bool Point, Fire, Use, Roll, Pause, Interrupt, UseHeld;
         public sbyte NavEdge;               // 仅按下沿：-1 / 0 / +1
         public byte Pick;                   // 0 无；1..3 直接选牌
+        // V3 only. A quick tap can be pressed but no longer held. Roll stays V1/V2.
+        public bool SlidePressed, JumpPressed, JumpHeld;
     }
 
     public interface IInputSource
@@ -30,9 +32,10 @@ namespace Westward.Contracts
         public bool RollExitBuffered;
         public sbyte NavEdge;
         public byte Pick;
+        public bool SlidePressed, JumpPressed, JumpHeld, UseReleased;
     }
 
-    // M4 在 Core/Input 实现 sealed class InputLatch : IInputLatch
+    // M6 owns sampling and edges. Sim owns legality, action priority and grace periods.
     public interface IInputLatch
     {
         void Push(in InputFrame raw, bool focusLost); // 每显示帧一次
@@ -47,5 +50,37 @@ namespace Westward.Contracts
         public const int Count = 13, Version = 2;
         public const int X = 0, Y = 1, AimX = 2, AimY = 3, Point = 4, Fire = 5, Use = 6,
             Roll = 7, Pause = 8, Interrupt = 9, UseHeld = 10, NavEdge = 11, Pick = 12;
+    }
+
+    public static class WatchReadV1
+    {
+        public const int Count = 10, Version = 1;
+        public const int X = 0, Y = 1, AimX = 2, AimY = 3, Point = 4, Fire = 5, Use = 6,
+            Roll = 7, Pause = 8, Interrupt = 9;
+    }
+
+    public static class WatchReadV3
+    {
+        public const int Count = 15, Version = 3;
+        public const int X = 0, Y = 1, AimX = 2, AimY = 3, Point = 4, Fire = 5, Use = 6,
+            SlidePressed = 7, Pause = 8, Interrupt = 9, UseHeld = 10, NavEdge = 11, Pick = 12,
+            JumpPressed = 13, JumpHeld = 14;
+
+        // Check the entire packet before M6 decodes any edge. Never sample to detect a version.
+        public static bool Valid(float[] slots)
+        {
+            if (slots == null || slots.Length != Count) return false;
+            for (int i = 0; i < Count; i++)
+            {
+                float v = slots[i];
+                if (float.IsNaN(v) || float.IsInfinity(v)) return false;
+                if (i < AimX && (v < -1 || v > 1)) return false;
+                if (i >= Point && v != 0 && v != 1 &&
+                    !(i == NavEdge && v == -1) && !(i == Pick && (v == 2 || v == 3))) return false;
+            }
+            return slots[Point] == 1
+                ? slots[AimX] >= 0 && slots[AimX] <= 640 && slots[AimY] >= 0 && slots[AimY] <= 360
+                : slots[AimX] >= -1 && slots[AimX] <= 1 && slots[AimY] == 0;
+        }
     }
 }

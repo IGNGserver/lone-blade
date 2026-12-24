@@ -6,7 +6,7 @@ using Westward.Sim;
 namespace Westward
 {
     // Own exactly one planner, reward ledger and current plan per campaign.
-    internal sealed class CampaignRun : ICampaign
+    internal sealed class CampaignRun : ICampaign, IRound2Rewards
     {
         readonly RoomPlanner planner;
         readonly uint seed;
@@ -18,14 +18,33 @@ namespace Westward
 
         public CampaignRun(CompiledRules rules, int seed, int tier, ProfileData profile)
         {
+            var mode = GameEntry.Select(false, rules.Revision);
+            if (mode == CampaignMode.TwoRoomFixture || rules.Rooms?.Rooms?.Length != 12 ||
+                (mode == CampaignMode.Round2) != (rules.Round2 != null))
+                throw new System.ArgumentException("Expected a matching campaign book", nameof(rules));
             this.seed = unchecked((uint)seed);
             this.tier = tier;
             WeaponId = profile.weapon;
-            planner = new RoomPlanner(rules);
             Rewards = new RunRewards(rules, this.seed, WeaponId, profile.unlocked);
+            if (mode == CampaignMode.Round2)
+            {
+                var setup = new Round2Setup(new Round2Planner(rules, this.seed, tier), this,
+                    RouteProof.TryTraverse, CampaignRules.Reinforcements, CampaignRules.ThreatCost,
+                    CampaignRules.ProgressSupply,
+                    room => SeedStream.For(this.seed, 0, 0, room, StreamId.Director).Index);
+                Sim = new CombatSim(rules, seed, tier: tier, round2: setup);
+                return;
+            }
+
+            planner = new RoomPlanner(rules);
             Sim = new CombatSim(rules, seed, Layout, tier, room => Rewards.Offer(room.Id), this);
         }
 
+        int[] IRound2Rewards.Offer(int room) => Rewards.Offer(room);
+        int IRound2Rewards.RelicBonus(int id) => Rewards.RelicBonus(id);
+        bool IRound2Rewards.TryEnter(int room, int card, ref int hp) => Rewards.TryEnter(room, card, ref hp);
+
+        // Only the V2 constructor receives the layout and wave callbacks.
         Sim.Placement[] Layout(RoomDef room)
         {
             Plan = planner.Plan(seed, room.Id, tier: tier);

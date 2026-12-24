@@ -2,7 +2,7 @@ using System;
 
 namespace Westward.Content
 {
-    public enum StreamId : uint { Layout = 1, Waves = 2, Cards = 3 }
+    public enum StreamId : uint { Layout = 1, Waves = 2, Cards = 3, Director = 4, Mechanisms = 5 }
 
     // One instance per room and purpose. Mix each word with the Murmur3 finalizer
     // before advancing xorshift32 so retries never perturb other streams.

@@ -1,0 +1,17 @@
+{
+  "Revision": 3, "Seed": 20261222, "Tier": 0, "Room": 1, "Version": 3,
+  "Samples": [
+    {"Tick": 1, "Name": "tap", "Raw": [1,0,0,0,0,0,0,0,0,0,0,0,0,1,0],
+     "Expected": {"X": 1, "JumpPressed": true}},
+    {"Tick": 2, "Name": "hold-start", "Raw": [-1,0,1,0,0,1,0,0,0,0,0,0,0,1,1],
+     "Expected": {"X": -1, "AimX": 1, "FireHeld": true, "JumpPressed": true, "JumpHeld": true}},
+    {"Tick": 3, "Name": "held-only", "Raw": [0,-1,320,172,1,1,0,0,0,0,0,0,0,0,1],
+     "Expected": {"Y": -1, "AimX": 320, "AimY": 172, "Point": true, "FireHeld": true, "JumpHeld": true}},
+    {"Tick": 4, "Name": "slide", "Raw": [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+     "Expected": {"SlidePressed": true}},
+    {"Tick": 5, "Name": "both-and-fire", "Raw": [0,0,0,0,0,1,0,1,0,0,0,0,0,1,0],
+     "Expected": {"FireHeld": true, "SlidePressed": true, "JumpPressed": true}},
+    {"Tick": 6, "Name": "neutral", "Raw": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+     "Expected": {}}
+  ]
+}

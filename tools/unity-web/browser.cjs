@@ -8,8 +8,38 @@ const readline = require('node:readline');
 const [, , url, folder] = process.argv;
 const project = folder + '/Unity/Assets';
 const bridge = fs.readFileSync(project + '/Plugins/WebGL/Watch.jslib', 'utf8');
+const firstRooms = require('./first-rooms.cjs');
+const hudV3 = require('../../tests/contracts/fixtures/v3/hud-zh.json');
+
+async function checkHudFont(page) {
+  const sample = [...hudV3.Labels, ...hudV3.Samples.flatMap(s => [s.Text, s.Hint])].join('');
+  const chars = [...new Set(sample.replace(/\s/g, ''))].join('');
+  await page.evaluate(async text => {
+    const probe = document.createElement('span');
+    probe.id = 'gate-a-font';
+    probe.style.cssText = 'font:16px Song;position:absolute;opacity:0;pointer-events:none';
+    probe.textContent = text;
+    document.body.appendChild(probe);
+    await document.fonts.ready;
+  }, chars);
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
+    const {root} = await cdp.send('DOM.getDocument');
+    const {nodeId} = await cdp.send('DOM.querySelector', {nodeId:root.nodeId, selector:'#gate-a-font'});
+    const {fonts} = await cdp.send('CSS.getPlatformFontsForNode', {nodeId});
+    assert.ok(fonts.length && fonts.every(f => f.isCustomFont && f.postScriptName === 'LXGWNeoZhiSong'),
+      JSON.stringify(fonts));
+    assert.equal(fonts.reduce((n, f) => n + f.glyphCount, 0), Array.from(chars).length);
+    console.log('PASS V3 sample font:', chars.length, 'distinct glyphs, LXGW Neo ZhiSong');
+  } finally {
+    await cdp.detach();
+    await page.locator('#gate-a-font').evaluate(e => e.remove());
+  }
+}
 const boot = `
-  const LibraryManager = {library:{}}, mergeInto = Object.assign, HEAPF32 = new Float32Array(16);
+  const LibraryManager = {library:{}}, mergeInto = Object.assign, HEAPF32 = new Float32Array(17);
   const HEAPU8 = new Uint8Array(16384);
   const bytes = text => new TextEncoder().encode(text);
   const lengthBytesUTF8 = text => bytes(text).length;
@@ -22,16 +52,17 @@ const boot = `
   const UTF8ToString = ptr => new TextDecoder().decode(HEAPU8.subarray(ptr, HEAPU8.indexOf(0, ptr)));
   ${bridge}
   window.loadProfile = () => UTF8ToString(LibraryManager.library.WatchLoadProfile());
+  window.saveProfile = save => {
+    stringToUTF8(JSON.stringify(save), 8, HEAPU8.length-8);
+    LibraryManager.library.WatchSaveProfile(8);
+  };
   window.showCampaign = ({slots,meta,save}) => {
     showSlice(slots);
     if (meta) {
       HEAPU8.set(bytes(meta), 8);
       LibraryManager.library.WatchMetaV2(8, lengthBytesUTF8(meta));
     }
-    if (save) {
-      stringToUTF8(JSON.stringify(save), 8, HEAPU8.length-8);
-      LibraryManager.library.WatchSaveProfile(8);
-    }
+    if (save) saveProfile(save);
   };
   window.hostAvailable = () => LibraryManager.library.WatchRead(8);
   window.read = () => {
@@ -39,7 +70,7 @@ const boot = `
     return Array.from(HEAPF32.slice(2,12));
   };
   window.show = data => LibraryManager.library.WatchHud(...data);
-  const HEAP32 = new Int32Array(32);
+  const HEAP32 = new Int32Array(35);
   window.readSlice = () => {
     if (!LibraryManager.library.WatchReadV2(8)) throw Error('V2 host unavailable');
     return Array.from(HEAPF32.slice(2,15));
@@ -48,6 +79,20 @@ const boot = `
     HEAP32.set(data, 3);
     LibraryManager.library.WatchHudV2(12, 20);
     HEAP32.fill(-1);
+  };
+  window.readRound2 = () => {
+    if (LibraryManager.library.WatchReadV3(8) !== 1) throw Error('V3 read rejected');
+    return Array.from(HEAPF32.slice(2,17));
+  };
+  window.showRound2 = ({slots,meta,save}) => {
+    if (meta) {
+      HEAPU8.set(bytes(meta),8);
+      if (LibraryManager.library.WatchMetaV3(8,lengthBytesUTF8(meta)) !== 1) throw Error('V3 meta rejected');
+    }
+    HEAP32.set(slots,3);
+    if (LibraryManager.library.WatchHudV3(12,slots.length) !== 1) throw Error('V3 HUD rejected');
+    HEAP32.fill(-1);
+    if (save) saveProfile(save);
   };
   window.devices = [];
   Object.defineProperty(navigator,'getGamepads',{value:()=>devices});
@@ -89,7 +134,7 @@ async function test(browser, touch) {
   }
   try {
     await page.route('**/Build/test.loader.js', r => r.fulfill({contentType:'text/javascript',body:boot}));
-    await page.goto(url);
+    await page.goto(url + 'v1/');
     await page.waitForFunction(() => window.fixtureReady);
     assert.equal((await step())[0], 0);
     const credits = await page.request.get(url + 'credits.html');
@@ -98,6 +143,7 @@ async function test(browser, touch) {
       if (!name.startsWith('https:')) assert.ok((await page.request.get(url + name)).ok(),name);
     }
     await page.evaluate(() => document.fonts.ready);
+    await checkHudFont(page);
     await page.screenshot({path:folder + '/title.png'});
     if (touch) await page.tap('#go');
     else await page.keyboard.press('KeyE');
@@ -234,7 +280,7 @@ async function testSlice(browser, touch) {
   }
   try {
     await page.route('**/Build/test.loader.js', r => r.fulfill({contentType:'text/javascript',body:boot}));
-    await page.goto(url);
+    await page.goto(url + 'v2/');
     await page.waitForFunction(() => window.fixtureReady);
     assert.equal((await step())[1], 0);
     await page.check('input[name=mute]');
@@ -315,7 +361,7 @@ async function testCampaign(browser, touch) {
   }
   try {
     await page.route('**/Build/test.loader.js', r => r.fulfill({contentType:'text/javascript',body:boot}));
-    await page.goto(url);
+    await page.goto(url + 'v2/');
     await page.waitForFunction(() => window.fixtureReady);
     // Start at a previously earned first-watch clear, on a fresh isolated origin.
     const initial = await page.evaluate(() => {
@@ -366,9 +412,157 @@ async function testCampaign(browser, touch) {
   }
 }
 
+// Replay every persist callback from the four full C# runs, including the
+// escape award and result written in one display. No synthetic balances.
+async function testLedger(browser) {
+  const trace = fs.readFileSync(folder + '/ledger.jsonl', 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line));
+  for (const run of [1,2,3,4]) {
+    const entries = trace.filter(p => p.run === run);
+    const balance = [0,5,10,5][run - 1];
+    assert.deepEqual(entries.slice(0,4).map(p => [p.awardMask,p.seals]),
+      [[1,balance+1],[3,balance+2],[7,balance+5],[15,balance+5]]);
+  }
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  try {
+    await page.route('**/Build/test.loader.js', r => r.fulfill({contentType:'text/javascript',body:boot}));
+    await page.goto(url);
+    await page.waitForFunction(() => window.fixtureReady);
+    const copies = await page.evaluate(saves => saves.map(save => {
+      saveProfile(save);
+      return JSON.parse(loadProfile());
+    }),trace);
+    assert.deepEqual(copies,trace);
+    await page.reload();
+    await page.waitForFunction(() => window.fixtureReady);
+    const last = await page.evaluate(() => JSON.parse(loadProfile()));
+    assert.deepEqual(last,trace.at(-1));
+    assert.deepEqual([last.run,last.awardMask,last.bestRoom,last.clearedTier,last.weapon,last.unlocked,last.seals],
+      [5,8,12,2,2,[9,10,2],10]);
+    assert.deepEqual(errors,[]);
+    console.log('PASS V3',trace.length,'C# saves via jslib, four wins, purchases, short gun, loss and reload');
+  } finally {
+    await page.close();
+  }
+}
+
+async function testRound2(browser, device, market = false) {
+  const touch = device === 'touch';
+  const page = await browser.newPage({hasTouch:touch, viewport:{width:1280,height:720}});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const child = spawn('dotnet', [folder + '/checks/bin/Debug/net10.0/Checks.dll',
+    project + '/Resources', market ? 'v3-market' : 'v3'], {stdio:['pipe','pipe','inherit']});
+  const lines = readline.createInterface({input:child.stdout})[Symbol.asyncIterator]();
+  const cdp = touch && await page.context().newCDPSession(page);
+  let previous = [], packet;
+  async function hold(...actions) {
+    if (touch) {
+      if (previous.length) await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
+      const touchPoints = [];
+      for (const action of actions) {
+        const move = action === 'right';
+        const box = await page.locator(move ? '#stick' : '#' + action).boundingBox();
+        assert.ok(box, action);
+        touchPoints.push({x:box.x+box.width*(move ? .92 : .5),y:box.y+box.height/2,id:touchPoints.length+1});
+      }
+      if (actions.length) await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints});
+    } else if (device === 'pad') {
+      await page.evaluate(a => pad(a.map(k => ({jump:0,use:3,fire:7,right:15})[k])),actions);
+    } else {
+      const keys = {right:'KeyD',jump:'Space',use:'KeyE',fire:'KeyF'};
+      for (const k of previous) if (!actions.includes(k)) await page.keyboard.up(keys[k]);
+      for (const k of actions) if (!previous.includes(k)) await page.keyboard.down(keys[k]);
+    }
+    previous = actions;
+  }
+  async function advance(count = 1) {
+    // Reuse only a stable hold. Sample the first two frames separately so
+    // taps, navigation and releases never repeat during a long wait.
+    let raw;
+    for (let i = 0; i < count; ++i) {
+      if (i < 2) raw = await page.evaluate(() => readRound2());
+      assert.equal(raw.length, 15);
+      child.stdin.write(JSON.stringify(raw)+'\n');
+      const reply = JSON.parse((await lines.next()).value);
+      packet = reply.slots;
+      assert.equal(packet.length,32);
+      assert.equal(packet[0],3);
+      if (reply.save || reply.meta || i === count-1)
+        await page.evaluate(data => showRound2(data),reply);
+    }
+  }
+  try {
+    await page.route('**/Build/test.loader.js', r => r.fulfill({contentType:'text/javascript',body:boot}));
+    await page.goto(url);
+    await page.waitForFunction(() => window.fixtureReady);
+    assert.deepEqual(await page.evaluate(() => [watch.version,watch.inputCount,watch.hudCount]),[3,15,32]);
+    child.stdin.write(await page.evaluate(() => loadProfile())+'\n');
+    const click = selector => touch ? page.tap(selector) : page.click(selector);
+    if (market) {
+      // The .NET pilot earns entry via 1..5. From room 6 only device input
+      // crosses the bridge, including both prop shots and the raised cart.
+      await advance();
+      assert.deepEqual([packet[7],packet[18],packet[21]],[6,1,0]);
+      assert.match(await page.locator('#objective').textContent(), /毁掉粮车 0\/2/);
+      const reach = async (slot,value) => {
+        for (let i=0; packet[slot] !== value && i<240; ++i) await advance();
+        assert.equal(packet[slot],value, JSON.stringify(packet));
+      };
+      const move = async (n,...keys) => { await hold(...keys); await advance(n); };
+      await hold('right');
+      await reach(25,6);
+      await hold('use','fire');
+      await reach(21,1);
+      await move(1);
+      await move(17,'right');
+      await move(45,'right','jump');
+      await move(5,'right');
+      await move(23,'right','jump');
+      await move(18);
+      if (packet[25] !== 6) {
+        await hold('right');
+        await reach(25,6);
+      }
+      await hold('use','fire');
+      await reach(21,2);
+      assert.equal(packet[1],2);
+      await hold('right');
+      await reach(25,5);
+      await move(1,'use');
+      assert.equal(packet[1],3);
+      await move(1);
+      await click('#cards [data-pick="1"]');
+      await advance();
+      assert.equal(packet[7],7);
+      assert.deepEqual(errors,[]);
+      console.log('PASS V3 room 6',device,'two carts, gap, raised platform, exit and draft');
+      return;
+    }
+    await firstRooms(page, {hold,advance,click});
+    assert.deepEqual([packet[3],packet[5],packet[31]],[100,5,2]);
+    await page.screenshot({path:folder+'/round2-'+device+'.png'});
+    await page.reload();
+    await page.waitForFunction(() => window.fixtureReady);
+    const saved = await page.evaluate(() => JSON.parse(loadProfile()));
+    assert.deepEqual([saved.run,saved.bestRoom,saved.seals,saved.awardMask],[1,3,0,8]);
+    assert.deepEqual(errors,[]);
+    console.log('PASS V3 15/32',device,'lanterns, jump, locks, pause, two drafts, room 3 death, retry and persisted result');
+  } finally {
+    child.stdin.end();
+    await page.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
   try {
+    await testLedger(browser);
+    for (const device of ['keys','touch','pad']) {
+      await testRound2(browser,device);
+      await testRound2(browser,device,true);
+    }
     for (const touch of [false, true]) {
       await test(browser, touch);
       await testSlice(browser, touch);

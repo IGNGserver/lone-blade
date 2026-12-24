@@ -9,8 +9,10 @@ namespace Westward
         public BattlefieldView battlefield;
         public WatchAudio sound;
         public WatchHud hud;
+        public Font hudFont;
         public Data.GameRulesAsset campaign;
         public bool useLegacy;
+        public Contracts.CampaignMode Mode => Contracts.GameEntry.Select(useLegacy, useLegacy ? 0 : campaign.Revision);
 
         GateRun run;
         SliceSession slice;
@@ -21,18 +23,20 @@ namespace Westward
         void Start()
         {
             Application.targetFrameRate = 60;
-            if (useLegacy)
+            var mode = Mode;
+            if (mode == Contracts.CampaignMode.Legacy)
             {
                 run = new GateRun { Sound = sound.PlayCue };
                 return;
             }
+            if (mode == Contracts.CampaignMode.TwoRoomFixture)
+                throw new System.NotSupportedException("Watch requires a campaign book.");
 
             // Keep the serialized V1 HUD reference and its GUID intact.
             hud.enabled = false;
             presenter = hud.GetComponent<WatchHudV2>() ?? hud.gameObject.AddComponent<WatchHudV2>();
             pickAt = WatchHudV2.PickAt;
-            var report = campaign.Validate();
-            if (!report.Ok) throw new System.InvalidOperationException(string.Join("\n", report.Errors));
+            // Compile validates the authored book before opening a profile.
             slice = new SliceSession(20261222, campaign.Compile(), OpenProfile());
             battlefield.Render(new Contracts.Frame { Phase = Contracts.RunPhase.Title, Room = 1 });
         }
@@ -104,7 +108,9 @@ namespace Westward
                 return;
             }
 
-            var raw = input.SampleV2(slice.Overlay, slice.Picking ? pickAt : null);
+            bool round2 = slice.Mode == Contracts.CampaignMode.Round2;
+            var pick = slice.Picking ? pickAt : null;
+            var raw = round2 ? input.SampleV3(slice.Overlay, pick) : input.SampleV2(slice.Overlay, pick);
             if (slice.Display(raw, lost, Time.unscaledDeltaTime))
             {
                 battlefield.BeginRun();
@@ -114,9 +120,11 @@ namespace Westward
             if (sim != null)
             {
                 sound.Sync(sim.Frame, sim.Events, slice.Settings.mute);
-                battlefield.Render(sim.Frame, sim.Events, sim.Markers, slice.Settings.reducedFlash);
+                battlefield.Render(sim.Frame, sim.Events, round2 ? null : sim.Markers,
+                    slice.Settings.reducedFlash, sim.Blueprint);
             }
-            presenter.Present(slice.Hud, input.Hosted);
+            if (round2) presenter.PresentV3(slice.Hud, input);
+            else presenter.Present(slice.Hud, input.Hosted);
             sim?.ClearEvents();
         }
     }

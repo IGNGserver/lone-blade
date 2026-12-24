@@ -2,12 +2,13 @@ namespace Westward.Contracts
 {
     public enum EnemyKind : byte
     {
-        Gunner = 1, Axe = 2, Shield = 3, Boss = 4
+        Gunner = 1, Axe = 2, Shield = 3, Boss = 4, Charger = 5, Thrower = 6
     }
 
     public enum ShapeKind : byte
     {
-        GunLine, AxeWedge, ShieldBash, Bayonet, FallingColumn, Brazier, Barrel
+        GunLine, AxeWedge, ShieldBash, Bayonet, FallingColumn, Brazier, Barrel,
+        LowCharge, Lob, Log, Arrow, FireZone
     }
 
     public enum CardKind : byte
@@ -121,7 +122,7 @@ namespace Westward.Contracts
         }
     }
 
-    public sealed class GameRules
+    public class GameRules
     {
         public int Revision;
         public StatBlock Start;
@@ -131,6 +132,14 @@ namespace Westward.Contracts
         public EnemyBook Enemies;
         public RoomBook Rooms;
         public RewardBook Rewards;
+    }
+
+    // Keep the serialized Revision 1/2 books exact. Revision 3 attaches the new
+    // rows by numeric ID, without reinterpreting legacy Packets or shape A/B.
+    public sealed class GameRulesV3 : GameRules
+    {
+        public GameRulesV3() { Revision = GameEntry.Round2Revision; }
+        public Round2Book Round2;
     }
 
     public sealed class CompiledRules
@@ -143,11 +152,15 @@ namespace Westward.Contracts
         public RewardBook Rewards { get; }
         public HealRule Heal { get; }
         public int[] TierRecoveryPct { get; }
+        public Round2Book Round2 { get; }
 
         // The compiler transfers its validated, detached copy. Consumers must never mutate it.
         public CompiledRules(GameRules snapshot)
         {
             Revision = snapshot.Revision;
+            Round2 = (snapshot as GameRulesV3)?.Round2;
+            if ((Revision == GameEntry.Round2Revision) != (Round2 != null))
+                throw new System.ArgumentException("Revision 3 requires a detached Round2 book", nameof(snapshot));
             Start = snapshot.Start;
             Weapons = snapshot.Weapons;
             Enemies = snapshot.Enemies;

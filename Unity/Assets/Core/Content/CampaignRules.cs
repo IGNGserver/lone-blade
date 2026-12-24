@@ -4,7 +4,7 @@ using Westward.Contracts;
 
 namespace Westward.Content
 {
-    // Revision 2. Numeric IDs are stable across authoring order, locale and presentation.
+    // Revisions 2 and 3. Numeric IDs are stable across authoring order, locale and presentation.
     public static class CampaignRules
     {
         public const int FallingFire = 1;
@@ -23,6 +23,113 @@ namespace Westward.Content
             TierRecoveryPct = new[] { 100, 100, 85 },
             Heal = new HealRule(40, 60, new[] { 5, 9, 12 }),
             Enemies = Enemies(), Rooms = Rooms(), Rewards = Cards()
+        };
+
+        public static GameRules Create(int revision) => revision switch {
+            GameEntry.CampaignRevision => Create(),
+            GameEntry.Round2Revision => CreateRound2(),
+            _ => throw new ArgumentOutOfRangeException(nameof(revision))
+        };
+
+        // Explicit opt-in. Keep the shipped V2 book and its packet IDs untouched.
+        public static GameRulesV3 CreateRound2()
+        {
+            var basis = Create();
+            basis.Enemies.Enemies = basis.Enemies.Enemies.Concat(new[] {
+                Enemy(EnemyKind.Charger, 35, 90, 110, 0, Attack(100, ShapeKind.LowCharge, 42, 72, 16, 110)),
+                Enemy(EnemyKind.Thrower, 30, 54, 210, 0, Attack(101, ShapeKind.Lob, 48, 90, 14, 240))
+            }).ToArray();
+            var chunks = new[] { Round2Maps.Wing(false), Round2Maps.Wing(true) }
+                .Concat(Enumerable.Range(1, 12).Select(Round2Maps.Middle)).ToArray();
+            return new GameRulesV3 {
+                Start = basis.Start, Weapons = basis.Weapons, TierRecoveryPct = basis.TierRecoveryPct,
+                Heal = basis.Heal, Enemies = basis.Enemies, Rooms = basis.Rooms, Rewards = basis.Rewards,
+                Round2 = new Round2Book {
+                    Chunks = chunks, Rooms = Enumerable.Range(1, 12).Select(id =>
+                        Round2Maps.Join(Round2Maps.Template(id), chunks[0], chunks[id + 1], chunks[1])).ToArray(),
+                    Enemies = basis.Enemies.Enemies.Select(Movement).ToArray(),
+                    Attacks = basis.Enemies.Enemies.SelectMany(e =>
+                        e.Attacks.Select(a => Volume(e.Id, a))).ToArray()
+                }
+            };
+        }
+
+        // Presentation aliases until Contracts has dedicated charger and thrower
+        // actors. EnemyId, not the sprite family, selects behaviour.
+        internal static ActorKind Actor(EnemyKind kind) => kind switch {
+            EnemyKind.Gunner or EnemyKind.Thrower => ActorKind.Gunner,
+            EnemyKind.Axe or EnemyKind.Charger => ActorKind.Axe,
+            EnemyKind.Shield => ActorKind.Shield,
+            EnemyKind.Boss => ActorKind.Boss,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+
+        static EnemyMotion Movement(EnemyDef enemy)
+        {
+            var spec = MotionSpec.Player;
+            spec.WalkPixelsPerSecond = enemy.Speed;
+            spec.DepthPixelsPerSecond = Math.Min(58, enemy.Speed);
+            return new EnemyMotion {
+                EnemyId = enemy.Id, Actor = Actor(enemy.Kind), Motion = spec, CanRide = true,
+                CanJump = enemy.Kind is EnemyKind.Axe or EnemyKind.Charger
+            };
+        }
+
+        internal static AttackVolume Volume(int owner, AttackDef attack)
+        {
+            var (reach, depth, low, high, path) = attack.Shape switch {
+                ShapeKind.GunLine => (640, 5, 24, 30, TrajectoryKind.Stationary),
+                ShapeKind.AxeWedge => (54, 7, 0, 36, TrajectoryKind.Stationary),
+                ShapeKind.ShieldBash => (88, 7, 0, 28, TrajectoryKind.Stationary),
+                ShapeKind.Bayonet => (150, 6, 0, 18, TrajectoryKind.Stationary),
+                ShapeKind.FallingColumn => (62, 8, 0, 10, TrajectoryKind.Falling),
+                ShapeKind.LowCharge => (110, 6, 0, 14, TrajectoryKind.Segment),
+                ShapeKind.Lob => (240, 6, 0, 8, TrajectoryKind.Ballistic),
+                _ => throw new ArgumentOutOfRangeException(nameof(attack))
+            };
+            const int p = WorldUnits.Pixel;
+            return new AttackVolume {
+                AttackId = attack.Id, OwnerEnemyId = owner, Shape = attack.Shape,
+                Reach = reach * p, HalfDepth = depth * p, MinY = low * p, MaxY = high * p, Trajectory = path,
+                Counterable = path == TrajectoryKind.Stationary
+            };
+        }
+
+        // DirectorDef owns timing and seats. These are content lookups for M5,
+        // not V2 packets. First entry = introductory ordinary enemy. Critical
+        // roles use Objective.CriticalEnemyId and never draw from this list.
+        public static EnemyKind[] Reinforcements(int roomId)
+        {
+            const EnemyKind g = EnemyKind.Gunner, a = EnemyKind.Axe, s = EnemyKind.Shield;
+            const EnemyKind c = EnemyKind.Charger, t = EnemyKind.Thrower;
+            return roomId switch {
+                1 => new[] { g, a },
+                2 => new[] { a, g },
+                3 => new[] { c, g, a },
+                4 => new[] { a, c, g },
+                5 => new[] { s, g, a },
+                6 => new[] { g, s, c },
+                7 => new[] { t, a, g },
+                8 => new[] { s, a, g, c },
+                9 => new[] { a, g, s },
+                10 => new[] { g, t, s, a },
+                11 => new[] { c, s, g, t },
+                12 => Array.Empty<EnemyKind>(),
+                _ => throw new ArgumentOutOfRangeException(nameof(roomId))
+            };
+        }
+
+        public static int ThreatCost(EnemyKind kind) => kind switch {
+            EnemyKind.Axe or EnemyKind.Charger => 1,
+            EnemyKind.Gunner or EnemyKind.Shield => 2,
+            EnemyKind.Thrower => 3,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+
+        public static PropKind? ProgressSupply(int roomId) => roomId switch {
+            2 or 8 => PropKind.Medicine,
+            5 or 10 => PropKind.Ammo,
+            _ => null
         };
 
         static WeaponDef Weapon(int id, int damage, int nearX, int farDamage) => new WeaponDef

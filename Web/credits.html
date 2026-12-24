@@ -1,12 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>孤锋出关 · 署名与源码</title>
 <style>
   @font-face{font-family:Song;src:url(lxgw-neo-zhisong.ttf);font-display:swap}
-  body{font-family:Song,serif;max-width:40em;margin:10vh auto;padding:1rem;background:#111720;color:#ebdfc3;line-height:1.9}
-  a{color:#f5bc71}
+  body{font-family:Song,serif;max-width:40em;margin:6vh auto;padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));background:#111720;color:#ebdfc3;line-height:1.9}
+  a,h2{color:#f5bc71}
+  h2{font-size:1.18rem;border-top:1px solid #794537;padding-top:1rem}
+  ul{padding-left:1.3rem}
+  code{font-family:inherit;overflow-wrap:anywhere;color:#dec6a0;font-size:.9em}
 </style>
 <h1>孤锋出关</h1>
 <p>比赛原作《向西守望》与美术、音乐、音效由「局外人（OUTSIDER）」团队创作。
@@ -16,6 +19,21 @@
 <a href="LICENSE-ASSETS.md">素材许可及第三方说明</a></p>
 <p>程序代码采用 <a href="LICENSE.txt">AGPL-3.0</a>。
 <a href="https://github.com/IGNGserver/lone-blade">后续开发仓库</a>。</p>
+<h2>第二轮新增音效与配乐</h2>
+<p>以下六份音频均出自《向西守望》，作者为「局外人（OUTSIDER）」团队，采用
+<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。
+《孤锋出关》沿用原音频文件，在游戏中调整触发、音量和循环叠加方式。</p>
+<ul>
+  <li>滑铲风声 · <code>combat/afterimage_whoosh.ogg</code></li>
+  <li>敌兵开火 · <code>combat/shot_enemy.ogg</code></li>
+  <li>选牌 · <code>ui/talent_pick.ogg</code></li>
+  <li>菜单确认 · <code>ui/menu_confirm.ogg</code></li>
+  <li>街巷配乐 · <code>bgm/street_alley_tension.ogg</code></li>
+  <li>战斗鼓点 · <code>bgm/layer_combat_pulse.ogg</code></li>
+</ul>
+<p><a href="https://github.com/hxsx1016/dora-game/tree/dbd2a705104366bbdef67d3e4e52d4876e35c5f4/assets/audio">原作音频目录</a> ·
+<a href="LICENSE-ASSETS.md">配乐所用音源及工具说明</a></p>
+<h2>字体</h2>
 <p>界面使用霞鹜新致宋，沿用比赛版精简字集。原版另含龙藏体。
 <a href="OFL-LXGW-NeoZhiSong.txt">霞鹜新致宋许可</a> ·
 <a href="OFL-LongCang.txt">龙藏体许可</a></p>

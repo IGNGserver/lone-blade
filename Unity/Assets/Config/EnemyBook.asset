@@ -97,6 +97,34 @@ MonoBehaviour:
       Damage: 15
       A: 8
       B: 0
+  - Id: 5
+    Kind: 5
+    Hp: 35
+    Speed: 90
+    PreferRange: 110
+    BlockedWoodTicks: 0
+    Attacks:
+    - Id: 100
+      Shape: 7
+      LockTicks: 42
+      RecoveryTicks: 72
+      Damage: 16
+      A: 110
+      B: 0
+  - Id: 6
+    Kind: 6
+    Hp: 30
+    Speed: 54
+    PreferRange: 210
+    BlockedWoodTicks: 0
+    Attacks:
+    - Id: 101
+      Shape: 8
+      LockTicks: 48
+      RecoveryTicks: 90
+      Damage: 14
+      A: 240
+      B: 0
   Boss:
     Id: 4
     Hp: 1650
@@ -104,3 +132,227 @@ MonoBehaviour:
     RestTicks: 60
     AboveHalf: 040000000500000006000000
     BelowHalf: 0700000008000000060000000500000004000000
+  Motions:
+  - EnemyId: 1
+    Actor: 2
+    Motion:
+      HalfX: 1280
+      HalfZ: 512
+      StandingHeight: 10752
+      SlidingHeight: 5120
+      WalkPixelsPerSecond: 48
+      DepthPixelsPerSecond: 48
+      SlidePixelsPerSecond: 345
+      JumpSpeed: 1536
+      Gravity: -80
+      ReleaseSpeed: 768
+      CoyoteTicks: 6
+      JumpBufferTicks: 7
+      SlideBufferTicks: 6
+      SlideTicks: 16
+      InvulnerableTicks: 12
+      SlideCooldownTicks: 81
+      JumpCancelTicks: 6
+    CanJump: 0
+    CanRide: 1
+  - EnemyId: 2
+    Actor: 3
+    Motion:
+      HalfX: 1280
+      HalfZ: 512
+      StandingHeight: 10752
+      SlidingHeight: 5120
+      WalkPixelsPerSecond: 67
+      DepthPixelsPerSecond: 58
+      SlidePixelsPerSecond: 345
+      JumpSpeed: 1536
+      Gravity: -80
+      ReleaseSpeed: 768
+      CoyoteTicks: 6
+      JumpBufferTicks: 7
+      SlideBufferTicks: 6
+      SlideTicks: 16
+      InvulnerableTicks: 12
+      SlideCooldownTicks: 81
+      JumpCancelTicks: 6
+    CanJump: 1
+    CanRide: 1
+  - EnemyId: 3
+    Actor: 4
+    Motion:
+      HalfX: 1280
+      HalfZ: 512
+      StandingHeight: 10752
+      SlidingHeight: 5120
+      WalkPixelsPerSecond: 42
+      DepthPixelsPerSecond: 42
+      SlidePixelsPerSecond: 345
+      JumpSpeed: 1536
+      Gravity: -80
+      ReleaseSpeed: 768
+      CoyoteTicks: 6
+      JumpBufferTicks: 7
+      SlideBufferTicks: 6
+      SlideTicks: 16
+      InvulnerableTicks: 12
+      SlideCooldownTicks: 81
+      JumpCancelTicks: 6
+    CanJump: 0
+    CanRide: 1
+  - EnemyId: 4
+    Actor: 5
+    Motion:
+      HalfX: 1280
+      HalfZ: 512
+      StandingHeight: 10752
+      SlidingHeight: 5120
+      WalkPixelsPerSecond: 64
+      DepthPixelsPerSecond: 58
+      SlidePixelsPerSecond: 345
+      JumpSpeed: 1536
+      Gravity: -80
+      ReleaseSpeed: 768
+      CoyoteTicks: 6
+      JumpBufferTicks: 7
+      SlideBufferTicks: 6
+      SlideTicks: 16
+      InvulnerableTicks: 12
+      SlideCooldownTicks: 81
+      JumpCancelTicks: 6
+    CanJump: 0
+    CanRide: 1
+  - EnemyId: 5
+    Actor: 3
+    Motion:
+      HalfX: 1280
+      HalfZ: 512
+      StandingHeight: 10752
+      SlidingHeight: 5120
+      WalkPixelsPerSecond: 90
+      DepthPixelsPerSecond: 58
+      SlidePixelsPerSecond: 345
+      JumpSpeed: 1536
+      Gravity: -80
+      ReleaseSpeed: 768
+      CoyoteTicks: 6
+      JumpBufferTicks: 7
+      SlideBufferTicks: 6
+      SlideTicks: 16
+      InvulnerableTicks: 12
+      SlideCooldownTicks: 81
+      JumpCancelTicks: 6
+    CanJump: 1
+    CanRide: 1
+  - EnemyId: 6
+    Actor: 2
+    Motion:
+      HalfX: 1280
+      HalfZ: 512
+      StandingHeight: 10752
+      SlidingHeight: 5120
+      WalkPixelsPerSecond: 54
+      DepthPixelsPerSecond: 54
+      SlidePixelsPerSecond: 345
+      JumpSpeed: 1536
+      Gravity: -80
+      ReleaseSpeed: 768
+      CoyoteTicks: 6
+      JumpBufferTicks: 7
+      SlideBufferTicks: 6
+      SlideTicks: 16
+      InvulnerableTicks: 12
+      SlideCooldownTicks: 81
+      JumpCancelTicks: 6
+    CanJump: 0
+    CanRide: 1
+  Volumes:
+  - AttackId: 1
+    OwnerEnemyId: 1
+    Shape: 0
+    Reach: 163840
+    HalfDepth: 1280
+    MinY: 6144
+    MaxY: 7680
+    Trajectory: 0
+    Counterable: 1
+  - AttackId: 2
+    OwnerEnemyId: 2
+    Shape: 1
+    Reach: 13824
+    HalfDepth: 1792
+    MinY: 0
+    MaxY: 9216
+    Trajectory: 0
+    Counterable: 1
+  - AttackId: 3
+    OwnerEnemyId: 3
+    Shape: 2
+    Reach: 22528
+    HalfDepth: 1792
+    MinY: 0
+    MaxY: 7168
+    Trajectory: 0
+    Counterable: 1
+  - AttackId: 4
+    OwnerEnemyId: 4
+    Shape: 0
+    Reach: 163840
+    HalfDepth: 1280
+    MinY: 6144
+    MaxY: 7680
+    Trajectory: 0
+    Counterable: 1
+  - AttackId: 5
+    OwnerEnemyId: 4
+    Shape: 4
+    Reach: 15872
+    HalfDepth: 2048
+    MinY: 0
+    MaxY: 2560
+    Trajectory: 3
+    Counterable: 0
+  - AttackId: 6
+    OwnerEnemyId: 4
+    Shape: 3
+    Reach: 38400
+    HalfDepth: 1536
+    MinY: 0
+    MaxY: 4608
+    Trajectory: 0
+    Counterable: 1
+  - AttackId: 7
+    OwnerEnemyId: 4
+    Shape: 0
+    Reach: 163840
+    HalfDepth: 1280
+    MinY: 6144
+    MaxY: 7680
+    Trajectory: 0
+    Counterable: 1
+  - AttackId: 8
+    OwnerEnemyId: 4
+    Shape: 0
+    Reach: 163840
+    HalfDepth: 1280
+    MinY: 6144
+    MaxY: 7680
+    Trajectory: 0
+    Counterable: 1
+  - AttackId: 100
+    OwnerEnemyId: 5
+    Shape: 7
+    Reach: 28160
+    HalfDepth: 1536
+    MinY: 0
+    MaxY: 3584
+    Trajectory: 1
+    Counterable: 0
+  - AttackId: 101
+    OwnerEnemyId: 6
+    Shape: 8
+    Reach: 61440
+    HalfDepth: 1536
+    MinY: 0
+    MaxY: 2048
+    Trajectory: 2
+    Counterable: 0

@@ -32,17 +32,19 @@ namespace Westward.Data
         public Card[] Cards;
         public int[] RelicIds, SupplyIds;
 
-        public void LoadDefaults()
+        public void LoadDefaults() => Load(CampaignRules.Create());
+
+        public void Load(GameRules rules)
         {
-            var book = CampaignRules.Create().Rewards;
+            var book = rules.Rewards;
             Cards = book.Cards.Select(Card.From).ToArray();
-            RelicIds = book.RelicIds;
-            SupplyIds = book.SupplyIds;
+            RelicIds = book.RelicIds?.ToArray();
+            SupplyIds = book.SupplyIds?.ToArray();
         }
 
         internal RewardBook ToDto() => new RewardBook
         {
-            Cards = Cards?.Select(c => c?.ToDto()).ToArray(), RelicIds = RelicIds, SupplyIds = SupplyIds
+            Cards = Cards?.Select(c => c?.ToDto()).ToArray(), RelicIds = RelicIds?.ToArray(), SupplyIds = SupplyIds?.ToArray()
         };
     }
 }

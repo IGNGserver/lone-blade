@@ -1,4 +1,4 @@
-"""Compile only Contract v0, M1 and the tests, with all output in scratch."""
+"""Compile Contracts, Spatial, Sim and the M2 integration suite, with all output in scratch."""
 import argparse
 import os
 from pathlib import Path
@@ -9,8 +9,8 @@ import tempfile
 here = Path(__file__).resolve().parent
 root = here.parents[1]
 base = Path.home() / ".build" / "westward-watch"
-sdk = base / "unity-native-refactor" / "dotnet"
-scratch = Path(os.getenv("BUILD_SCRATCH_ROOT") or base / "gf-w2-sim").resolve()
+sdk = Path(os.getenv("DOTNET_ROOT") or base / "unity-native-refactor" / "dotnet")
+scratch = Path(os.getenv("BUILD_SCRATCH_ROOT") or base.parent / "lone-blade" / "m4m5").resolve()
 if root == scratch or root in scratch.parents:
     raise SystemExit("Choose scratch outside the workspace")
 scratch.mkdir(parents=True, exist_ok=True)
@@ -29,14 +29,17 @@ def stage(directory):
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <LangVersion>9.0</LangVersion>
+    <DefineConstants>$(DefineConstants);M4M5_INTEGRATION</DefineConstants>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 </Project>
 """, encoding="utf-8")
     core = root / "Unity/Assets/Core"
-    for source_dir in (core / "Contracts", core / "Sim", here):
-        for source in source_dir.glob("*.cs"):
-            shutil.copy(source, directory)
+    for source_dir in (core / "Contracts", core / "Spatial", core / "Sim", core / "Content", core / "Input", here):
+        for source in sorted(source_dir.rglob("*.cs")):
+            dest = directory / source_dir.name / source.relative_to(source_dir)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(source, dest)
     return project
 
 

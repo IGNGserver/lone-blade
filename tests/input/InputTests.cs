@@ -4,7 +4,7 @@ using System.Text.Json;
 using Westward;
 using Westward.Contracts;
 
-static class InputTests
+static partial class InputTests
 {
     static readonly JsonSerializerOptions Json = new JsonSerializerOptions { IncludeFields = true };
 
@@ -170,8 +170,16 @@ static class InputTests
         Console.WriteLine("PASS native input ownership, disconnect, re-arm and pause");
     }
 
-    static void Main()
+    static void Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "--web")
+        {
+            BrowserTrace(JsonSerializer.Deserialize<float[][]>(Console.In.ReadToEnd()));
+            return;
+        }
+        Packets();
+        Round2Latch();
+        BrowserRecovery();
         Replay();
         CatchUp();
         Priority();

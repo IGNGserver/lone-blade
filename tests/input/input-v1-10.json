@@ -1,0 +1,10 @@
+[
+  {"Name":"aim", "Raw":[0.5,-0.5,315,306,1,1,0,0,0,0],
+   "Expected":{"X":0.5,"Y":-0.5,"AimX":315,"AimY":306,"Point":true,"Fire":true}},
+  {"Name":"south-roll", "Raw":[-1,0,1,0,0,0,0,1,0,0],
+   "Expected":{"X":-1,"AimX":1,"Roll":true}},
+  {"Name":"confirm", "Raw":[0,0,0,0,0,0,1,0,0,0], "Expected":{"Use":true}},
+  {"Name":"pause", "Raw":[0,0,0,0,0,0,0,0,1,0], "Expected":{"Pause":true}},
+  {"Name":"blur", "Raw":[0,0,0,0,0,0,0,0,0,1], "Expected":{"Interrupt":true}},
+  {"Name":"neutral", "Raw":[0,0,0,0,0,0,0,0,0,0], "Expected":{}}
+]

@@ -1,0 +1,30 @@
+{
+  "Revision": 3, "Seed": 20261223, "Tier": 1, "Room": 6, "Pixel": 256,
+  "Gun": {
+    "ActivationId": 41, "AttackId": 1, "LockTick": 30, "StartTick": 96, "EndTick": 97,
+    "Source": {"RoomInstance": 6, "Kind": "Actor", "Id": 2},
+    "Shape": "GunLine", "Facing": 1, "SurfaceId": 1,
+    "Bounds": {"X0": 51200, "Z0": -1280, "X1": 112640, "Z1": 1280},
+    "MinY": 6144, "MaxY": 7680, "Targets": "Player", "Counterable": true, "Damage": 15
+  },
+  "Log": {
+    "ActivationId": 42, "AttackId": 100, "LockTick": 54, "StartTick": 96, "EndTick": 97,
+    "Source": {"RoomInstance": 6, "Kind": "Mechanism", "Id": 2},
+    "Shape": "Log", "Facing": 1, "SurfaceId": 1,
+    "Bounds": {"X0": 74240, "Z0": -1536, "X1": 79360, "Z1": 1536},
+    "MinY": 0, "MaxY": 3072, "Targets": "Player, Enemies", "Counterable": false, "Damage": 10
+  },
+  "Height": 10752,
+  "Cases": [
+    ["Gun",76800,1024,0,"Hit"], ["Gun",76800,1280,0,"OutsideZ"],
+    ["Gun",76800,-1280,0,"Hit"], ["Gun",76800,-1536,0,"OutsideZ"],
+    ["Gun",76800,1279,0,"Hit"], ["Gun",76800,-1281,0,"OutsideZ"],
+    ["Gun",76800,0,9216,"OutsideY"], ["Gun",51200,0,0,"Hit"],
+    ["Gun",112639,0,0,"Hit"], ["Gun",112640,0,0,"OutsideX"],
+    ["Log",76800,0,2816,"Hit"], ["Log",76800,0,3071,"Hit"], ["Log",76800,0,3072,"OutsideY"]
+  ],
+  "Arrow": {"Kind": "Segment", "Start": {"X": 74240, "Z": 0, "Y": 6400},
+            "End": {"X": 79360, "Z": 0, "Y": 6400}},
+  "Sweep": [{"TargetX": 76800, "Expected": "Hit", "ImpactX": 76800},
+            {"TargetX": 76800, "BlockX": 76032, "Expected": "Blocked", "ImpactX": 76032}]
+}

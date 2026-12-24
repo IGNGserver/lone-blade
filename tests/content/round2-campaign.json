@@ -1,0 +1,17 @@
+{
+  "revision": 3,
+  "rooms": [
+    {"id":1,  "district":1, "goal":"Light",   "count":2, "seconds":0,  "opening":"Gunner",  "ticks":345,  "rescue":331},
+    {"id":2,  "district":1, "goal":"Destroy", "count":2, "seconds":0,  "opening":"Axe",     "ticks":370,  "rescue":356},
+    {"id":3,  "district":1, "goal":"Hold",    "count":1, "seconds":20, "opening":"Charger", "ticks":1530, "rescue":1517},
+    {"id":4,  "district":1, "goal":"Key",     "count":1, "seconds":0,  "opening":"Axe",     "ticks":331,  "rescue":331},
+    {"id":5,  "district":2, "goal":"Collect", "count":3, "seconds":0,  "opening":"Shield",  "ticks":371,  "rescue":344},
+    {"id":6,  "district":2, "goal":"Destroy", "count":2, "seconds":0,  "opening":"Gunner",  "ticks":390,  "rescue":356},
+    {"id":7,  "district":2, "goal":"Light",   "count":3, "seconds":0,  "opening":"Thrower", "ticks":346,  "rescue":344},
+    {"id":8,  "district":2, "goal":"Key",     "count":1, "seconds":0,  "opening":"Shield",  "ticks":343,  "rescue":331},
+    {"id":9,  "district":3, "goal":"Destroy", "count":2, "seconds":0,  "opening":"Axe",     "ticks":356,  "rescue":356},
+    {"id":10, "district":3, "goal":"Hold",    "count":1, "seconds":26, "opening":"Gunner",  "ticks":1902, "rescue":1877},
+    {"id":11, "district":3, "goal":"Key",     "count":1, "seconds":0,  "opening":"Charger", "ticks":331,  "rescue":331},
+    {"id":12, "district":3, "goal":"Boss",    "count":1, "seconds":0,  "opening":null,      "ticks":317,  "rescue":317}
+  ]
+}
