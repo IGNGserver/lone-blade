@@ -40,11 +40,11 @@ namespace Westward.Sim
             if (instantReload)
             {
                 instantReload = false;
-                Ammo = Capacity;
+                Ammo = MagazineCapacity;
                 Emit(SimEventKind.ReloadDone, player.Id, value: Ammo);
             }
             else if (round2 != null)
-                reloadEnd = tick + (empty ? round2.Rewards.Stats.EmptyReloadTicks : round2.Rewards.Stats.ManualReloadTicks);
+                reloadEnd = tick + ReloadDuration(empty);
             else if (campaign != null)
                 reloadEnd = tick + (empty ? campaign.Stats.EmptyReloadTicks : campaign.Stats.ManualReloadTicks);
             else reloadEnd = tick + (empty ? rules.Start.EmptyReloadTicks - 9 * tempo :
@@ -73,7 +73,7 @@ namespace Westward.Sim
             player.RemainderX = player.RemainderY = 0;
             player.Pose = ActorPose.Idle;
             player.PoseStart = tick;
-            Ammo = Capacity;
+            Ammo = MagazineCapacity;
             rollStart = tick - 16;
             graceEnd = reloadEnd = shotReady = nextRoll = counterEnd = 0;
             counterOwner = counterAttack = 0;
@@ -93,7 +93,7 @@ namespace Westward.Sim
         {
             if (reloadEnd == tick)
             {
-                Ammo = Capacity;
+                Ammo = MagazineCapacity;
                 Emit(SimEventKind.ReloadDone, player.Id, value: Ammo);
             }
             if (Age >= 16)

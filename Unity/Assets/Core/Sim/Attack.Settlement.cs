@@ -98,7 +98,7 @@ namespace Westward.Sim
                 var e = FindActor(target.Id);
                 if (e == null || e.Hp <= 0) return;
                 if (e == boss && t.Shape == ShapeKind.FallingColumn && b.Owner == boss) amount = b.Move.B;
-                Strike(e, amount, t.Instigator, t.ActivationId);
+                Strike(e, Incoming(e, amount), t.Instigator, t.ActivationId);
             }
         }
 

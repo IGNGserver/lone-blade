@@ -36,16 +36,16 @@ static partial class InputTests
             try { InputPacket.Decode(packet, version); throw new Exception("Invalid packet accepted"); }
             catch (ArgumentException) { }
         }
-        Reject(new float[15], 4);
-        foreach (var (version, count) in new[] { (1, 10), (2, 13), (3, 15) })
+        Reject(new float[17], 5);
+        foreach (var (version, count) in new[] { (1, 10), (2, 13), (3, 15), (4, 17) })
         {
             Reject(null, version);
-            foreach (int length in new[] { 0, 10, 13, 15, count - 1, count + 1 })
+            foreach (int length in new[] { 0, 10, 13, 15, 17, count - 1, count + 1 })
                 if (length != count) Reject(new float[length], version);
             for (int i = 0; i < count; ++i)
             {
                 foreach (float bad in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity,
-                    i < 2 ? 1.01f : i == 2 ? -2 : i == 3 ? 1 : .5f, i == 12 ? 4 : 2 })
+                    i < 2 ? 1.01f : i == 2 ? -2 : i == 3 ? 1 : .5f, i == 12 ? 4 : 2, i >= 15 ? -2 : -999 })
                 {
                     var packet = new float[count];
                     packet[5] = 1;

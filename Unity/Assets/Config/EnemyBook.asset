@@ -153,6 +153,8 @@ MonoBehaviour:
       InvulnerableTicks: 12
       SlideCooldownTicks: 81
       JumpCancelTicks: 6
+      MaxAirJumps: 0
+      DoubleJumpSpeed: 0
     CanJump: 0
     CanRide: 1
   - EnemyId: 2
@@ -175,6 +177,8 @@ MonoBehaviour:
       InvulnerableTicks: 12
       SlideCooldownTicks: 81
       JumpCancelTicks: 6
+      MaxAirJumps: 0
+      DoubleJumpSpeed: 0
     CanJump: 1
     CanRide: 1
   - EnemyId: 3
@@ -197,6 +201,8 @@ MonoBehaviour:
       InvulnerableTicks: 12
       SlideCooldownTicks: 81
       JumpCancelTicks: 6
+      MaxAirJumps: 0
+      DoubleJumpSpeed: 0
     CanJump: 0
     CanRide: 1
   - EnemyId: 4
@@ -219,6 +225,8 @@ MonoBehaviour:
       InvulnerableTicks: 12
       SlideCooldownTicks: 81
       JumpCancelTicks: 6
+      MaxAirJumps: 0
+      DoubleJumpSpeed: 0
     CanJump: 0
     CanRide: 1
   - EnemyId: 5
@@ -241,6 +249,8 @@ MonoBehaviour:
       InvulnerableTicks: 12
       SlideCooldownTicks: 81
       JumpCancelTicks: 6
+      MaxAirJumps: 0
+      DoubleJumpSpeed: 0
     CanJump: 1
     CanRide: 1
   - EnemyId: 6
@@ -263,6 +273,8 @@ MonoBehaviour:
       InvulnerableTicks: 12
       SlideCooldownTicks: 81
       JumpCancelTicks: 6
+      MaxAirJumps: 0
+      DoubleJumpSpeed: 0
     CanJump: 0
     CanRide: 1
   Volumes:

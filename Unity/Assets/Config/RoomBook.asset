@@ -488,6 +488,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -509,6 +511,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -530,6 +534,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -551,6 +557,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 13
       EndSurfaceId: 1
     - Input:
@@ -572,6 +580,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 19
       EndSurfaceId: 10
     - Input:
@@ -593,6 +603,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -614,6 +626,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -635,6 +649,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -656,6 +672,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 38
       EndSurfaceId: 10
     - Input:
@@ -677,6 +695,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -698,6 +718,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -719,6 +741,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 2
       EndSurfaceId: 10
     - Input:
@@ -740,6 +764,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -761,6 +787,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 10
     - Input:
@@ -782,6 +810,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -803,6 +833,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 36
       EndSurfaceId: 0
     - Input:
@@ -824,6 +856,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 15
       EndSurfaceId: 11
     - Input:
@@ -845,6 +879,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -866,6 +902,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -887,6 +925,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 2
       EndSurfaceId: 11
     - Input:
@@ -908,6 +948,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -929,6 +971,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 67
       EndSurfaceId: 11
     - Input:
@@ -950,6 +994,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 99
     - Input:
@@ -971,6 +1017,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -992,6 +1040,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -1013,6 +1063,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
@@ -1034,6 +1086,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -1055,6 +1109,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -1076,6 +1132,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   - RoomId: 2
@@ -1125,6 +1183,12 @@ MonoBehaviour:
         X: 76288
         Z: -1024
         Y: 6144
+    - Id: 25
+      SurfaceId: 12
+      Foot:
+        X: 89088
+        Z: -1024
+        Y: 17408
     - Id: 29
       SurfaceId: 10
       Foot:
@@ -1183,6 +1247,17 @@ MonoBehaviour:
       Thickness: 6144
       Kind: 0
       BlocksShots: 1
+    - Id: 12
+      MechanismId: 0
+      Bounds:
+        X0: 81408
+        Z0: -2560
+        X1: 96768
+        Z1: 2560
+      TopY: 17408
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     - Id: 99
       MechanismId: 0
       Bounds:
@@ -1253,54 +1328,68 @@ MonoBehaviour:
       Travel: 2
     - Id: 9
       FromAnchor: 20
-      ToAnchor: 29
+      ToAnchor: 25
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 58
-      Travel: 2
+      Ticks: 40
+      Travel: 3
     - Id: 10
-      FromAnchor: 29
+      FromAnchor: 25
       ToAnchor: 20
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 58
-      Travel: 3
+      Ticks: 45
+      Travel: 2
     - Id: 11
+      FromAnchor: 25
+      ToAnchor: 29
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 49
+      Travel: 2
+    - Id: 12
+      FromAnchor: 29
+      ToAnchor: 25
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 65
+      Travel: 7
+    - Id: 13
       FromAnchor: 29
       ToAnchor: 30
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 20
       Travel: 0
-    - Id: 12
+    - Id: 14
       FromAnchor: 30
       ToAnchor: 29
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 20
       Travel: 0
-    - Id: 13
+    - Id: 15
       FromAnchor: 30
       ToAnchor: 90
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 80
       Travel: 0
-    - Id: 14
+    - Id: 16
       FromAnchor: 90
       ToAnchor: 30
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 80
       Travel: 0
-    - Id: 15
+    - Id: 17
       FromAnchor: 90
       ToAnchor: 99
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
       Travel: 0
-    - Id: 16
+    - Id: 18
       FromAnchor: 99
       ToAnchor: 90
       RequiredMechanism: 0
@@ -1420,6 +1509,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -1441,6 +1532,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -1462,6 +1555,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -1483,6 +1578,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 13
       EndSurfaceId: 1
     - Input:
@@ -1504,6 +1601,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 30
       EndSurfaceId: 10
     - Input:
@@ -1525,6 +1624,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -1546,6 +1647,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -1567,6 +1670,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -1588,6 +1693,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 7
       EndSurfaceId: 10
     - Input:
@@ -1609,6 +1716,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -1630,6 +1739,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -1651,6 +1762,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 6
       EndSurfaceId: 10
     - Input:
@@ -1672,6 +1785,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -1693,6 +1808,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 31
       EndSurfaceId: 0
     - Input:
@@ -1714,6 +1831,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 8
       EndSurfaceId: 11
     - Input:
@@ -1735,6 +1854,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -1756,6 +1877,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -1777,7 +1900,9 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 16
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 2
       EndSurfaceId: 11
     - Input:
         X: 1
@@ -1795,10 +1920,12 @@ MonoBehaviour:
         NavEdge: 0
         Pick: 0
         SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 0
+        JumpPressed: 1
+        JumpHeld: 1
         UseReleased: 0
-      Ticks: 12
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
       EndSurfaceId: 0
     - Input:
         X: 1
@@ -1817,10 +1944,127 @@ MonoBehaviour:
         Pick: 0
         SlidePressed: 0
         JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 20
+      EndSurfaceId: 0
+    - Input:
+        X: 0.999375
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 4
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 12
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 17
-      EndSurfaceId: 10
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 16
+      EndSurfaceId: 12
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 5
+      EndSurfaceId: 0
     - Input:
         X: 0.118125
         Y: 0
@@ -1840,8 +2084,10 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
-      EndSurfaceId: 10
+      EndSurfaceId: 0
     - Input:
         X: 0
         Y: 0
@@ -1861,6 +2107,31 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 15
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -1882,6 +2153,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -1903,6 +2176,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 7
       EndSurfaceId: 10
     - Input:
@@ -1924,6 +2199,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -1945,6 +2222,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -1966,6 +2245,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 56
       EndSurfaceId: 10
     - Input:
@@ -1987,6 +2268,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 99
     - Input:
@@ -2008,6 +2291,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -2029,6 +2314,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -2050,6 +2337,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
@@ -2071,6 +2360,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -2092,6 +2383,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -2113,6 +2406,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   - RoomId: 3
@@ -2400,6 +2695,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -2421,6 +2718,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -2442,6 +2741,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -2463,6 +2764,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 13
       EndSurfaceId: 1
     - Input:
@@ -2484,6 +2787,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 54
       EndSurfaceId: 10
     - Input:
@@ -2505,6 +2810,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -2526,6 +2833,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -2547,6 +2856,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 10
     - Input:
@@ -2568,6 +2879,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -2589,6 +2902,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 36
       EndSurfaceId: 0
     - Input:
@@ -2610,6 +2925,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 11
     - Input:
@@ -2631,6 +2948,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -2652,6 +2971,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -2673,6 +2994,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1200
       EndSurfaceId: 11
     - Input:
@@ -2694,6 +3017,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 79
       EndSurfaceId: 11
     - Input:
@@ -2715,6 +3040,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 99
     - Input:
@@ -2736,6 +3063,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -2757,6 +3086,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -2778,6 +3109,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
@@ -2799,6 +3132,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -2820,6 +3155,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -2841,6 +3178,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   - RoomId: 4
@@ -2878,6 +3217,12 @@ MonoBehaviour:
         X: 57344
         Z: -1024
         Y: 0
+    - Id: 15
+      SurfaceId: 15
+      Foot:
+        X: 67072
+        Z: -1024
+        Y: 17408
     - Id: 20
       SurfaceId: 11
       Foot:
@@ -2963,6 +3308,17 @@ MonoBehaviour:
       Thickness: 6144
       Kind: 0
       BlocksShots: 1
+    - Id: 15
+      MechanismId: 0
+      Bounds:
+        X0: 61440
+        Z0: -3072
+        X1: 72704
+        Z1: 2560
+      TopY: 17408
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     - Id: 99
       MechanismId: 0
       Bounds:
@@ -3005,40 +3361,54 @@ MonoBehaviour:
       Travel: 0
     - Id: 5
       FromAnchor: 10
-      ToAnchor: 20
+      ToAnchor: 15
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 103
-      Travel: 3
+      Ticks: 65
+      Travel: 7
     - Id: 6
-      FromAnchor: 20
+      FromAnchor: 15
       ToAnchor: 10
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 103
-      Travel: 3
+      Ticks: 45
+      Travel: 2
     - Id: 7
+      FromAnchor: 15
+      ToAnchor: 20
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 84
+      Travel: 3
+    - Id: 8
+      FromAnchor: 20
+      ToAnchor: 15
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 84
+      Travel: 7
+    - Id: 9
       FromAnchor: 20
       ToAnchor: 90
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 78
       Travel: 0
-    - Id: 8
+    - Id: 10
       FromAnchor: 90
       ToAnchor: 20
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 78
       Travel: 0
-    - Id: 9
+    - Id: 11
       FromAnchor: 90
       ToAnchor: 99
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
       Travel: 0
-    - Id: 10
+    - Id: 12
       FromAnchor: 99
       ToAnchor: 90
       RequiredMechanism: 0
@@ -3154,6 +3524,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -3175,6 +3547,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -3196,6 +3570,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -3217,6 +3593,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 13
       EndSurfaceId: 1
     - Input:
@@ -3238,6 +3616,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 48
       EndSurfaceId: 10
     - Input:
@@ -3259,6 +3639,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -3280,6 +3662,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -3301,7 +3685,9 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 27
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 4
       EndSurfaceId: 10
     - Input:
         X: 1
@@ -3322,6 +3708,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -3343,7 +3731,216 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
-      Ticks: 36
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 13
+      EndSurfaceId: 0
+    - Input:
+        X: 0.238125
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 2
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 30
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 15
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 15
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 6
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
       EndSurfaceId: 0
     - Input:
         X: 1
@@ -3364,10 +3961,12 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
-      Ticks: 26
-      EndSurfaceId: 11
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 42
+      EndSurfaceId: 0
     - Input:
-        X: 0.238125
+        X: 1
         Y: 0
         AimX: 0
         AimY: 0
@@ -3385,6 +3984,31 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 10
+      EndSurfaceId: 11
+    - Input:
+        X: 0.999375
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -3406,6 +4030,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -3427,6 +4053,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -3448,6 +4076,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 54
       EndSurfaceId: 11
     - Input:
@@ -3469,6 +4099,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 99
     - Input:
@@ -3490,6 +4122,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -3511,6 +4145,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -3532,6 +4168,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
@@ -3553,6 +4191,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -3574,6 +4214,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -3595,6 +4237,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   - RoomId: 5
@@ -3643,7 +4287,7 @@ MonoBehaviour:
       Foot:
         X: 81408
         Z: -1024
-        Y: 10240
+        Y: 19968
     - Id: 40
       SurfaceId: 13
       Foot:
@@ -3709,7 +4353,7 @@ MonoBehaviour:
         Z0: -4096
         X1: 90624
         Z1: 4096
-      TopY: 10240
+      TopY: 19968
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
@@ -3783,22 +4427,22 @@ MonoBehaviour:
       ToAnchor: 30
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 52
-      Travel: 3
+      Ticks: 67
+      Travel: 7
     - Id: 8
       FromAnchor: 30
       ToAnchor: 20
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 54
-      Travel: 3
+      Ticks: 52
+      Travel: 2
     - Id: 9
       FromAnchor: 30
       ToAnchor: 40
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 54
-      Travel: 3
+      Travel: 2
     - Id: 10
       FromAnchor: 40
       ToAnchor: 30
@@ -3968,6 +4612,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -3989,6 +4635,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -4010,6 +4658,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -4031,6 +4681,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 13
       EndSurfaceId: 1
     - Input:
@@ -4052,6 +4704,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 20
       EndSurfaceId: 10
     - Input:
@@ -4073,6 +4727,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -4094,6 +4750,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -4115,6 +4773,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -4136,6 +4796,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 2
       EndSurfaceId: 10
     - Input:
@@ -4157,6 +4819,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -4178,6 +4842,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 30
       EndSurfaceId: 0
     - Input:
@@ -4199,6 +4865,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -4220,6 +4888,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -4241,6 +4911,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -4262,7 +4934,9 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 2
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 4
       EndSurfaceId: 11
     - Input:
         X: 1
@@ -4283,6 +4957,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -4304,258 +4980,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
-      Ticks: 33
-      EndSurfaceId: 0
-    - Input:
-        X: 1
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 0
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 1
-        UseReleased: 0
-      Ticks: 3
-      EndSurfaceId: 12
-    - Input:
-        X: 0.36
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 0
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 1
-        UseReleased: 0
-      Ticks: 1
-      EndSurfaceId: 12
-    - Input:
-        X: 0
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 0
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 1
-        UseReleased: 0
-      Ticks: 12
-      EndSurfaceId: 12
-    - Input:
-        X: 0
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 1
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 0
-        UseReleased: 0
-      Ticks: 1
-      EndSurfaceId: 12
-    - Input:
-        X: 1
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 0
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 0
-        UseReleased: 0
-      Ticks: 2
-      EndSurfaceId: 12
-    - Input:
-        X: 1
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 0
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 1
-        JumpHeld: 1
-        UseReleased: 0
-      Ticks: 1
-      EndSurfaceId: 0
-    - Input:
-        X: 1
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 0
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 1
-        UseReleased: 0
-      Ticks: 36
-      EndSurfaceId: 0
-    - Input:
-        X: 1
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 0
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 1
-        UseReleased: 0
-      Ticks: 2
-      EndSurfaceId: 13
-    - Input:
-        X: 0.28125
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 0
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 1
-        UseReleased: 0
-      Ticks: 1
-      EndSurfaceId: 13
-    - Input:
-        X: 0
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 0
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 1
-        UseReleased: 0
-      Ticks: 12
-      EndSurfaceId: 13
-    - Input:
-        X: 1
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 0
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 0
-        UseReleased: 0
-      Ticks: 15
-      EndSurfaceId: 13
-    - Input:
-        X: 1
-        Y: 0
-        AimX: 0
-        AimY: 0
-        Point: 0
-        FireHeld: 0
-        UsePressed: 0
-        UseHeld: 0
-        RollPressed: 0
-        PausePressed: 0
-        Interrupt: 0
-        RollExitBuffered: 0
-        NavEdge: 0
-        Pick: 0
-        SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 0
-        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 16
       EndSurfaceId: 0
     - Input:
@@ -4577,6 +5003,330 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 16
+      EndSurfaceId: 0
+    - Input:
+        X: 0.36
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 15
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 12
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 1
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 12
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 19
+      EndSurfaceId: 12
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 16
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 6
+      EndSurfaceId: 13
+    - Input:
+        X: 0.28125
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 13
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 13
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 15
+      EndSurfaceId: 13
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 16
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 4
       EndSurfaceId: 10
     - Input:
@@ -4598,6 +5348,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -4619,6 +5371,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -4640,6 +5394,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -4661,6 +5417,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 22
       EndSurfaceId: 10
     - Input:
@@ -4682,6 +5440,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 99
     - Input:
@@ -4703,6 +5463,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -4724,6 +5486,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -4745,6 +5509,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
@@ -4766,6 +5532,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -4787,6 +5555,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -4808,6 +5578,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   - RoomId: 6
@@ -4863,6 +5635,12 @@ MonoBehaviour:
         X: 96768
         Z: -1024
         Y: 0
+    - Id: 35
+      SurfaceId: 16
+      Foot:
+        X: 91392
+        Z: -1024
+        Y: 19456
     - Id: 39
       SurfaceId: 14
       Foot:
@@ -4965,6 +5743,28 @@ MonoBehaviour:
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
+    - Id: 16
+      MechanismId: 0
+      Bounds:
+        X0: 87552
+        Z0: -3072
+        X1: 95232
+        Z1: 2560
+      TopY: 19456
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
+    - Id: 17
+      MechanismId: 0
+      Bounds:
+        X0: 50176
+        Z0: -3072
+        X1: 68608
+        Z1: 2560
+      TopY: 19456
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     - Id: 99
       MechanismId: 0
       Bounds:
@@ -5049,68 +5849,82 @@ MonoBehaviour:
       Travel: 3
     - Id: 11
       FromAnchor: 30
-      ToAnchor: 39
+      ToAnchor: 35
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 46
-      Travel: 3
+      Ticks: 63
+      Travel: 7
     - Id: 12
-      FromAnchor: 39
+      FromAnchor: 35
       ToAnchor: 30
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 36
+      Ticks: 43
       Travel: 2
     - Id: 13
+      FromAnchor: 35
+      ToAnchor: 39
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 58
+      Travel: 3
+    - Id: 14
+      FromAnchor: 39
+      ToAnchor: 35
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 68
+      Travel: 7
+    - Id: 15
       FromAnchor: 39
       ToAnchor: 40
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 20
       Travel: 0
-    - Id: 14
+    - Id: 16
       FromAnchor: 40
       ToAnchor: 39
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 20
       Travel: 0
-    - Id: 15
+    - Id: 17
       FromAnchor: 40
       ToAnchor: 90
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 62
       Travel: 2
-    - Id: 16
+    - Id: 18
       FromAnchor: 90
       ToAnchor: 40
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 62
       Travel: 3
-    - Id: 17
+    - Id: 19
       FromAnchor: 90
       ToAnchor: 99
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
       Travel: 0
-    - Id: 18
+    - Id: 20
       FromAnchor: 99
       ToAnchor: 90
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
       Travel: 0
-    - Id: 19
+    - Id: 21
       FromAnchor: 2
       ToAnchor: 19
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 83
       Travel: 0
-    - Id: 20
+    - Id: 22
       FromAnchor: 19
       ToAnchor: 2
       RequiredMechanism: 0
@@ -5356,6 +6170,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -5377,6 +6193,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -5398,6 +6216,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -5419,6 +6239,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 2
       EndSurfaceId: 1
     - Input:
@@ -5440,6 +6262,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -5461,6 +6285,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 27
       EndSurfaceId: 0
     - Input:
@@ -5482,6 +6308,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 2
       EndSurfaceId: 12
     - Input:
@@ -5503,6 +6331,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 12
     - Input:
@@ -5524,6 +6354,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 12
     - Input:
@@ -5545,6 +6377,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 12
     - Input:
@@ -5566,6 +6400,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 16
       EndSurfaceId: 0
     - Input:
@@ -5587,6 +6423,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 10
     - Input:
@@ -5608,6 +6446,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -5629,6 +6469,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -5650,6 +6492,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -5671,6 +6515,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 7
       EndSurfaceId: 10
     - Input:
@@ -5692,6 +6538,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -5713,6 +6561,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -5734,6 +6584,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 10
       EndSurfaceId: 10
     - Input:
@@ -5755,6 +6607,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -5776,6 +6630,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 36
       EndSurfaceId: 0
     - Input:
@@ -5797,6 +6653,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 9
       EndSurfaceId: 11
     - Input:
@@ -5818,6 +6676,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -5839,10 +6699,12 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
-        X: 1
+        X: -1
         Y: 0
         AimX: 0
         AimY: 0
@@ -5860,10 +6722,12 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 2
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 4
       EndSurfaceId: 11
     - Input:
-        X: 1
+        X: -1
         Y: 0
         AimX: 0
         AimY: 0
@@ -5881,10 +6745,12 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
-        X: 1
+        X: -1
         Y: 0
         AimX: 0
         AimY: 0
@@ -5902,7 +6768,32 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
-      Ticks: 21
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 5
+      EndSurfaceId: 0
+    - Input:
+        X: -0.080625
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
       EndSurfaceId: 0
     - Input:
         X: 0
@@ -5923,6 +6814,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 10
       EndSurfaceId: 0
     - Input:
@@ -5942,8 +6835,217 @@ MonoBehaviour:
         Pick: 0
         SlidePressed: 0
         JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 28
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 16
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 2
+      EndSurfaceId: 16
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 31
+      EndSurfaceId: 0
+    - Input:
+        X: 0.0825
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 11
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 14
     - Input:
@@ -5965,6 +7067,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 14
     - Input:
@@ -5986,6 +7090,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 7
       EndSurfaceId: 14
     - Input:
@@ -6007,6 +7113,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 14
     - Input:
@@ -6028,6 +7136,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 14
     - Input:
@@ -6049,6 +7159,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 15
       EndSurfaceId: 14
     - Input:
@@ -6070,6 +7182,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 0
     - Input:
@@ -6091,6 +7205,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 11
     - Input:
@@ -6112,6 +7228,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 99
     - Input:
@@ -6133,6 +7251,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -6154,6 +7274,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -6175,6 +7297,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
@@ -6196,6 +7320,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -6217,6 +7343,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -6238,6 +7366,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   - RoomId: 7
@@ -6615,6 +7745,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -6636,6 +7768,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -6657,6 +7791,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -6678,6 +7814,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 13
       EndSurfaceId: 1
     - Input:
@@ -6699,6 +7837,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 29
       EndSurfaceId: 10
     - Input:
@@ -6720,6 +7860,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -6741,6 +7883,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -6762,6 +7906,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -6783,6 +7929,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 23
       EndSurfaceId: 10
     - Input:
@@ -6804,6 +7952,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -6825,6 +7975,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 27
       EndSurfaceId: 0
     - Input:
@@ -6846,6 +7998,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -6867,6 +8021,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -6888,6 +8044,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -6909,6 +8067,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -6930,6 +8090,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 20
       EndSurfaceId: 11
     - Input:
@@ -6951,6 +8113,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 16
       EndSurfaceId: 0
     - Input:
@@ -6972,6 +8136,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 32
       EndSurfaceId: 10
     - Input:
@@ -6993,6 +8159,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -7014,6 +8182,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -7035,6 +8205,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -7056,6 +8228,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 32
       EndSurfaceId: 10
     - Input:
@@ -7077,6 +8251,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 99
     - Input:
@@ -7098,6 +8274,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -7119,6 +8297,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -7140,6 +8320,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
@@ -7161,6 +8343,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -7182,6 +8366,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -7203,6 +8389,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   - RoomId: 8
@@ -7246,6 +8434,12 @@ MonoBehaviour:
         X: 79872
         Z: -1024
         Y: 10240
+    - Id: 25
+      SurfaceId: 13
+      Foot:
+        X: 94720
+        Z: -1024
+        Y: 19968
     - Id: 30
       SurfaceId: 10
       Foot:
@@ -7309,6 +8503,17 @@ MonoBehaviour:
       Thickness: 5632
       Kind: 0
       BlocksShots: 1
+    - Id: 13
+      MechanismId: 0
+      Bounds:
+        X0: 86016
+        Z0: -3072
+        X1: 103424
+        Z1: 2560
+      TopY: 19968
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     - Id: 99
       MechanismId: 0
       Bounds:
@@ -7365,59 +8570,59 @@ MonoBehaviour:
       Travel: 2
     - Id: 7
       FromAnchor: 20
-      ToAnchor: 30
+      ToAnchor: 25
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 78
-      Travel: 2
+      Ticks: 43
+      Travel: 3
     - Id: 8
-      FromAnchor: 30
+      FromAnchor: 25
       ToAnchor: 20
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 78
-      Travel: 3
+      Ticks: 46
+      Travel: 2
     - Id: 9
+      FromAnchor: 25
+      ToAnchor: 30
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 52
+      Travel: 2
+    - Id: 10
+      FromAnchor: 30
+      ToAnchor: 25
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 63
+      Travel: 7
+    - Id: 11
       FromAnchor: 30
       ToAnchor: 90
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 60
       Travel: 0
-    - Id: 10
+    - Id: 12
       FromAnchor: 90
       ToAnchor: 30
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 60
       Travel: 0
-    - Id: 11
+    - Id: 13
       FromAnchor: 90
       ToAnchor: 99
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
       Travel: 0
-    - Id: 12
+    - Id: 14
       FromAnchor: 99
       ToAnchor: 90
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
-      Travel: 0
-    - Id: 13
-      FromAnchor: 10
-      ToAnchor: 30
-      RequiredMechanism: 0
-      Clearance: 10752
-      Ticks: 139
-      Travel: 0
-    - Id: 14
-      FromAnchor: 30
-      ToAnchor: 10
-      RequiredMechanism: 0
-      Clearance: 10752
-      Ticks: 139
       Travel: 0
     Mechanisms:
     - Id: 41
@@ -7531,6 +8736,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -7552,6 +8759,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -7573,6 +8782,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -7594,6 +8805,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 13
       EndSurfaceId: 1
     - Input:
@@ -7615,6 +8828,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 29
       EndSurfaceId: 10
     - Input:
@@ -7636,6 +8851,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -7657,6 +8874,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -7678,6 +8897,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 15
       EndSurfaceId: 10
     - Input:
@@ -7699,6 +8920,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -7720,6 +8943,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 27
       EndSurfaceId: 0
     - Input:
@@ -7741,6 +8966,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 18
       EndSurfaceId: 11
     - Input:
@@ -7762,6 +8989,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -7783,6 +9012,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -7804,7 +9035,9 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 20
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 2
       EndSurfaceId: 11
     - Input:
         X: 1
@@ -7822,10 +9055,12 @@ MonoBehaviour:
         NavEdge: 0
         Pick: 0
         SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 0
+        JumpPressed: 1
+        JumpHeld: 1
         UseReleased: 0
-      Ticks: 16
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
       EndSurfaceId: 0
     - Input:
         X: 1
@@ -7844,12 +9079,83 @@ MonoBehaviour:
         Pick: 0
         SlidePressed: 0
         JumpPressed: 0
-        JumpHeld: 0
+        JumpHeld: 1
         UseReleased: 0
-      Ticks: 29
-      EndSurfaceId: 10
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 24
+      EndSurfaceId: 0
     - Input:
-        X: 0.279375
+        X: 0.84
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 3
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 13
+    - Input:
+        X: 1
         Y: 0
         AimX: 0
         AimY: 0
@@ -7867,8 +9173,56 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 18
+      EndSurfaceId: 13
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 19
+      EndSurfaceId: 0
+    - Input:
+        X: 0.440625
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
-      EndSurfaceId: 10
+      EndSurfaceId: 0
     - Input:
         X: 0
         Y: 0
@@ -7888,6 +9242,31 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 2
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -7909,6 +9288,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -7930,6 +9311,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 36
       EndSurfaceId: 10
     - Input:
@@ -7951,6 +9334,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 99
     - Input:
@@ -7972,6 +9357,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -7993,6 +9380,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -8014,6 +9403,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
@@ -8035,6 +9426,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -8056,6 +9449,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -8077,6 +9472,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   - RoomId: 9
@@ -8132,6 +9529,12 @@ MonoBehaviour:
         X: 101376
         Z: -1024
         Y: 0
+    - Id: 25
+      SurfaceId: 16
+      Foot:
+        X: 115200
+        Z: -1024
+        Y: 18944
     - Id: 90
       SurfaceId: 99
       Foot:
@@ -8200,6 +9603,17 @@ MonoBehaviour:
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
+    - Id: 14
+      MechanismId: 0
+      Bounds:
+        X0: 41984
+        Z0: -3072
+        X1: 57344
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     - Id: 15
       MechanismId: 31
       Bounds:
@@ -8208,6 +9622,17 @@ MonoBehaviour:
         X1: 87552
         Z1: 3584
       TopY: -8192
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
+    - Id: 16
+      MechanismId: 0
+      Bounds:
+        X0: 106496
+        Z0: -3072
+        X1: 124416
+        Z1: 2560
+      TopY: 18944
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
@@ -8295,31 +9720,59 @@ MonoBehaviour:
       Travel: 0
     - Id: 11
       FromAnchor: 20
-      ToAnchor: 90
+      ToAnchor: 25
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 85
-      Travel: 0
+      Ticks: 64
+      Travel: 7
     - Id: 12
-      FromAnchor: 90
+      FromAnchor: 25
       ToAnchor: 20
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 85
-      Travel: 0
+      Ticks: 52
+      Travel: 2
     - Id: 13
+      FromAnchor: 25
+      ToAnchor: 90
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 59
+      Travel: 2
+    - Id: 14
+      FromAnchor: 90
+      ToAnchor: 25
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 65
+      Travel: 7
+    - Id: 15
       FromAnchor: 90
       ToAnchor: 99
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
       Travel: 0
-    - Id: 14
+    - Id: 16
       FromAnchor: 99
       ToAnchor: 90
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
+      Travel: 0
+    - Id: 17
+      FromAnchor: 20
+      ToAnchor: 90
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 85
+      Travel: 0
+    - Id: 18
+      FromAnchor: 90
+      ToAnchor: 20
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 85
       Travel: 0
     Mechanisms:
     - Id: 31
@@ -8528,6 +9981,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -8549,6 +10004,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -8570,6 +10027,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -8591,6 +10050,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 13
       EndSurfaceId: 1
     - Input:
@@ -8612,6 +10073,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 47
       EndSurfaceId: 10
     - Input:
@@ -8633,6 +10096,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -8654,6 +10119,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -8675,6 +10142,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -8696,6 +10165,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 7
       EndSurfaceId: 10
     - Input:
@@ -8717,6 +10188,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -8738,6 +10211,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
@@ -8759,6 +10234,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 20
       EndSurfaceId: 10
     - Input:
@@ -8780,6 +10257,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -8801,6 +10280,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 36
       EndSurfaceId: 0
     - Input:
@@ -8822,6 +10303,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 11
     - Input:
@@ -8843,6 +10326,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -8864,6 +10349,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -8885,6 +10372,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -8906,6 +10395,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 7
       EndSurfaceId: 11
     - Input:
@@ -8927,6 +10418,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -8948,6 +10441,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -8969,8 +10464,56 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 61
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 4
       EndSurfaceId: 11
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 16
+      EndSurfaceId: 0
     - Input:
         X: 1
         Y: 0
@@ -8990,10 +10533,127 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 11
-      EndSurfaceId: 99
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
     - Input:
-        X: 0.96
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 2
+      EndSurfaceId: 0
+    - Input:
+        X: 0.920625
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 26
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 16
+    - Input:
+        X: 1
         Y: 0
         AimX: 0
         AimY: 0
@@ -9011,7 +10671,55 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 1
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 19
+      EndSurfaceId: 16
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 22
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 6
       EndSurfaceId: 99
     - Input:
         X: 0
@@ -9032,6 +10740,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -9053,10 +10763,12 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
-        X: 0.958125
+        X: 0.9975
         Y: 0
         AimX: 0
         AimY: 0
@@ -9074,6 +10786,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -9095,6 +10809,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -9116,6 +10832,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   - RoomId: 10
@@ -9153,6 +10871,12 @@ MonoBehaviour:
         X: 47616
         Z: -1024
         Y: 8192
+    - Id: 15
+      SurfaceId: 13
+      Foot:
+        X: 61952
+        Z: -1024
+        Y: 18944
     - Id: 20
       SurfaceId: 10
       Foot:
@@ -9222,6 +10946,28 @@ MonoBehaviour:
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
+    - Id: 13
+      MechanismId: 0
+      Bounds:
+        X0: 53760
+        Z0: -3072
+        X1: 70144
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
+    - Id: 14
+      MechanismId: 0
+      Bounds:
+        X0: 96256
+        Z0: -3072
+        X1: 114688
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     - Id: 99
       MechanismId: 0
       Bounds:
@@ -9264,73 +11010,73 @@ MonoBehaviour:
       Travel: 3
     - Id: 5
       FromAnchor: 10
-      ToAnchor: 20
+      ToAnchor: 15
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 77
-      Travel: 2
+      Ticks: 41
+      Travel: 3
     - Id: 6
-      FromAnchor: 20
+      FromAnchor: 15
       ToAnchor: 10
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 77
-      Travel: 3
+      Ticks: 45
+      Travel: 2
     - Id: 7
+      FromAnchor: 15
+      ToAnchor: 20
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 51
+      Travel: 2
+    - Id: 8
+      FromAnchor: 20
+      ToAnchor: 15
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 64
+      Travel: 7
+    - Id: 9
       FromAnchor: 20
       ToAnchor: 30
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 75
       Travel: 3
-    - Id: 8
+    - Id: 10
       FromAnchor: 30
       ToAnchor: 20
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 75
       Travel: 2
-    - Id: 9
+    - Id: 11
       FromAnchor: 30
       ToAnchor: 90
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 59
       Travel: 3
-    - Id: 10
+    - Id: 12
       FromAnchor: 90
       ToAnchor: 30
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 59
       Travel: 3
-    - Id: 11
+    - Id: 13
       FromAnchor: 90
       ToAnchor: 99
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
       Travel: 0
-    - Id: 12
+    - Id: 14
       FromAnchor: 99
       ToAnchor: 90
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
-      Travel: 0
-    - Id: 13
-      FromAnchor: 2
-      ToAnchor: 20
-      RequiredMechanism: 0
-      Clearance: 10752
-      Ticks: 120
-      Travel: 0
-    - Id: 14
-      FromAnchor: 20
-      ToAnchor: 2
-      RequiredMechanism: 0
-      Clearance: 10752
-      Ticks: 120
       Travel: 0
     - Id: 15
       FromAnchor: 20
@@ -9486,6 +11232,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -9507,6 +11255,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -9528,6 +11278,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -9549,6 +11301,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 4
       EndSurfaceId: 1
     - Input:
@@ -9570,6 +11324,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -9591,6 +11347,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 29
       EndSurfaceId: 0
     - Input:
@@ -9612,6 +11370,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 9
       EndSurfaceId: 11
     - Input:
@@ -9633,6 +11393,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -9654,6 +11416,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -9675,7 +11439,9 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 17
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 2
       EndSurfaceId: 11
     - Input:
         X: 1
@@ -9693,10 +11459,12 @@ MonoBehaviour:
         NavEdge: 0
         Pick: 0
         SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 0
+        JumpPressed: 1
+        JumpHeld: 1
         UseReleased: 0
-      Ticks: 14
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
       EndSurfaceId: 0
     - Input:
         X: 1
@@ -9715,12 +11483,83 @@ MonoBehaviour:
         Pick: 0
         SlidePressed: 0
         JumpPressed: 0
-        JumpHeld: 0
+        JumpHeld: 1
         UseReleased: 0
-      Ticks: 33
-      EndSurfaceId: 10
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 23
+      EndSurfaceId: 0
     - Input:
-        X: 0.320625
+        X: 0.88125
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 2
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 13
+    - Input:
+        X: 1
         Y: 0
         AimX: 0
         AimY: 0
@@ -9738,8 +11577,56 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 17
+      EndSurfaceId: 13
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 20
+      EndSurfaceId: 0
+    - Input:
+        X: 0.43875
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
-      EndSurfaceId: 10
+      EndSurfaceId: 0
     - Input:
         X: 0
         Y: 0
@@ -9759,6 +11646,31 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1572
       EndSurfaceId: 10
     - Input:
@@ -9780,6 +11692,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 22
       EndSurfaceId: 10
     - Input:
@@ -9801,6 +11715,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -9822,6 +11738,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 29
       EndSurfaceId: 0
     - Input:
@@ -9843,6 +11761,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 10
       EndSurfaceId: 12
     - Input:
@@ -9864,6 +11784,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 12
     - Input:
@@ -9885,6 +11807,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 12
     - Input:
@@ -9906,6 +11830,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 5
       EndSurfaceId: 12
     - Input:
@@ -9927,6 +11853,8 @@ MonoBehaviour:
         JumpPressed: 1
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 0
     - Input:
@@ -9948,6 +11876,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 41
       EndSurfaceId: 0
     - Input:
@@ -9969,6 +11899,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 1
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -9990,6 +11922,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
@@ -10011,6 +11945,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -10032,6 +11968,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -10053,6 +11991,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   - RoomId: 11
@@ -10090,6 +12030,12 @@ MonoBehaviour:
         X: 57856
         Z: -1024
         Y: 0
+    - Id: 15
+      SurfaceId: 14
+      Foot:
+        X: 46080
+        Z: -1024
+        Y: 18944
     - Id: 20
       SurfaceId: 11
       Foot:
@@ -10164,6 +12110,17 @@ MonoBehaviour:
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
+    - Id: 14
+      MechanismId: 0
+      Bounds:
+        X0: 38400
+        Z0: -3072
+        X1: 53760
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     - Id: 15
       MechanismId: 31
       Bounds:
@@ -10172,6 +12129,17 @@ MonoBehaviour:
         X1: 88064
         Z1: 3584
       TopY: 0
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
+    - Id: 16
+      MechanismId: 0
+      Bounds:
+        X0: 104448
+        Z0: -3072
+        X1: 122880
+        Z1: 2560
+      TopY: 18944
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
@@ -10217,45 +12185,73 @@ MonoBehaviour:
       Travel: 0
     - Id: 5
       FromAnchor: 10
-      ToAnchor: 20
+      ToAnchor: 15
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 100
-      Travel: 0
+      Ticks: 64
+      Travel: 7
     - Id: 6
-      FromAnchor: 20
+      FromAnchor: 15
       ToAnchor: 10
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 100
-      Travel: 0
+      Ticks: 50
+      Travel: 2
     - Id: 7
+      FromAnchor: 15
+      ToAnchor: 20
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 122
+      Travel: 2
+    - Id: 8
+      FromAnchor: 20
+      ToAnchor: 15
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 122
+      Travel: 7
+    - Id: 9
       FromAnchor: 20
       ToAnchor: 90
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 80
       Travel: 0
-    - Id: 8
+    - Id: 10
       FromAnchor: 90
       ToAnchor: 20
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 80
       Travel: 0
-    - Id: 9
+    - Id: 11
       FromAnchor: 90
       ToAnchor: 99
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
       Travel: 0
-    - Id: 10
+    - Id: 12
       FromAnchor: 99
       ToAnchor: 90
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
+      Travel: 0
+    - Id: 13
+      FromAnchor: 10
+      ToAnchor: 20
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 100
+      Travel: 0
+    - Id: 14
+      FromAnchor: 20
+      ToAnchor: 10
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 100
       Travel: 0
     Mechanisms:
     - Id: 31
@@ -10460,6 +12456,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -10481,6 +12479,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -10502,6 +12502,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -10523,6 +12525,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 13
       EndSurfaceId: 1
     - Input:
@@ -10544,6 +12548,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 49
       EndSurfaceId: 10
     - Input:
@@ -10565,6 +12571,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 10
     - Input:
@@ -10586,9 +12594,172 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 10
     - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 4
+      EndSurfaceId: 10
+    - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 16
+      EndSurfaceId: 0
+    - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: -0.080625
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 29
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 14
+    - Input:
         X: 1
         Y: 0
         AimX: 0
@@ -10607,7 +12778,55 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 47
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 16
+      EndSurfaceId: 14
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 22
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 31
       EndSurfaceId: 10
     - Input:
         X: 1
@@ -10628,10 +12847,12 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 40
       EndSurfaceId: 11
     - Input:
-        X: 0.361875
+        X: 0.444375
         Y: 0
         AimX: 0
         AimY: 0
@@ -10649,6 +12870,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -10670,6 +12893,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
@@ -10691,6 +12916,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -10712,6 +12939,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 56
       EndSurfaceId: 11
     - Input:
@@ -10733,6 +12962,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 11
       EndSurfaceId: 99
     - Input:
@@ -10754,6 +12985,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -10775,6 +13008,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -10796,6 +13031,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
@@ -10817,6 +13054,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -10838,6 +13077,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -10859,6 +13100,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   - RoomId: 12
@@ -10896,6 +13139,18 @@ MonoBehaviour:
         X: 108032
         Z: -1024
         Y: 0
+    - Id: 15
+      SurfaceId: 14
+      Foot:
+        X: 51712
+        Z: -1024
+        Y: 18944
+    - Id: 20
+      SurfaceId: 16
+      Foot:
+        X: 121344
+        Z: -1024
+        Y: 18944
     - Id: 90
       SurfaceId: 99
       Foot:
@@ -10964,6 +13219,17 @@ MonoBehaviour:
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
+    - Id: 14
+      MechanismId: 0
+      Bounds:
+        X0: 42496
+        Z0: -3072
+        X1: 60928
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     - Id: 15
       MechanismId: 31
       Bounds:
@@ -10972,6 +13238,17 @@ MonoBehaviour:
         X1: 88064
         Z1: 3584
       TopY: 0
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
+    - Id: 16
+      MechanismId: 0
+      Bounds:
+        X0: 113664
+        Z0: -3072
+        X1: 129024
+        Z1: 2560
+      TopY: 18944
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
@@ -11017,26 +13294,54 @@ MonoBehaviour:
       Travel: 0
     - Id: 5
       FromAnchor: 10
-      ToAnchor: 90
+      ToAnchor: 15
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 73
-      Travel: 0
+      Ticks: 118
+      Travel: 7
     - Id: 6
-      FromAnchor: 90
+      FromAnchor: 15
       ToAnchor: 10
       RequiredMechanism: 0
       Clearance: 10752
-      Ticks: 73
-      Travel: 0
+      Ticks: 118
+      Travel: 2
     - Id: 7
+      FromAnchor: 15
+      ToAnchor: 20
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 143
+      Travel: 7
+    - Id: 8
+      FromAnchor: 20
+      ToAnchor: 15
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 143
+      Travel: 7
+    - Id: 9
+      FromAnchor: 20
+      ToAnchor: 90
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 50
+      Travel: 2
+    - Id: 10
+      FromAnchor: 90
+      ToAnchor: 20
+      RequiredMechanism: 0
+      Clearance: 10752
+      Ticks: 64
+      Travel: 7
+    - Id: 11
       FromAnchor: 90
       ToAnchor: 99
       RequiredMechanism: 0
       Clearance: 10752
       Ticks: 37
       Travel: 0
-    - Id: 8
+    - Id: 12
       FromAnchor: 99
       ToAnchor: 90
       RequiredMechanism: 0
@@ -11217,6 +13522,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 1
     - Input:
@@ -11238,6 +13545,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 1
     - Input:
@@ -11259,6 +13568,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 1
     - Input:
@@ -11280,6 +13591,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 13
       EndSurfaceId: 1
     - Input:
@@ -11301,6 +13614,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 96
       EndSurfaceId: 10
     - Input:
@@ -11322,6 +13637,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 47
       EndSurfaceId: 11
     - Input:
@@ -11343,6 +13660,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 11
     - Input:
@@ -11364,9 +13683,241 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 11
     - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 46
+      EndSurfaceId: 11
+    - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 10
+    - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 16
+      EndSurfaceId: 0
+    - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 29
+      EndSurfaceId: 0
+    - Input:
+        X: -1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 10
+      EndSurfaceId: 14
+    - Input:
+        X: -0.601875
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 14
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 14
+    - Input:
         X: 1
         Y: 0
         AimX: 0
@@ -11385,7 +13936,78 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
-      Ticks: 49
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 19
+      EndSurfaceId: 14
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 22
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 18
+      EndSurfaceId: 10
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 16
       EndSurfaceId: 11
     - Input:
         X: 1
@@ -11403,13 +14025,38 @@ MonoBehaviour:
         NavEdge: 0
         Pick: 0
         SlidePressed: 0
-        JumpPressed: 0
-        JumpHeld: 0
+        JumpPressed: 1
+        JumpHeld: 1
         UseReleased: 0
-      Ticks: 11
-      EndSurfaceId: 99
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
     - Input:
-        X: 0.48
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 16
+      EndSurfaceId: 0
+    - Input:
+        X: 1
         Y: 0
         AimX: 0
         AimY: 0
@@ -11427,8 +14074,194 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
-      EndSurfaceId: 99
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 1
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 29
+      EndSurfaceId: 0
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 7
+      EndSurfaceId: 16
+    - Input:
+        X: 0.560625
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 16
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 1
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 12
+      EndSurfaceId: 16
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 16
+      EndSurfaceId: 16
+    - Input:
+        X: 1
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 19
+      EndSurfaceId: 0
+    - Input:
+        X: 0.519375
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 1
+      EndSurfaceId: 0
     - Input:
         X: 0
         Y: 0
@@ -11448,6 +14281,31 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
+      Ticks: 2
+      EndSurfaceId: 0
+    - Input:
+        X: 0
+        Y: 0
+        AimX: 0
+        AimY: 0
+        Point: 0
+        FireHeld: 0
+        UsePressed: 0
+        UseHeld: 0
+        RollPressed: 0
+        PausePressed: 0
+        Interrupt: 0
+        RollExitBuffered: 0
+        NavEdge: 0
+        Pick: 0
+        SlidePressed: 0
+        JumpPressed: 0
+        JumpHeld: 0
+        UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -11469,6 +14327,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 24
       EndSurfaceId: 99
     - Input:
@@ -11490,6 +14350,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
     - Input:
@@ -11511,6 +14373,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 12
       EndSurfaceId: 99
     - Input:
@@ -11532,6 +14396,8 @@ MonoBehaviour:
         JumpPressed: 0
         JumpHeld: 0
         UseReleased: 0
+        TargetNavX: 0
+        TargetNavY: 0
       Ticks: 1
       EndSurfaceId: 99
   MapChunks:
@@ -11813,6 +14679,17 @@ MonoBehaviour:
       Thickness: 6144
       Kind: 0
       BlocksShots: 1
+    - Id: 12
+      MechanismId: 0
+      Bounds:
+        X0: 50688
+        Z0: -2560
+        X1: 66048
+        Z1: 2560
+      TopY: 17408
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     Anchors:
     - Id: 9
       SurfaceId: 10
@@ -11832,6 +14709,12 @@ MonoBehaviour:
         X: 45568
         Z: -1024
         Y: 6144
+    - Id: 25
+      SurfaceId: 12
+      Foot:
+        X: 58368
+        Z: -1024
+        Y: 17408
     - Id: 29
       SurfaceId: 10
       Foot:
@@ -12097,6 +14980,17 @@ MonoBehaviour:
       Thickness: 6144
       Kind: 0
       BlocksShots: 1
+    - Id: 15
+      MechanismId: 0
+      Bounds:
+        X0: 30720
+        Z0: -3072
+        X1: 41984
+        Z1: 2560
+      TopY: 17408
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     Anchors:
     - Id: 10
       SurfaceId: 10
@@ -12104,6 +14998,12 @@ MonoBehaviour:
         X: 26624
         Z: -1024
         Y: 0
+    - Id: 15
+      SurfaceId: 15
+      Foot:
+        X: 36352
+        Z: -1024
+        Y: 17408
     - Id: 20
       SurfaceId: 11
       Foot:
@@ -12215,7 +15115,7 @@ MonoBehaviour:
         Z0: -4096
         X1: 59904
         Z1: 4096
-      TopY: 10240
+      TopY: 19968
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
@@ -12248,7 +15148,7 @@ MonoBehaviour:
       Foot:
         X: 50688
         Z: -1024
-        Y: 10240
+        Y: 19968
     - Id: 40
       SurfaceId: 13
       Foot:
@@ -12403,6 +15303,28 @@ MonoBehaviour:
       Thickness: 6144
       Kind: 0
       BlocksShots: 1
+    - Id: 16
+      MechanismId: 0
+      Bounds:
+        X0: 56832
+        Z0: -3072
+        X1: 64512
+        Z1: 2560
+      TopY: 19456
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
+    - Id: 17
+      MechanismId: 0
+      Bounds:
+        X0: 19456
+        Z0: -3072
+        X1: 37888
+        Z1: 2560
+      TopY: 19456
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     - Id: 15
       MechanismId: 31
       Bounds:
@@ -12439,6 +15361,12 @@ MonoBehaviour:
         X: 66048
         Z: -1024
         Y: 0
+    - Id: 35
+      SurfaceId: 16
+      Foot:
+        X: 60672
+        Z: -1024
+        Y: 19456
     - Id: 39
       SurfaceId: 14
       Foot:
@@ -12870,6 +15798,17 @@ MonoBehaviour:
       Thickness: 5632
       Kind: 0
       BlocksShots: 1
+    - Id: 13
+      MechanismId: 0
+      Bounds:
+        X0: 55296
+        Z0: -3072
+        X1: 72704
+        Z1: 2560
+      TopY: 19968
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     Anchors:
     - Id: 10
       SurfaceId: 10
@@ -12883,6 +15822,12 @@ MonoBehaviour:
         X: 49152
         Z: -1024
         Y: 10240
+    - Id: 25
+      SurfaceId: 13
+      Foot:
+        X: 64000
+        Z: -1024
+        Y: 19968
     - Id: 30
       SurfaceId: 10
       Foot:
@@ -13012,6 +15957,28 @@ MonoBehaviour:
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
+    - Id: 14
+      MechanismId: 0
+      Bounds:
+        X0: 11264
+        Z0: -3072
+        X1: 26624
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
+    - Id: 16
+      MechanismId: 0
+      Bounds:
+        X0: 75776
+        Z0: -3072
+        X1: 93696
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     - Id: 15
       MechanismId: 31
       Bounds:
@@ -13048,6 +16015,12 @@ MonoBehaviour:
         X: 70656
         Z: -1024
         Y: 0
+    - Id: 25
+      SurfaceId: 16
+      Foot:
+        X: 84480
+        Z: -1024
+        Y: 18944
     Mechanisms:
     - Id: 31
       SurfaceId: 15
@@ -13255,6 +16228,28 @@ MonoBehaviour:
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
+    - Id: 13
+      MechanismId: 0
+      Bounds:
+        X0: 23040
+        Z0: -3072
+        X1: 39424
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
+    - Id: 14
+      MechanismId: 0
+      Bounds:
+        X0: 65536
+        Z0: -3072
+        X1: 83968
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     Anchors:
     - Id: 10
       SurfaceId: 11
@@ -13262,6 +16257,12 @@ MonoBehaviour:
         X: 16896
         Z: -1024
         Y: 8192
+    - Id: 15
+      SurfaceId: 13
+      Foot:
+        X: 31232
+        Z: -1024
+        Y: 18944
     - Id: 20
       SurfaceId: 10
       Foot:
@@ -13436,6 +16437,28 @@ MonoBehaviour:
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
+    - Id: 14
+      MechanismId: 0
+      Bounds:
+        X0: 7680
+        Z0: -3072
+        X1: 23040
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
+    - Id: 16
+      MechanismId: 0
+      Bounds:
+        X0: 73728
+        Z0: -3072
+        X1: 92160
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     Anchors:
     - Id: 10
       SurfaceId: 10
@@ -13443,6 +16466,12 @@ MonoBehaviour:
         X: 27136
         Z: -1024
         Y: 0
+    - Id: 15
+      SurfaceId: 14
+      Foot:
+        X: 15360
+        Z: -1024
+        Y: 18944
     - Id: 20
       SurfaceId: 11
       Foot:
@@ -13674,6 +16703,28 @@ MonoBehaviour:
       Thickness: 1024
       Kind: 1
       BlocksShots: 0
+    - Id: 14
+      MechanismId: 0
+      Bounds:
+        X0: 11776
+        Z0: -3072
+        X1: 30208
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
+    - Id: 16
+      MechanismId: 0
+      Bounds:
+        X0: 82944
+        Z0: -3072
+        X1: 98304
+        Z1: 2560
+      TopY: 18944
+      Thickness: 1024
+      Kind: 1
+      BlocksShots: 0
     Anchors:
     - Id: 10
       SurfaceId: 11
@@ -13681,6 +16732,18 @@ MonoBehaviour:
         X: 77312
         Z: -1024
         Y: 0
+    - Id: 15
+      SurfaceId: 14
+      Foot:
+        X: 20992
+        Z: -1024
+        Y: 18944
+    - Id: 20
+      SurfaceId: 16
+      Foot:
+        X: 90624
+        Z: -1024
+        Y: 18944
     Mechanisms:
     - Id: 31
       SurfaceId: 15

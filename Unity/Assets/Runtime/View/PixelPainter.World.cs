@@ -144,6 +144,9 @@ namespace Westward
             if (item.Actor.Kind != ActorKind.Player) return;
             draw("-", at.X, at.FootY, 8, 3, false, Ink);
             draw("-", at.X, at.FootY, 4, 1, false, Ivory);
+            if (height >= 60)
+                for (int side = -1; side <= 1; side += 2)
+                    Line(at.X + side * 11, at.FootY - 4, at.X + side * 6, at.FootY, Jade, 2);
             if (height >= 10)
             {
                 var foot = Screen(item.Foot);
@@ -300,6 +303,7 @@ namespace Westward
             Warnings(frame, true);
             for (int i = 0; i < w.SpawnCount; i++) Spawn(w.Spawns[i], frame.Tick);
             PlayerMark(hero, w, hidden);
+            Guidance(frame);
             Reticle(w);
         }
     }

@@ -6,12 +6,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const script = fs.readFileSync(path.join(__dirname, '../../Web/boot.js'), 'utf8');
-const marker = 'const requiredBridge = 3;';
+const marker = 'const requiredBridge = 4;';
 assert.equal(script.split(marker).length, 2);
 const hosts = [
   {version: 1, read() {}, hud() {}},
   {version: 2, read() {}, hud() {}, meta() {}},
-  {version: 3, inputCount: 15, hudCount: 32, read() {}, hud() {}, meta() {}}
+  {version: 3, inputCount: 15, hudCount: 32, read() {}, hud() {}, meta() {}},
+  {version: 4, inputCount: 17, hudCount: 36, read() {}, hud() {}, meta() {}}
 ];
 let cases = 0;
 function check(required, host, compatible) {
@@ -33,7 +34,7 @@ function check(required, host, compatible) {
   if (!compatible) assert.ok(nodes['#menu'].hidden && nodes['#touch'].hidden);
   cases++;
 }
-for (const version of [1, 2, 3]) {
+for (const version of [1, 2, 3, 4]) {
   for (const host of hosts) check(version, host, version === host.version);
   check(version, null, false);
   const host = hosts[version - 1];

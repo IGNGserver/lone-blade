@@ -67,6 +67,7 @@ namespace Westward.Contracts
         public int JumpSpeed, Gravity, ReleaseSpeed; // subpixels per tick, gravity per tick squared
         public int CoyoteTicks, JumpBufferTicks, SlideBufferTicks;
         public int SlideTicks, InvulnerableTicks, SlideCooldownTicks, JumpCancelTicks;
+        public int MaxAirJumps, DoubleJumpSpeed;
 
         public static MotionSpec Player => new MotionSpec {
             HalfX = 5 * WorldUnits.Pixel, HalfZ = 2 * WorldUnits.Pixel,
@@ -75,6 +76,16 @@ namespace Westward.Contracts
             JumpSpeed = 1536, Gravity = -80, ReleaseSpeed = 768,
             CoyoteTicks = 6, JumpBufferTicks = 7, SlideBufferTicks = 6,
             SlideTicks = 16, InvulnerableTicks = 12, SlideCooldownTicks = 81, JumpCancelTicks = 6
+        };
+
+        public static MotionSpec PlayerRound3 => new MotionSpec {
+            HalfX = 5 * WorldUnits.Pixel, HalfZ = 2 * WorldUnits.Pixel,
+            StandingHeight = 42 * WorldUnits.Pixel, SlidingHeight = 20 * WorldUnits.Pixel,
+            WalkPixelsPerSecond = 125, DepthPixelsPerSecond = 58, SlidePixelsPerSecond = 345,
+            JumpSpeed = 1536, Gravity = -80, ReleaseSpeed = 768,
+            CoyoteTicks = 6, JumpBufferTicks = 7, SlideBufferTicks = 6,
+            SlideTicks = 16, InvulnerableTicks = 12, SlideCooldownTicks = 81, JumpCancelTicks = 6,
+            MaxAirJumps = 1, DoubleJumpSpeed = 1408
         };
     }
 
@@ -86,12 +97,13 @@ namespace Westward.Contracts
         public Anchor SafeAnchor;
         public int CoyoteTicks, JumpBufferTicks, SlideBufferTicks, SlideTicks, SlideCooldownTicks;
         public bool JumpReleased;
+        public int AirJumpsRemaining;
     }
 
     [Flags]
     public enum Contacts
     {
-        None = 0, Landed = 1, LeftSupport = 2, Ceiling = 4, Side = 8, OutOfBounds = 16, Launched = 32
+        None = 0, Landed = 1, LeftSupport = 2, Ceiling = 4, Side = 8, OutOfBounds = 16, Launched = 32, AirJumped = 64
     }
 
     public struct MotionResult

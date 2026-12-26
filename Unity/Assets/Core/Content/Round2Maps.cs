@@ -123,14 +123,14 @@ namespace Westward.Content
             return b.Finish(right ? 3 : 1, right ? 620 : Left);
         }
 
-        internal static ChunkLayout Middle(int id)
+        internal static ChunkLayout Middle(int id, bool round3 = false)
         {
             var b = new Round2Maps();
-            b.Author(id);
+            b.Author(id, round3);
             return b.Finish(100 + id, Right);
         }
 
-        void Author(int id)
+        void Author(int id, bool round3 = false)
         {
             switch (id)
             {
@@ -149,8 +149,10 @@ namespace Westward.Content
                 case 2:
                     Floor(10, Left, Right);
                     Floor(11, 268, 328, 24);
+                    if (round3) Floor(12, 318, 378, 68, -10, 10, oneWay: true);
                     Target(10, 202, 10, EntityKind.Prop, 20);
                     Stop(20, 298, 11);
+                    if (round3) Stop(25, 348, 12);
                     Target(30, 408, 10, EntityKind.Prop, 20);
                     Device(41, Log, 474, 10, dx: -284, period: 300, warning: 42);
                     Device(42, Winch, 168, 10, 10);
@@ -172,7 +174,9 @@ namespace Westward.Content
                     Floor(12, 286, 322, 0, 3, 14, true, 41);
                     Floor(13, 144, 182, 24, 2);
                     Floor(14, 436, 482, 24, 2);
+                    if (round3) Floor(15, 240, 284, 68, -12, 10, oneWay: true);
                     Target(10, 224, 10, EntityKind.Actor);
+                    if (round3) Stop(15, 262, 15);
                     Stop(20, 412, 11);
                     Device(41, Brick, 304, 18, 12, warning: 30);
                     Device(42, Winch, 400, 12, 11);
@@ -181,7 +185,7 @@ namespace Westward.Content
                 case 5:
                     Floor(10, Left, Right);
                     Floor(11, 212, 258, 22);
-                    Floor(12, 282, 354, 40, oneWay: true);
+                    Floor(12, 282, 354, round3 ? 78 : 40, oneWay: true);
                     Floor(13, 378, 432, 40, oneWay: true);
                     Target(10, 166, 10, EntityKind.Pickup);
                     Stop(20, 236, 11);
@@ -198,9 +202,15 @@ namespace Westward.Content
                     Floor(12, 144, 182, 40, oneWay: true);
                     Floor(13, 242, 290, 40, oneWay: true);
                     Floor(14, 410, 472, 24);
+                    if (round3)
+                    {
+                        Floor(16, 342, 372, 76, -12, 10, oneWay: true);
+                        Floor(17, 196, 268, 76, -12, 10, oneWay: true);
+                    }
                     Stop(10, 164, 12, slot: 3);
                     Target(20, 260, 10, EntityKind.Prop, 30);
                     Stop(30, 378, 11);
+                    if (round3) Stop(35, 357, 16);
                     Target(40, 444, 14, EntityKind.Prop, 30);
                     Span(318, 22);
                     Device(41, Barrel, 248, 24, 10, warning: 33, z0: -6);
@@ -225,8 +235,10 @@ namespace Westward.Content
                     Floor(10, Left, Right);
                     Floor(11, 260, 350, 40, oneWay: true);
                     Floor(12, 392, 436, 22, 3);
+                    if (round3) Floor(13, 336, 404, 78, -12, 10, oneWay: true);
                     Target(10, 184, 10, EntityKind.Actor);
                     Stop(20, 312, 11, slot: 3);
+                    if (round3) Stop(25, 370, 13);
                     Stop(30, 448, 10);
                     Device(41, Barrel, 252, 32, 10, warning: 33);
                     Device(42, Barrel, 310, 32, 10, warning: 33);
@@ -237,8 +249,14 @@ namespace Westward.Content
                     Floor(11, 342, Right);
                     Floor(12, 142, 206, 32, 3, 14, true);
                     Floor(13, 420, 496, 32, 3, 14, true);
+                    if (round3)
+                    {
+                        Floor(14, 164, 224, 74, -12, 10, oneWay: true);
+                        Floor(16, 416, 486, 74, -12, 10, oneWay: true);
+                    }
                     Target(10, 238, 10, EntityKind.Prop, 40);
                     Target(20, 396, 11, EntityKind.Prop, 40);
+                    if (round3) Stop(25, 450, 16);
                     Span(318, 24);
                     Device(41, FallingFire, 384, 26, y: 122, dy: -128, period: 480, warning: 84);
                     Link(33, SensorKind.Interact, 41, MechanismAction.Disable);
@@ -247,7 +265,13 @@ namespace Westward.Content
                     Floor(10, Left, Right);
                     Floor(11, 152, 218, 32, oneWay: true);
                     Floor(12, 414, 488, 32, oneWay: true);
+                    if (round3)
+                    {
+                        Floor(13, 210, 274, 74, -12, 10, oneWay: true);
+                        Floor(14, 376, 448, 74, -12, 10, oneWay: true);
+                    }
                     Stop(10, 186, 11, slot: 3);
+                    if (round3) Stop(15, 242, 13);
                     Stop(20, 320, 10);
                     Stop(30, 450, 12, slot: 4);
                     Device(41, ArrowWall, 492, 6, y: 22, dx: -344, period: 180, warning: 48);
@@ -258,14 +282,30 @@ namespace Westward.Content
                     break;
                 case 11:
                     LiftCourt();
+                    if (round3)
+                    {
+                        Floor(14, 150, 210, 74, -12, 10, oneWay: true);
+                        Floor(16, 408, 480, 74, -12, 10, oneWay: true);
+                    }
                     Target(10, 226, 10, EntityKind.Actor);
+                    if (round3) Stop(15, 180, 14);
                     Stop(20, 408, 11);
                     Device(41, Smoke, 402, 42, 11, period: 270, active: 135);
                     Link(33, SensorKind.Interact, 41, MechanismAction.Disable);
                     break;
                 case 12:
                     LiftCourt();
+                    if (round3)
+                    {
+                        Floor(14, 166, 238, 74, -12, 10, oneWay: true);
+                        Floor(16, 444, 504, 74, -12, 10, oneWay: true);
+                    }
                     Target(10, 422, 11, EntityKind.Actor);
+                    if (round3)
+                    {
+                        Stop(15, 202, 14);
+                        Stop(20, 474, 16);
+                    }
                     break;
                 default: throw new ArgumentOutOfRangeException(nameof(id));
             }
@@ -333,7 +373,11 @@ namespace Westward.Content
         }
 
         internal static RoomLayout Join(RoomLayout template, ChunkLayout left, ChunkLayout middle,
-            ChunkLayout right, int shift = 0)
+            ChunkLayout right, int shift = 0) =>
+            Join(template, left, middle, right, shift, MotionSpec.Player);
+
+        internal static RoomLayout Join(RoomLayout template, ChunkLayout left, ChunkLayout middle,
+            ChunkLayout right, int shift, in MotionSpec playerMotion)
         {
             var r = new RoomLayout {
                 RoomId = template.RoomId, MapId = middle.ChunkId,
@@ -376,7 +420,7 @@ namespace Westward.Content
             r.Spawns = chunks.SelectMany(c => c.Spawns).OrderBy(s => s.Id).ToArray();
             r.Targets = chunks.SelectMany(c => c.Targets).OrderBy(t => t.Id).ToArray();
             Round2Validation.Room(r);
-            Build(r);
+            Build(r, playerMotion);
             return r;
         }
     }

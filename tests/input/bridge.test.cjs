@@ -6,9 +6,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../../Unity/Assets/Plugins/WebGL/Watch.jslib'), 'utf8');
 const frames = [null, require('./input-v1-10.json'), require('../contracts/fixtures/input-v2-13.json'),
-  require('../contracts/fixtures/v3/input-jump-slide.json').Samples];
+  require('../contracts/fixtures/v3/input-jump-slide.json').Samples, require('./input-v4-17.json')];
 
-for (const [version, inputs, hudCount] of [[1,10,7], [2,13,20], [3,15,32]]) {
+for (const [version, inputs, hudCount] of [[1,10,7], [2,13,20], [3,15,32], [4,17,36]]) {
   const library = {};
   const heap = new ArrayBuffer(512), HEAP32 = new Int32Array(heap),
     HEAPF32 = new Float32Array(heap), HEAPU8 = new Uint8Array(heap);
@@ -50,18 +50,23 @@ for (const [version, inputs, hudCount] of [[1,10,7], [2,13,20], [3,15,32]]) {
   for (const ptr of [0, -4, 1, 4.5, NaN, Infinity, tail + 4, 2**32 + 4]) reject(ptr, 0);
   for (const [field, value] of [['version',0],['inputCount',inputs+1],['hudCount',hudCount-1],
     ['read',null],['hud',null],...(version === 1 ? [] : [['meta',null]]),
-    ...(version === 3 ? [['inputCount',undefined],['hudCount',undefined]] : [])]) {
+    ...(version >= 3 ? [['inputCount',undefined],['hudCount',undefined]] : [])]) {
     window.watch = {...host, [field]:value};
+    reject(4,0);
+  }
+  for (const [other, inputCount, count] of [[1,10,7], [2,13,20], [3,15,32], [4,17,36]]) {
+    if (other === version) continue;
+    window.watch = {...host, version:other, inputCount, hudCount:count};
     reject(4,0);
   }
   window.watch = null;
   reject(4,0);
   window.watch = host;
   for (sample of [null, {}, Array(inputs), new Float32Array(inputs-1), new Int32Array(inputs),
-    ...[10,13,15,inputs+1].filter(n => n !== inputs).map(n => Array(n).fill(0))]) reject(4,1);
+    ...[10,13,15,17,inputs+1].filter(n => n !== inputs).map(n => Array(n).fill(0))]) reject(4,1);
   for (let i=0; i<inputs; ++i) {
     for (const bad of [NaN, -Infinity, Infinity, i < 2 ? 1.01 : i === 2 ? 2 : i === 3 ? 1 : .25,
-      i === 12 ? 4 : 2]) {
+      i === 12 ? 4 : 2, i >= 15 ? -2 : -999]) {
       sample = Array(inputs).fill(0);
       sample[5] = 1;
       sample[i] = bad;
@@ -155,4 +160,49 @@ for (const [version, inputs, hudCount] of [[1,10,7], [2,13,20], [3,15,32]]) {
     assert.equal(read(4),1);
   }
   console.log('PASS V' + version, inputs + '/' + hudCount, 'heap, golden packets, mixed hosts, faults:', errors);
+}
+
+// The M8 save store owns persistence. Exercise the string ABI and failure
+// signals separately so a bad save can never interrupt the input host.
+{
+  const library = {}, window = {}, HEAPU8 = new Uint8Array(4096);
+  const context = vm.createContext({window, HEAPU8, TextDecoder, LibraryManager:{library},
+    mergeInto:Object.assign, lengthBytesUTF8:text => Buffer.byteLength(text),
+    _malloc:size => size <= HEAPU8.length - 8 ? 8 : 0,
+    stringToUTF8(text, ptr, size) {
+      assert.equal(size, Buffer.byteLength(text) + 1);
+      HEAPU8.set(Buffer.from(text), ptr);
+      HEAPU8[ptr + size - 1] = 0;
+    }});
+  vm.runInContext(source, context);
+  const {WatchLoadSaves:load, WatchSaveCatalog:save} = library;
+  assert.equal(load(), 0);
+  assert.equal(save(8), 0);
+  let saved, writes = 0;
+  const catalog = {version:1, slots:Array.from({length:4}, (_,slotId) =>
+    ({version:1, slotId, occupied:false})), note:'存档'};
+  window.gufengSaves = {read:() => catalog, commit(data) { ++writes; saved = data; return true; }};
+  HEAPU8.fill(255);
+  const ptr = load();
+  assert.equal(ptr, 8);
+  assert.equal(new TextDecoder().decode(HEAPU8.subarray(ptr, HEAPU8.indexOf(0, ptr))), JSON.stringify(catalog));
+  assert.equal(save(ptr), 1);
+  assert.equal(JSON.stringify(saved), JSON.stringify(catalog));
+  for (const bad of [0, -1, 1.5, Infinity, NaN, HEAPU8.length]) assert.equal(save(bad), 0);
+  for (const text of ['{', 'null', '{"version":1,"slots":[]}', JSON.stringify({...catalog,version:2})]) {
+    HEAPU8.fill(0);
+    HEAPU8.set(Buffer.from(text), ptr);
+    assert.equal(save(ptr), 0);
+  }
+  HEAPU8.fill(255);
+  assert.equal(save(ptr), 0);
+  HEAPU8[ptr + 1] = 0;
+  assert.equal(save(ptr), 0);
+  assert.equal(writes, 1);
+  window.gufengSaves.commit = () => false;
+  assert.equal(save(load()), 0);
+  window.gufengSaves.commit = window.gufengSaves.read = () => { throw Error('unavailable'); };
+  assert.equal(save(ptr), 0);
+  assert.equal(load(), 0);
+  console.log('PASS save catalog UTF-8, missing store, invalid pointers, corruption, write refusal and exceptions');
 }

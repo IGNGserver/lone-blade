@@ -15,9 +15,9 @@ const assert = require('node:assert/strict');
       if (r.url().endsWith('.wasm') && r.headers()['content-type'] === 'application/wasm') wasm = true;
     });
     await page.goto(process.argv[2]);
-    await page.locator('#go').waitFor({state:'visible', timeout:120000});
+    await page.locator('#btn-new-game').waitFor({state:'visible', timeout:120000});
     assert.ok(wasm, 'No Unity WASM fetched');
-    assert.deepEqual(await page.evaluate(() => [watch.version,watch.inputCount,watch.hudCount]),[3,15,32]);
+    assert.deepEqual(await page.evaluate(() => [watch.version,watch.inputCount,watch.hudCount]),[4,17,36]);
     const keys = {right:'KeyD',jump:'Space',use:'KeyE',fire:'KeyF'};
     let previous = [];
     async function hold(...actions) {
@@ -25,13 +25,13 @@ const assert = require('node:assert/strict');
       for (const k of actions) if (!previous.includes(k)) await page.keyboard.down(keys[k]);
       previous = actions;
     }
-    await require('./first-rooms.cjs')(page, {hold,click: selector => page.click(selector)});
+    await require('./first-rooms.cjs')(page, {hold,v4:true,click: selector => page.click(selector)});
     await page.reload();
-    await page.locator('#go').waitFor({state:'visible', timeout:120000});
+    await page.locator('#btn-new-game').waitFor({state:'visible', timeout:120000});
     const saved = await page.evaluate(() => gufengProfile.read());
     assert.equal(saved.bestRoom,3);
-    assert.equal(saved.awardMask,8);
+    assert.equal(saved.awardMask,0);
     assert.deepEqual(errors,[]);
-    console.log('PASS: Unity WASM V3, pause, lanterns, locks, two drafts, room 3 loss, retry and reload');
+    console.log('PASS: Unity WASM V4, pause, lanterns, locks, two drafts, room 3 loss, retry and reload');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

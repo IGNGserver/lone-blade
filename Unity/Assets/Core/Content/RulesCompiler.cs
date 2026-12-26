@@ -86,9 +86,12 @@ namespace Westward.Content
             internal void Run(GameRules rules, bool fixture)
             {
                 bool v3 = rules.Revision == GameEntry.Round2Revision;
+                bool v4 = rules.Revision == GameEntry.Round3Revision;
+                bool hasRound2 = v3 || v4;
                 Require(fixture ? rules.Revision == GameEntry.FixtureRevision :
-                    rules.Revision == GameEntry.CampaignRevision || v3, "Revision invalid");
-                Require(v3 == (rules is GameRulesV3), "Revision / Round2 type mismatch");
+                    rules.Revision == GameEntry.CampaignRevision || hasRound2, "Revision invalid");
+                Require(hasRound2 == (rules is GameRulesV3), "Revision / Round2 type mismatch");
+                Require(v4 == (rules is GameRulesV4), "Revision / Round3 type mismatch");
                 var start = rules.Start;
                 Range(start.MaxHp, 1, 130, "Start.MaxHp");
                 Range(start.Damage, 1, 16, "Start.Damage");
@@ -98,22 +101,43 @@ namespace Westward.Content
                 Timing(start.FireIntervalTicks, start.ManualReloadTicks, start.EmptyReloadTicks, "Start");
                 var weapons = Rows(rules.Weapons, w => w.Id, "Weapons");
                 Require(weapons.ContainsKey(1), "Weapons missing default ID 1");
-                Require(fixture || (weapons.Count == 2 && weapons.ContainsKey(CampaignRules.ShortGun)),
-                    "Weapons missing short gun ID 2");
-                foreach (var w in weapons.Values)
+                if (v4)
                 {
-                    string p = $"Weapons[{w.Id}]";
-                    Range(w.Damage, 1, 19, p + ".Damage");
-                    Range(w.FarDamage, 1, 19, p + ".FarDamage");
-                    Range(w.NearX, 0, 640, p + ".NearX");
-                    Range(w.FarX, w.NearX, 640, p + ".FarX");
-                    Timing(w.FireIntervalTicks, w.ManualReloadTicks, w.EmptyReloadTicks, p);
-                    Require(w.FireIntervalTicks == start.FireIntervalTicks && w.ManualReloadTicks == start.ManualReloadTicks &&
-                        w.EmptyReloadTicks == start.EmptyReloadTicks, p + " timing must match Start");
-                    bool shortGun = w.Id == CampaignRules.ShortGun;
-                    Require(w.NearX == (shortGun ? 100 : 0) && w.FarX == 640, p + ".NearX/FarX invalid");
-                    Require(w.Damage == start.Damage + (shortGun ? 3 : 0) &&
-                        w.FarDamage == start.Damage - (shortGun ? 2 : 0), p + ".Damage/FarDamage invalid");
+                    Require(weapons.Count == 3 && weapons.ContainsKey(CampaignRules.ShortGun) &&
+                        weapons.ContainsKey(CampaignRules.HeavyBladeGun), "Weapons missing V4 roster 1,2,3");
+                    foreach (var w in weapons.Values)
+                    {
+                        string p = $"Weapons[{w.Id}]";
+                        Range(w.Damage, 1, 24, p + ".Damage");
+                        Range(w.FarDamage, 1, 24, p + ".FarDamage");
+                        Range(w.NearX, 0, 640, p + ".NearX");
+                        Range(w.FarX, w.NearX, 640, p + ".FarX");
+                        Range(w.FireIntervalTicks, 10, 40, p + ".FireIntervalTicks");
+                        Range(w.ManualReloadTicks, 30, 120, p + ".ManualReloadTicks");
+                        Range(w.EmptyReloadTicks, 45, 150, p + ".EmptyReloadTicks");
+                        Require(w.ManualReloadTicks <= w.EmptyReloadTicks, p + ".ManualReloadTicks exceeds EmptyReloadTicks");
+                    }
+                    Round3Weapons((rules as GameRulesV4)?.Round3, weapons, start);
+                }
+                else
+                {
+                    Require(fixture || (weapons.Count == 2 && weapons.ContainsKey(CampaignRules.ShortGun)),
+                        "Weapons missing short gun ID 2");
+                    foreach (var w in weapons.Values)
+                    {
+                        string p = $"Weapons[{w.Id}]";
+                        Range(w.Damage, 1, 19, p + ".Damage");
+                        Range(w.FarDamage, 1, 19, p + ".FarDamage");
+                        Range(w.NearX, 0, 640, p + ".NearX");
+                        Range(w.FarX, w.NearX, 640, p + ".FarX");
+                        Timing(w.FireIntervalTicks, w.ManualReloadTicks, w.EmptyReloadTicks, p);
+                        Require(w.FireIntervalTicks == start.FireIntervalTicks && w.ManualReloadTicks == start.ManualReloadTicks &&
+                            w.EmptyReloadTicks == start.EmptyReloadTicks, p + " timing must match Start");
+                        bool shortGun = w.Id == CampaignRules.ShortGun;
+                        Require(w.NearX == (shortGun ? 100 : 0) && w.FarX == 640, p + ".NearX/FarX invalid");
+                        Require(w.Damage == start.Damage + (shortGun ? 3 : 0) &&
+                            w.FarDamage == start.Damage - (shortGun ? 2 : 0), p + ".Damage/FarDamage invalid");
+                    }
                 }
                 Require(rules.TierRecoveryPct?.Length == 3, "TierRecoveryPct requires 3 tiers");
                 foreach (int pct in List(rules.TierRecoveryPct, "TierRecoveryPct"))
@@ -123,10 +147,54 @@ namespace Westward.Content
                 Require(Unique(rules.Heal.ElevatedRoomIds, "Heal.ElevatedRoomIds").SetEquals(new[] { 5, 9, 12 }),
                     "Heal.ElevatedRoomIds requires 5,9,12");
 
-                var enemies = Enemies(rules.Enemies, fixture, v3);
+                var enemies = Enemies(rules.Enemies, fixture, hasRound2);
                 Rooms(rules.Rooms, enemies, fixture);
                 Cards(rules.Rewards, start, fixture);
-                if (v3 && Errors.Count == 0) Round2Validation.Check((GameRulesV3)rules, Errors);
+                if (hasRound2 && Errors.Count == 0) Round2Validation.Check((GameRulesV3)rules, Errors);
+            }
+
+            void Round3Weapons(Round3Book book, Dictionary<int, WeaponDef> weapons, StatBlock start)
+            {
+                if (book == null) { Errors.Add("Round3 missing"); return; }
+                var specs = Rows(book.Weapons, s => s.WeaponId, "Round3.Weapons");
+                Require(specs.Count == weapons.Count && weapons.Keys.All(specs.ContainsKey),
+                    "Round3.Weapons must match Weapons");
+                foreach (var s in specs.Values)
+                {
+                    if (!weapons.TryGetValue(s.WeaponId, out var w)) continue;
+                    string p = $"Round3.Weapons[{s.WeaponId}]";
+                    Range(s.Capacity, 3, 8, p + ".Capacity");
+                    Range(s.MeleeDamage, 6, 24, p + ".MeleeDamage");
+                    Range(s.MeleeRange, 32, 64, p + ".MeleeRange");
+                    Range(s.MeleeIntervalTicks, 8, 40, p + ".MeleeIntervalTicks");
+                    Range(s.MoveSpeedPct, 60, 130, p + ".MoveSpeedPct");
+                    Range(s.SlideCooldownDelta, -30, 30, p + ".SlideCooldownDelta");
+                    Range(s.OverheatThreshold, 0, 10, p + ".OverheatThreshold");
+                    Range(s.BuffDurationTicks, 0, 600, p + ".BuffDurationTicks");
+                    Range(s.DebuffDurationTicks, 0, 600, p + ".DebuffDurationTicks");
+                    Require(Enum.IsDefined(typeof(StatusKind), s.BuffKind), p + ".BuffKind invalid");
+                    Require(Enum.IsDefined(typeof(StatusKind), s.DebuffKind), p + ".DebuffKind invalid");
+                    Require(s.BuffKind == StatusKind.None || StatusBits.IsBuff(s.BuffKind) ||
+                        s.BuffKind == StatusKind.ArmorBreak || s.BuffKind == StatusKind.Bleed,
+                        p + ".BuffKind must be a positive effect");
+                    Require(s.DebuffKind == StatusKind.None ||
+                        (StatusBits.IsDebuff(s.DebuffKind) && s.DebuffKind != StatusKind.ArmorBreak &&
+                         s.DebuffKind != StatusKind.Bleed), p + ".DebuffKind must be a player penalty");
+                    Require(s.BuffKind == StatusKind.None ? s.BuffDurationTicks == 0 : s.BuffDurationTicks > 0,
+                        p + ".BuffDurationTicks mismatch");
+                    Require(s.DebuffKind == StatusKind.None ? s.DebuffDurationTicks == 0 : s.DebuffDurationTicks > 0,
+                        p + ".DebuffDurationTicks mismatch");
+
+                    double power = w.Damage * (double)start.FireIntervalTicks / w.FireIntervalTicks +
+                                   s.MeleeDamage * 16.0 / s.MeleeIntervalTicks +
+                                   (s.BuffKind == StatusKind.ArmorBreak ? 4.0 : 0.0);
+                    if (power > start.Damage + 12.01)
+                    {
+                        bool hasCompensatingDebuff = s.DebuffKind != StatusKind.None &&
+                            (s.Capacity < 5 || s.MoveSpeedPct < 100 || s.OverheatThreshold > 0 || w.FarDamage < start.Damage);
+                        Require(hasCompensatingDebuff, p + " exceeds baseline power without compensating debuff");
+                    }
+                }
             }
 
             void Timing(int fire, int manual, int empty, string path)
@@ -389,6 +457,22 @@ namespace Westward.Content
                     }).ToArray()
                 }
             };
+            if (r is GameRulesV4 v4)
+                return new GameRulesV4 {
+                    Start = copy.Start, TierRecoveryPct = copy.TierRecoveryPct, Heal = copy.Heal,
+                    Weapons = copy.Weapons, Enemies = copy.Enemies, Rooms = copy.Rooms, Rewards = copy.Rewards,
+                    Round2 = Round2Validation.Copy(v4.Round2),
+                    Round3 = v4.Round3 == null ? null : new Round3Book {
+                        Weapons = v4.Round3.Weapons?.Select(w => new WeaponSpecV4 {
+                            WeaponId = w.WeaponId, Capacity = w.Capacity,
+                            MeleeDamage = w.MeleeDamage, MeleeRange = w.MeleeRange,
+                            MeleeIntervalTicks = w.MeleeIntervalTicks, MoveSpeedPct = w.MoveSpeedPct,
+                            SlideCooldownDelta = w.SlideCooldownDelta, OverheatThreshold = w.OverheatThreshold,
+                            BuffKind = w.BuffKind, DebuffKind = w.DebuffKind,
+                            BuffDurationTicks = w.BuffDurationTicks, DebuffDurationTicks = w.DebuffDurationTicks
+                        }).ToArray()
+                    }
+                };
             if (!(r is GameRulesV3 v3)) return copy;
             return new GameRulesV3 {
                 Start = copy.Start, TierRecoveryPct = copy.TierRecoveryPct, Heal = copy.Heal,

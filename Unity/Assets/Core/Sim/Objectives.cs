@@ -211,9 +211,9 @@ namespace Westward.Sim
                 player.Hp += heal;
                 Emit(SimEventKind.HealApplied, player.Id, room.Id, SupplyId, heal, subject: EntityKind.Actor);
             }
-            else if (supplyKind == PropKind.Ammo && Ammo < Capacity)
+            else if (supplyKind == PropKind.Ammo && Ammo < MagazineCapacity)
             {
-                Ammo = Capacity;
+                Ammo = MagazineCapacity;
                 reloadEnd = 0;
                 Emit(SimEventKind.ReloadDone, player.Id, SupplyId, value: Ammo, subject: EntityKind.Actor,
                     target: EntityKind.Pickup);
@@ -229,7 +229,8 @@ namespace Westward.Sim
             void Offer(InteractionKind kind, EntityRef target, Anchor at)
             {
                 int score = Math.Abs(at.Foot.X - player.Foot.X) + Math.Abs(at.Foot.Z - player.Foot.Z);
-                if (score > best || score == best && target.Id >= next.Target.Id) return;
+                if (score > best || score == best &&
+                    (kind == InteractionKind.LockedDoor || target.Id >= next.Target.Id)) return;
                 best = score;
                 next = new InteractionCandidate { Kind = kind, Target = target,
                     Position = at.Foot, SurfaceId = at.SurfaceId };
@@ -251,16 +252,20 @@ namespace Westward.Sim
                     var at = new Anchor { SurfaceId = d.SurfaceId, Foot = d.Position };
                     if (Near(at)) Offer(InteractionKind.Lever, d.Entity, at);
                 }
-            if (next.Kind == InteractionKind.None && Ammo < Capacity && reloadEnd <= tick &&
+            if (weapon != null && phase == RunPhase.Combat && Near(map.Door, 38) && Supported(map.Door))
+                Offer(InteractionKind.LockedDoor, Reference(EntityKind.Exit, map.Door.Id), map.Door);
+            if (next.Kind == InteractionKind.None && Ammo < MagazineCapacity && reloadEnd <= tick &&
                 phase == RunPhase.Combat) next.Kind = InteractionKind.Reload;
             var old = view.Interaction;
             next.Sequence = next.Kind == old.Kind && Same(next.Target, old.Target) ? old.Sequence : ++interactionSeq;
             view.Interaction = next;
+            if (next.Kind == InteractionKind.LockedDoor && old.Kind != next.Kind) TouchDoor();
         }
 
         void Use(in TickInput input)
         {
             var candidate = view.Interaction;
+            if (input.UsePressed && candidate.Kind == InteractionKind.LockedDoor) TouchDoor();
             if (input.UsePressed) pressed = candidate;
             if (input.FireHeld && (pressed.Kind != InteractionKind.None || input.UseHeld))
                 pressed = default;
@@ -273,7 +278,7 @@ namespace Westward.Sim
             {
                 case InteractionKind.Lever: devices.Signal(request.Target.Id, SensorKind.Interact, player.Entity); break;
                 case InteractionKind.Light: lit = request.Target.Id; break;
-                case InteractionKind.Reload: if (Ammo < Capacity && reloadEnd <= tick) Reload(false); break;
+                case InteractionKind.Reload: if (Ammo < MagazineCapacity && reloadEnd <= tick) Reload(false); break;
             }
         }
 

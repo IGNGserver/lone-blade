@@ -1,0 +1,9 @@
+[
+  {"Name":"Move left, fire, jump, switch right", "Raw":[-1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,1,0], "Expected":{"X":-1,"FireHeld":true,"JumpPressed":true,"JumpHeld":true,"TargetNavX":1}},
+  {"Name":"Aim and switch up", "Raw":[0,0,640,360,1,0,0,0,0,0,0,0,0,0,0,0,-1], "Expected":{"Point":true,"AimX":640,"AimY":360,"TargetNavY":-1}},
+  {"Name":"Diagonal and slide", "Raw":[0,1,-1,0,0,0,0,1,0,0,0,0,0,0,0,-1,1], "Expected":{"Y":1,"AimX":-1,"SlidePressed":true,"TargetNavX":-1,"TargetNavY":1}},
+  {"Name":"Use tap and switch down", "Raw":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1], "Expected":{"UsePressed":true,"UseReleased":true,"TargetNavY":1}},
+  {"Name":"Menu horizontal", "Overlay":true, "Raw":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0], "Expected":{"NavEdge":-1}},
+  {"Name":"Menu vertical before confirm", "Overlay":true, "Raw":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1], "Expected":{"NavEdge":1}},
+  {"Name":"Menu selection before navigation", "Overlay":true, "Raw":[0,0,0,0,0,0,0,0,0,0,0,-1,3,0,0,0,1], "Expected":{"Pick":3}}
+]

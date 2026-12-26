@@ -11,6 +11,7 @@ using Westward.Contracts;
 var json = new JsonSerializerOptions { IncludeFields = true, Converters = { new JsonStringEnumConverter() } };
 string path = args.Length == 0 ? "tests/contracts/fixtures/rules-min.json" : args[0];
 SampleChecks.Run(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path),"../../content/round2-campaign.json")));
+Round3ContentChecks.Run();
 #if M2_INTEGRATION
 AssetChecks.Run();
 #endif

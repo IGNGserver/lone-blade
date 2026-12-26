@@ -18,6 +18,13 @@ namespace Westward.Contracts
         public const SimEventKind ObjectiveDone = (SimEventKind)21;     // objective, kind, done
         public const SimEventKind DefenseSpent = (SimEventKind)22;      // actor, defense bit, absorbed
         public const SimEventKind PrecisionHit = (SimEventKind)23;      // actor, target, bonus
+        // Round 3 events (24..29)
+        public const SimEventKind MeleeSlash = (SimEventKind)24;          // actor, facing, activation, Value=hitCount, Flags bit0=counter
+        public const SimEventKind LockedDoorTouched = (SimEventKind)25;   // actor, objective kind, remaining count
+        public const SimEventKind TutorialStepChanged = (SimEventKind)26; // actor, step, target id
+        public const SimEventKind DoubleJumped = (SimEventKind)27;        // actor, airJumpsRemaining, y
+        public const SimEventKind TargetLockChanged = (SimEventKind)28;   // actor, targetId, manual(1)/auto(0)
+        public const SimEventKind StatusChanged = (SimEventKind)29;       // actor, statusKind, stacks, Value=remainingTicks
     }
 
     public enum EntityKind : byte

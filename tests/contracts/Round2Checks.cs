@@ -48,10 +48,11 @@ static class Round2Checks
         Check(GameEntry.Select(true, 3) == CampaignMode.Legacy &&
             GameEntry.Select(false, 1) == CampaignMode.TwoRoomFixture &&
             GameEntry.Select(false, 2) == CampaignMode.Campaign &&
-            GameEntry.Select(false, 3) == CampaignMode.Round2, "entry selection");
-        try { GameEntry.Select(false, 4); throw new Exception("accepted unknown rules"); }
+            GameEntry.Select(false, 3) == CampaignMode.Round2 &&
+            GameEntry.Select(false, 4) == CampaignMode.Round3, "entry selection");
+        try { GameEntry.Select(false, 5); throw new Exception("accepted unknown rules"); }
         catch (ArgumentOutOfRangeException) { }
-        Check(Enum.GetValues<CampaignMode>().Select(GameEntry.Bridge).SequenceEqual(new[] { 1, 2, 2, 3 }),
+        Check(Enum.GetValues<CampaignMode>().Select(GameEntry.Bridge).SequenceEqual(new[] { 1, 2, 2, 3, 4 }),
             "fixture uses V2, not V1");
         var hud = new HudModel(3);
         Array.Fill(hud.Slots, 45);

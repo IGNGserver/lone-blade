@@ -138,7 +138,10 @@ async function run(browser,touch,en) {
   page.on('pageerror', err => failures.push(err.message));
   await page.route('**/*', route => {
     const file = new URL(route.request().url()).pathname.slice(1);
-    if (!file) return route.fulfill({path:path.join(root,'Web/index.html')});
+    if (!file) return route.fulfill({contentType:'text/html',
+      body:source('Web/index.html').replace('data-bridge="4"', 'data-bridge="3"')});
+    if (file === 'boot.js') return route.fulfill({contentType:'text/javascript',
+      body:source('Web/boot.js').replace('requiredBridge = 4;', 'requiredBridge = 3;')});
     if (file.startsWith('Build/')) return route.fulfill({contentType:'text/javascript',
       body:'window.createUnityInstance = async canvas => {canvas.style.background="url(gate.png) center / cover"; return {SendMessage(){window.loaded=true}}}'});
     const dir = file.endsWith('.png') ? 'assets/art' : file.endsWith('.ttf') ? 'assets/font' : 'Web';

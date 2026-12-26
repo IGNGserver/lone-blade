@@ -179,7 +179,7 @@ def bridge_version(project):
         return 1
     revision = field("Config/GameRules.asset", "Revision")
     # Keep the mapping explicit, separate from the profile and metadata revisions.
-    by_revision = {2: 2, 3: 3}
+    by_revision = {2: 2, 3: 3, 4: 4}
     if legacy != 0 or revision not in by_revision:
         raise ValueError(f"Unsupported Watch scene: useLegacy={legacy}, Revision={revision}")
     return by_revision[revision]
@@ -194,13 +194,13 @@ def stamp_site(site, names, version):
     # V1 uses the V2 page's explicit readLegacy + positional HUD adapter.
     page = site / "index.html"
     html = page.read_text(encoding="utf-8")
-    marker = 'data-bridge="3"'
+    marker = 'data-bridge="4"'
     if html.count(marker) != 1:
         raise ValueError("Missing or ambiguous HTML bridge marker")
     page.write_text(html.replace(marker, f'data-bridge="{max(2, version)}"'), encoding="utf-8")
     boot = site / "boot.js"
     script = boot.read_text(encoding="utf-8")
-    marker = "const requiredBridge = 3;"
+    marker = "const requiredBridge = 4;"
     if script.count(marker) != 1:
         raise ValueError("Missing or ambiguous boot.js bridge marker")
     script = script.replace(marker, f"const requiredBridge = {version};")
@@ -259,7 +259,7 @@ if __name__ == "__main__":
         shutil.copytree(project / "Assets/Core", test)
         shutil.copy(Path(__file__).with_name("RunChecks.cs"), test)
         for pattern in ("SliceRules.cs", "SliceSession.cs", "CampaignRun.cs", "Runtime/View/PixelPainter*.cs",
-                        "Runtime/Audio/CueRouter*.cs", "Runtime/UI/Round2Hud.cs", "Runtime/Data/*.cs",
+                        "Runtime/Audio/CueRouter*.cs", "Runtime/UI/Round2Hud.cs", "Runtime/UI/Round3Menu.cs", "Runtime/Data/*.cs",
                         "Runtime/Input/BrowserHost.cs"):
             for source in (project / "Assets").glob(pattern):
                 shutil.copy(source, test)
@@ -283,7 +283,7 @@ if __name__ == "__main__":
             site = folder / "fixture"
             names = {key: "test" + pattern[1:] for key, pattern in FILES.items()}
             prepare_site(site, names, project)
-            for version in (1, 2):
+            for version in (1, 2, 3):
                 stamp_site(site / f"v{version}", names, version)
             with http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=site)) as http:
                 threading.Thread(target=http.serve_forever, daemon=True).start()

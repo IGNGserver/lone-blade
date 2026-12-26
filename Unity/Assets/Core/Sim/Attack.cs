@@ -81,6 +81,7 @@ namespace Westward.Sim
         public BodyState Body;
         public WorldPoint Before;
         public MotionMemory Memory;
+        public ActiveStatus[] Statuses;
         public MotionSpec Spec;
         public EnemyMotion Ability;
         public NavigationState Navigation;

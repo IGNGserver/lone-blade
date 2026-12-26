@@ -26,11 +26,13 @@ namespace Westward.Content
         readonly Dictionary<(int, int, int), RoomBlueprint> cache = new Dictionary<(int, int, int), RoomBlueprint>();
         readonly uint seed;
         readonly int tier, mode, cycle;
+        readonly MotionSpec playerMotion;
 
         public Round2Planner(CompiledRules rules, uint seed, int tier = 0, int mode = 0, int cycle = 0)
         {
-            if (rules?.Revision != GameEntry.Round2Revision || rules.Round2 == null)
-                throw new ArgumentException("Revision 3 required", nameof(rules));
+            if (rules == null || (rules.Revision != GameEntry.Round2Revision && rules.Revision != GameEntry.Round3Revision) ||
+                rules.Round2 == null)
+                throw new ArgumentException("Revision 3 or 4 required", nameof(rules));
             if (tier < 0 || tier > 2) throw new ArgumentOutOfRangeException(nameof(tier));
             Progression.StartRoom(mode);
             if (cycle < 0 || (mode == 0 && cycle != 0)) throw new ArgumentOutOfRangeException(nameof(cycle));
@@ -38,6 +40,7 @@ namespace Westward.Content
             this.tier = tier;
             this.mode = mode;
             this.cycle = cycle;
+            playerMotion = rules.Revision == GameEntry.Round3Revision ? MotionSpec.PlayerRound3 : MotionSpec.Player;
             var data = Round2Validation.Copy(rules.Round2);
             rooms = data.Rooms.ToDictionary(r => r.RoomId);
             chunks = data.Chunks.ToDictionary(c => c.ChunkId);
@@ -81,7 +84,7 @@ namespace Westward.Content
             var key = (id, shift, rescue ? 1 : 0);
             if (cache.TryGetValue(key, out var cached)) return cached;
             var mid = rescue ? Round2Maps.Rescue(template) : chunks[template.MapId];
-            var r = Round2Maps.Join(template, chunks[1], mid, chunks[3], shift);
+            var r = Round2Maps.Join(template, chunks[1], mid, chunks[3], shift, playerMotion);
             if (tier > 0 && id >= 3 && id <= 11)
                 r.Director.RefillTicks = Math.Max(120, r.Director.RefillTicks - 15);
             if (tier == 2)

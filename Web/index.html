@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- M0 switches this with the staged scene, rules and boot.js bridge. -->
-<html lang="zh-CN" data-bridge="3">
+<html lang="zh-CN" data-bridge="4">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -33,6 +33,7 @@
           <div id="combo" hidden><span></span><i></i></div>
         </div>
         <button id="pause" data-action="pause" aria-keyshortcuts="Escape" aria-label="暂停"><span></span></button>
+        <div id="battle-state" hidden><span id="buffs"></span><b id="target"></b><span id="debuffs"></span></div>
       </header>
       <aside>
         <div id="keys" hidden>WASD 移动　左键瞄射　F 连射　E 交互　空格翻滚　Esc 暂停</div>
@@ -74,6 +75,22 @@
       </div>
       <p id="mismatch" role="alert" hidden>界面版本不匹配，请刷新页面。</p>
     </div>
+    <section id="round3-menu" aria-labelledby="page-title" hidden>
+      <div class="folio">
+        <small id="page-context"></small>
+        <h2 id="page-title"></h2>
+        <div id="title-actions" hidden>
+          <button id="btn-new-game"></button><button id="btn-continue"></button>
+          <button id="btn-loadout"></button><button id="btn-settings"></button>
+        </div>
+        <div id="pause-actions" hidden></div>
+        <div id="settings-panel" hidden></div>
+        <div id="save-panel" hidden></div>
+        <div id="gear-panel" hidden></div>
+        <div id="page-note" role="status"></div>
+        <a id="page-credits" href="credits.html" target="_blank" rel="noopener"></a>
+      </div>
+    </section>
     <div id="touch" hidden>
       <div id="stick" data-action="move" aria-label="虚拟摇杆"><i></i></div>
       <div id="actions">
@@ -86,6 +103,7 @@
     </div>
   </main>
   <script src="profile.js"></script>
+  <script src="save.js"></script>
   <script src="hud.js"></script>
   <script src="watch.js"></script>
   <script src="boot.js"></script>

@@ -36,6 +36,7 @@ namespace Westward.Data
         public int WalkSpeed, DepthSpeed, RollCooldownTicks, NormalPct, ElevatedPct;
         public int[] TierRecoveryPct, ElevatedRoomIds;
         public Weapon[] Weapons;
+        public Round2Rows.WeaponSpecV4Row[] Round3Weapons;
 
         // Explicit initialization for newly created assets only. Never reset authored rows on load.
         public void LoadDefaults() => Load(CampaignRules.Create());
@@ -56,18 +57,28 @@ namespace Westward.Data
             ElevatedRoomIds = rules.Heal.ElevatedRoomIds.ToArray();
             TierRecoveryPct = rules.TierRecoveryPct.ToArray();
             Weapons = rules.Weapons.Select(Weapon.From).ToArray();
+            Round3Weapons = (rules as GameRulesV4)?.Round3?.Weapons?.Select(Round2Rows.WeaponSpecV4Row.From).ToArray();
         }
 
         public GameRules ToDto()
         {
-            GameRules rules = Revision == GameEntry.Round2Revision ? new GameRulesV3 {
-                Round2 = new Round2Book {
-                    Enemies = Enemies ? Enemies.Motions?.Select(e => e.ToDto()).ToArray() : null,
-                    Attacks = Enemies ? Enemies.Volumes?.Select(a => a.ToDto()).ToArray() : null,
-                    Rooms = Rooms ? Rooms.Layouts?.Select(r => r?.ToDto()).ToArray() : null,
-                    Chunks = Rooms ? Rooms.MapChunks?.Select(c => c?.ToDto()).ToArray() : null
+            Round2Book round2 = Revision >= GameEntry.Round2Revision ? new Round2Book {
+                Enemies = Enemies ? Enemies.Motions?.Select(e => e.ToDto()).ToArray() : null,
+                Attacks = Enemies ? Enemies.Volumes?.Select(a => a.ToDto()).ToArray() : null,
+                Rooms = Rooms ? Rooms.Layouts?.Select(r => r?.ToDto()).ToArray() : null,
+                Chunks = Rooms ? Rooms.MapChunks?.Select(c => c?.ToDto()).ToArray() : null
+            } : null;
+
+            GameRules rules = Revision == GameEntry.Round3Revision
+                ? new GameRulesV4 {
+                    Round2 = round2,
+                    Round3 = new Round3Book {
+                        Weapons = Round3Weapons?.Select(w => w?.ToDto()).ToArray()
+                    }
                 }
-            } : new GameRules { Revision = Revision };
+                : Revision == GameEntry.Round2Revision
+                    ? new GameRulesV3 { Round2 = round2 }
+                    : new GameRules { Revision = Revision };
             rules.Start = new StatBlock(MaxHp, Damage, FireIntervalTicks, ManualReloadTicks, EmptyReloadTicks,
                 WalkSpeed, DepthSpeed, RollCooldownTicks);
             rules.Heal = new HealRule(NormalPct, ElevatedPct, ElevatedRoomIds?.ToArray());

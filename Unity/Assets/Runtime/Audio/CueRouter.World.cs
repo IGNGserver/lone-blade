@@ -68,6 +68,23 @@ namespace Westward
             if (world == null || e.RoomInstance != visit) return;
             switch (e.Kind)
             {
+                case Round2Events.MeleeSlash:
+                    if (!extended || Repeated(e)) return;
+                    key = "afterimage_whoosh";
+                    gain *= .95f;
+                    return;
+                case Round2Events.DoubleJumped:
+                    if (extended) key = "afterimage_whoosh";
+                    gain *= .6f;
+                    return;
+                case Round2Events.LockedDoorTouched:
+                    key = "gate_slam";
+                    gain *= .44f;
+                    return;
+                case Round2Events.TargetLockChanged:
+                    if (extended && e.C == 1 && e.B > 0) key = "menu_confirm";
+                    gain *= .32f;
+                    return;
                 case Round2Events.Landed:
                     if (e.A != player || !extended || e.Value < 2 * WorldUnits.Pixel) return;
                     key = "afterimage_whoosh";

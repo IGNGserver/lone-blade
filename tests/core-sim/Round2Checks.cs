@@ -16,9 +16,12 @@ static partial class Round2Checks
     {
         readonly RunRewards rewards;
         public Ledger(uint seed, int weapon)
+            : this(new RunRewards(rules, seed, weapon, new[] { 2, 9, 10 }), weapon) { }
+
+        public Ledger(RunRewards rewards, int weapon)
         {
             WeaponId = weapon;
-            rewards = new RunRewards(rules, seed, weapon, new[] { 2, 9, 10 });
+            this.rewards = rewards;
         }
         public int WeaponId { get; }
         public StatBlock Stats => rewards.Stats;

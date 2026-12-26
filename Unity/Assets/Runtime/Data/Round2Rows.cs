@@ -212,13 +212,14 @@ namespace Westward.Data
             public sbyte NavEdge;
             public byte Pick;
             public bool SlidePressed, JumpPressed, JumpHeld, UseReleased;
+            public sbyte TargetNavX, TargetNavY;
 
             internal static TickInputRow From(TickInput d) => new TickInputRow {
                 X = d.X, Y = d.Y, AimX = d.AimX, AimY = d.AimY, Point = d.Point, FireHeld = d.FireHeld,
                 UsePressed = d.UsePressed, UseHeld = d.UseHeld, RollPressed = d.RollPressed,
                 PausePressed = d.PausePressed, Interrupt = d.Interrupt, RollExitBuffered = d.RollExitBuffered,
                 NavEdge = d.NavEdge, Pick = d.Pick, SlidePressed = d.SlidePressed, JumpPressed = d.JumpPressed,
-                JumpHeld = d.JumpHeld, UseReleased = d.UseReleased
+                JumpHeld = d.JumpHeld, UseReleased = d.UseReleased, TargetNavX = d.TargetNavX, TargetNavY = d.TargetNavY
             };
 
             internal TickInput ToDto() => new TickInput {
@@ -226,7 +227,7 @@ namespace Westward.Data
                 UsePressed = UsePressed, UseHeld = UseHeld, RollPressed = RollPressed,
                 PausePressed = PausePressed, Interrupt = Interrupt, RollExitBuffered = RollExitBuffered,
                 NavEdge = NavEdge, Pick = Pick, SlidePressed = SlidePressed, JumpPressed = JumpPressed,
-                JumpHeld = JumpHeld, UseReleased = UseReleased
+                JumpHeld = JumpHeld, UseReleased = UseReleased, TargetNavX = TargetNavX, TargetNavY = TargetNavY
             };
         }
 
@@ -267,6 +268,7 @@ namespace Westward.Data
             public int JumpSpeed, Gravity, ReleaseSpeed;
             public int CoyoteTicks, JumpBufferTicks, SlideBufferTicks;
             public int SlideTicks, InvulnerableTicks, SlideCooldownTicks, JumpCancelTicks;
+            public int MaxAirJumps, DoubleJumpSpeed;
 
             internal static MotionSpecRow From(MotionSpec d) => new MotionSpecRow {
                 HalfX = d.HalfX, HalfZ = d.HalfZ, StandingHeight = d.StandingHeight,
@@ -276,7 +278,8 @@ namespace Westward.Data
                 CoyoteTicks = d.CoyoteTicks, JumpBufferTicks = d.JumpBufferTicks,
                 SlideBufferTicks = d.SlideBufferTicks, SlideTicks = d.SlideTicks,
                 InvulnerableTicks = d.InvulnerableTicks, SlideCooldownTicks = d.SlideCooldownTicks,
-                JumpCancelTicks = d.JumpCancelTicks
+                JumpCancelTicks = d.JumpCancelTicks, MaxAirJumps = d.MaxAirJumps,
+                DoubleJumpSpeed = d.DoubleJumpSpeed
             };
 
             internal MotionSpec ToDto() => new MotionSpec {
@@ -286,7 +289,34 @@ namespace Westward.Data
                 ReleaseSpeed = ReleaseSpeed, CoyoteTicks = CoyoteTicks, JumpBufferTicks = JumpBufferTicks,
                 SlideBufferTicks = SlideBufferTicks, SlideTicks = SlideTicks,
                 InvulnerableTicks = InvulnerableTicks, SlideCooldownTicks = SlideCooldownTicks,
-                JumpCancelTicks = JumpCancelTicks
+                JumpCancelTicks = JumpCancelTicks, MaxAirJumps = MaxAirJumps,
+                DoubleJumpSpeed = DoubleJumpSpeed
+            };
+        }
+
+        [Serializable]
+        public sealed class WeaponSpecV4Row
+        {
+            public int WeaponId, Capacity;
+            public int MeleeDamage, MeleeRange, MeleeIntervalTicks;
+            public int MoveSpeedPct, SlideCooldownDelta, OverheatThreshold;
+            public StatusKind BuffKind, DebuffKind;
+            public int BuffDurationTicks, DebuffDurationTicks;
+
+            internal static WeaponSpecV4Row From(WeaponSpecV4 d) => new WeaponSpecV4Row {
+                WeaponId = d.WeaponId, Capacity = d.Capacity, MeleeDamage = d.MeleeDamage,
+                MeleeRange = d.MeleeRange, MeleeIntervalTicks = d.MeleeIntervalTicks,
+                MoveSpeedPct = d.MoveSpeedPct, SlideCooldownDelta = d.SlideCooldownDelta,
+                OverheatThreshold = d.OverheatThreshold, BuffKind = d.BuffKind, DebuffKind = d.DebuffKind,
+                BuffDurationTicks = d.BuffDurationTicks, DebuffDurationTicks = d.DebuffDurationTicks
+            };
+
+            internal WeaponSpecV4 ToDto() => new WeaponSpecV4 {
+                WeaponId = WeaponId, Capacity = Capacity, MeleeDamage = MeleeDamage,
+                MeleeRange = MeleeRange, MeleeIntervalTicks = MeleeIntervalTicks,
+                MoveSpeedPct = MoveSpeedPct, SlideCooldownDelta = SlideCooldownDelta,
+                OverheatThreshold = OverheatThreshold, BuffKind = BuffKind, DebuffKind = DebuffKind,
+                BuffDurationTicks = BuffDurationTicks, DebuffDurationTicks = DebuffDurationTicks
             };
         }
 

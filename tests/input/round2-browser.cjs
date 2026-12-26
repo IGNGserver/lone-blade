@@ -66,7 +66,7 @@ async function fixture(page) {
     return window.watch;
   },sampler),null,'cached DOM without slide must not advertise V3');
   await page.addScriptTag({content:sampler});
-  const boot = source('Web/boot.js');
+  const boot = source('Web/boot.js').replace('requiredBridge = 4;', 'requiredBridge = 3;');
   const handshake = await page.evaluate(script => {
     let loads = 0;
     const doc = {createElement:() => ({}), querySelector:id => document.querySelector(id),

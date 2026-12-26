@@ -9,7 +9,7 @@ namespace Westward
     {
         // Headless default. The scene uses its authored, validated copy of the same book.
         public static CompiledRules DefaultCampaign() =>
-            new RulesCompiler().Compile(CampaignRules.CreateRound2());
+            new RulesCompiler().Compile(CampaignRules.CreateRound3());
 
         // Frozen two-room regression only. Never infer a mode from room count.
         public static GameRules Create() => new GameRules {

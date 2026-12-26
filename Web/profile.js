@@ -2,7 +2,7 @@
 
 (() => {
   const key = 'gufeng.profile.v1';
-  const prices = new Map([[9, 2], [10, 3], [2, 5]]);
+  const prices = new Map([[9, 2], [10, 3], [2, 5], [3, 6]]);
   // Bits 0..2 are the room 4, room 8 and escape payouts. Bit 3 commits the result.
   const resultBit = 8;
   const profileAward = 17; // Contract v0 SimEventKind.ProfileAward
@@ -25,11 +25,12 @@
       (p.run > 0 || p.awardMask === 0) &&
       Array.isArray(p.unlocked) && p.unlocked.every(id => prices.has(id)) &&
       new Set(p.unlocked).size === p.unlocked.length &&
-      (p.weapon === 1 || (p.weapon === 2 && p.unlocked.includes(2))) &&
+      (p.weapon === 1 || ([2, 3].includes(p.weapon) && p.unlocked.includes(p.weapon))) &&
       Number.isInteger(p.clearedTier) && p.clearedTier >= -1 && p.clearedTier <= 2 &&
       Array.isArray(p.best) && p.best.length === 3 &&
       p.best.every((n, i) => natural(n) && (n > 0) === (i <= p.clearedTier)) &&
-      p.settings && options.every(name => typeof p.settings[name] === 'boolean');
+      p.settings && (p.settings.hideTutorial === undefined || typeof p.settings.hideTutorial === 'boolean') &&
+      [undefined, null, '', 'zh', 'en'].includes(p.settings.lang) && options.every(name => typeof p.settings[name] === 'boolean');
   }
 
   function warn(message) {
@@ -155,13 +156,14 @@
     }
 
     function selectWeapon(id) {
-      if (id === state.weapon || (id !== 1 && !(id === 2 && state.unlocked.includes(2)))) return false;
+      if (id === state.weapon || (id !== 1 && !([2, 3].includes(id) && state.unlocked.includes(id)))) return false;
       state.weapon = id;
       return save();
     }
 
     function setSetting(name, value) {
-      if (!options.includes(name) || typeof value !== 'boolean' || state.settings[name] === value) return false;
+      const allowed = name === 'lang' ? ['zh', 'en'].includes(value) : options.includes(name) && typeof value === 'boolean';
+      if (!allowed || state.settings[name] === value) return false;
       state.settings[name] = value;
       return save();
     }

@@ -28,7 +28,10 @@ static class SliceChecks
         var data = JsonSerializer.Deserialize<ProfileData>(Console.ReadLine(), Json);
         ProfileData changed = null;
         var profile = new ProfileSession(data, snapshot => changed = snapshot);
-        var session = new SliceSession(Seed, rules, profile);
+        var storage = rules.Revision == GameEntry.Round3Revision ?
+            new MemorySaveStorage { Raw = Console.ReadLine() } : null;
+        int writes = 0;
+        var session = new SliceSession(Seed, rules, profile, storage == null ? null : new SaveSession(storage));
         if (market) CampaignChecks.ReachMarket(session);
         int version = GameEntry.Bridge(session.Mode);
         var host = new BrowserHost();
@@ -36,23 +39,34 @@ static class SliceChecks
         string line;
         while ((line = Console.ReadLine()) != null)
         {
-            WatchBridge.Packet = JsonSerializer.Deserialize<float[]>(line);
+            if (storage != null)
+            {
+                using var raw = JsonDocument.Parse(line);
+                session.MenuClick(raw.RootElement.GetProperty("click").GetInt32());
+                WatchBridge.Packet = raw.RootElement.GetProperty("input").Deserialize<float[]>();
+            }
+            else WatchBridge.Packet = JsonSerializer.Deserialize<float[]>(line);
             Check(host.TryRead(version, out var input), "Rejected browser packet");
             session.Display(input, false, 1d / 60);
             var hud = session.Hud;
-            if (version == WatchReadV3.Version)
+            if (version >= WatchReadV3.Version)
             {
                 WatchBridge.Slots = null;
                 WatchBridge.Metadata = null;
-                host.PresentV3(hud);
-                Check(WatchBridge.Slots == hud.Slots, "Missing V3 presentation");
+                if (storage != null) host.PresentV4(hud);
+                else host.PresentV3(hud);
+                Check(WatchBridge.Slots == hud.Slots, "Missing browser presentation");
                 Console.WriteLine(JsonSerializer.Serialize(new {
-                    slots = WatchBridge.Slots, meta = WatchBridge.Metadata, save = changed
+                    slots = WatchBridge.Slots, meta = WatchBridge.Metadata, save = changed,
+                    catalog = storage != null && writes != storage.Writes ? storage.Raw : null,
+                    jumped = session.Sim?.Events.Any(e => e.Kind == Round2Events.DoubleJumped) == true,
+                    hits = session.Sim?.Events.Where(e => e.Kind == Round2Events.MeleeSlash).Sum(e => e.Value) ?? 0
                 }, Json));
             }
             else Console.WriteLine(JsonSerializer.Serialize(new {
                 slots = hud.Slots, meta = revision == hud.MetaRevision ? null : hud.MetaJson, save = changed
             }, Json));
+            writes = storage?.Writes ?? 0;
             revision = hud.MetaRevision;
             changed = null;
             session.Sim?.ClearEvents();
@@ -128,7 +142,8 @@ static class SliceChecks
         CampaignChecks.Run(art, cues);
         var wave = Path.Combine(resources, "../Runtime/Audio/Resources/Wave2");
         cues.UnionWith(Directory.GetFiles(wave, "*.ogg").Select(Path.GetFileNameWithoutExtension));
-        var round2 = CampaignChecks.Load(resources);
+        CampaignChecks.Round3(CampaignChecks.Load(resources));
+        var round2 = new RulesCompiler().Compile(CampaignRules.CreateRound2());
         CheckRound2Clock(round2);
         using (var ledger = File.CreateText(Path.Combine(resources, "../../../ledger.jsonl")))
             CampaignChecks.Round2(round2, art, cues, p => ledger.WriteLine(JsonSerializer.Serialize(p, Json)));
@@ -237,8 +252,8 @@ static class SliceChecks
         Check(new SliceSession(Seed, fixture).Mode == CampaignMode.TwoRoomFixture &&
             new SliceSession(Seed, campaign).Mode == CampaignMode.Campaign, "Revision 1/2 route");
         var session = new SliceSession(Seed);
-        Check(session.Mode == CampaignMode.Round2 && GameEntry.Matches(3, 15, session.Hud.Slots),
-            "default Round 2 menu");
+        Check(session.Mode == CampaignMode.Round3 && GameEntry.Matches(4, 17, session.Hud.Slots),
+            "default Round 3 menu");
         // Deliberately use the fixture's two rooms. A count-based selector would start V2 here.
         var v3 = new CompiledRules(new GameRulesV3 { Rooms = fixture.Rooms, Round2 = new Round2Book() });
         var profile = new ProfileSession(new ProfileData(), _ => throw new Exception("Invalid book wrote a profile"));
@@ -251,6 +266,6 @@ static class SliceChecks
         var wrong = new CompiledRules(new GameRules { Revision = 2, Rooms = fixture.Rooms });
         try { _ = new SliceSession(Seed, wrong); throw new Exception("Revision 2 used two-room fallback"); }
         catch (ArgumentException e) when (e.ParamName == "rules") { }
-        Console.WriteLine("PASS V1/V2/V3 rules: revision selects campaign, mismatched books rejected before play");
+        Console.WriteLine("PASS V1/V2/V3/V4 rules: revision selects campaign, mismatched books rejected before play");
     }
 }

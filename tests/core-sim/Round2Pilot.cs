@@ -38,14 +38,15 @@ static partial class Round2Checks
 
     // No state injection. M2 certifies geometry, so expand its one-tick actions
     // into real release edges, repeated shots, key combat and the full duel.
-    internal static IEnumerable<TickInput> Pilot(CombatSim s)
+    internal static IEnumerable<TickInput> Pilot(CombatSim s,
+        Func<RoomBlueprint, IReadOnlyList<RouteStep>> route = null, bool restored = false)
     {
         for (int room = 1; room <= 12; room++)
         {
             var f = s.Frame;
             var w = f.World;
-            Check(f.Room == room && f.Phase == RunPhase.Combat && w.RoomInstance == room &&
-                s.Ammo == 5 && w.SpawnCount == 0, "entry " + Where(s));
+            Check(f.Room == room && f.Phase == RunPhase.Combat && w.RoomInstance == room + (restored ? 1 : 0) &&
+                s.Ammo == s.MagazineCapacity && w.SpawnCount == 0, "entry " + Where(s));
             if (w.Objective.Kind == ObjectiveKind.Key)
             {
                 for (int n = 0; n < 400 && (w.Objective.Flags & ObjectiveFlags.KeyDropped) == 0; n++)
@@ -58,7 +59,7 @@ static partial class Round2Checks
                 Check((w.Objective.Flags & ObjectiveFlags.KeyDropped) != 0 && w.Objective.Done == 0,
                     "key must drop before pickup " + Where(s));
             }
-            foreach (var leg in s.Blueprint.SafeRoute)
+            foreach (var leg in route?.Invoke(s.Blueprint) ?? s.Blueprint.SafeRoute)
             for (int n = 0; n < leg.Ticks; n++)
             {
                 var action = leg.Input;

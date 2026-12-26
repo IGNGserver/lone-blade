@@ -134,12 +134,32 @@ namespace Westward.Contracts
         public RewardBook Rewards;
     }
 
-    // Keep the serialized Revision 1/2 books exact. Revision 3 attaches the new
-    // rows by numeric ID, without reinterpreting legacy Packets or shape A/B.
-    public sealed class GameRulesV3 : GameRules
+    // Keep the serialized Revision 1/2/3 books exact. Revision 3 attaches Round2
+    // by numeric ID, and Revision 4 attaches Round3 weapon traits and statuses.
+    public class GameRulesV3 : GameRules
     {
         public GameRulesV3() { Revision = GameEntry.Round2Revision; }
         public Round2Book Round2;
+    }
+
+    public sealed class WeaponSpecV4
+    {
+        public int WeaponId, Capacity;
+        public int MeleeDamage, MeleeRange, MeleeIntervalTicks;
+        public int MoveSpeedPct, SlideCooldownDelta, OverheatThreshold;
+        public StatusKind BuffKind, DebuffKind;
+        public int BuffDurationTicks, DebuffDurationTicks;
+    }
+
+    public sealed class Round3Book
+    {
+        public WeaponSpecV4[] Weapons;
+    }
+
+    public sealed class GameRulesV4 : GameRulesV3
+    {
+        public GameRulesV4() { Revision = GameEntry.Round3Revision; }
+        public Round3Book Round3;
     }
 
     public sealed class CompiledRules
@@ -153,14 +173,18 @@ namespace Westward.Contracts
         public HealRule Heal { get; }
         public int[] TierRecoveryPct { get; }
         public Round2Book Round2 { get; }
+        public Round3Book Round3 { get; }
 
         // The compiler transfers its validated, detached copy. Consumers must never mutate it.
         public CompiledRules(GameRules snapshot)
         {
             Revision = snapshot.Revision;
             Round2 = (snapshot as GameRulesV3)?.Round2;
-            if ((Revision == GameEntry.Round2Revision) != (Round2 != null))
-                throw new System.ArgumentException("Revision 3 requires a detached Round2 book", nameof(snapshot));
+            Round3 = (snapshot as GameRulesV4)?.Round3;
+            if ((Revision >= GameEntry.Round2Revision) != (Round2 != null))
+                throw new System.ArgumentException("Revision 3+ requires a detached Round2 book", nameof(snapshot));
+            if ((Revision == GameEntry.Round3Revision) != (Round3 != null))
+                throw new System.ArgumentException("Revision 4 requires a detached Round3 book", nameof(snapshot));
             Start = snapshot.Start;
             Weapons = snapshot.Weapons;
             Enemies = snapshot.Enemies;

@@ -23,7 +23,7 @@ namespace Westward.Contracts
         public ShadowAnchor Shadow;
     }
 
-    public enum AimMode : byte { None, Pointer, Forward, SameLane, Adjacent, Counter, Interaction }
+    public enum AimMode : byte { None, Pointer, Forward, SameLane, Adjacent, Counter, Interaction, Melee }
 
     public struct AimSolution
     {
@@ -31,6 +31,7 @@ namespace Westward.Contracts
         public AimMode Mode;
         public WorldPoint Impact;
         public bool Aligned;
+        public bool ManualLock;
     }
 
     // Optional V3 payload. The old Frame and its screen-space ActorView.Y keep
@@ -62,5 +63,7 @@ namespace Westward.Contracts
         public ObjectiveState Objective;
         public DefenseFlags Defenses;
         public int Combo, ComboTicks;
+        public byte TutorialStep;
+        public WorldPoint TutorialTarget;
     }
 }

@@ -27,6 +27,19 @@ namespace Westward
         internal static readonly string[] ObjectivesEn = { "", "Hold the gate", "Destroy beacons", "Collect tokens", "Light lanterns", "Defeat the courier", "Defeat the commander" };
         internal static readonly string[] SpecialEn = { "Break locks", "Destroy carts", "Defeat the captain", "Pick up the key", "Objective complete", "Approach the gate", "Confirm", "Hazard zone", "Sidestep the red line", "Jump over logs", "Jump", "Slide", "Fire", "Pause", "Enter the zone" };
 
+        internal static readonly string[] Title = { "新游戏", "继续游戏", "整备", "设置" };
+        internal static readonly string[] TitleEn = { "New game", "Continue", "Loadout", "Settings" };
+        internal static readonly string[] Pause = { "继续", "保存进度", "读取存档", "设置", "返回主菜单" };
+        internal static readonly string[] PauseEn = { "Resume", "Save", "Load", "Settings", "Main menu" };
+        internal static readonly string[] Options = { "静音", "减少闪烁", "关闭震屏", "界面语言", "新手教程", "返回" };
+        internal static readonly string[] OptionsEn = { "Mute", "Less flash", "No shake", "Language", "Tutorial", "Back" };
+        internal static readonly string[] Weapons = { "火铳", "短铳", "陌刀重铳" };
+        internal static readonly string[] WeaponsEn = { "Musket", "Pistol", "Blade gun" };
+        internal static readonly string[] Effects = { "疾步", "剑意", "锋芒", "破甲", "流血", "散逸", "沉重", "过热" };
+        internal static readonly string[] EffectsEn = { "Haste", "Flow", "Edge", "Break", "Bleed", "Spread", "Heavy", "Heat" };
+        internal static readonly string[] Guide = { "靠近灯火，按 E / Y 点亮", "按住空格 / A 高跳，空中再按二段跳", "F 开火 · 方向键切换锁定 · 靠近点灯", "门锁已解，向右走到门前按 E / Y", "按住 E + F 或左键击碎锁具", "击碎剩下的锁具" };
+        internal static readonly string[] GuideEn = { "Move to lantern · E / Y to light", "Hold Space / A · Tap again in air", "F fire · Arrows switch · Light lantern", "Unlocked · Go right · E / Y to exit", "Hold E + F or click locks", "Break remaining locks" };
+
         internal static string Room(int number, bool en)
         {
             int i = Math.Clamp(number, 1, 12) - 1;

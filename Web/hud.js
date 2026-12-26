@@ -17,26 +17,39 @@ const watchWords = {
   BossEn: ["Gate Commander", "Commander · Phase 1", "Commander · Phase 2"],
   ObjectivesEn: ["", "Hold the gate", "Destroy beacons", "Collect tokens", "Light lanterns", "Defeat the courier", "Defeat the commander"],
   SpecialEn: ["Break locks", "Destroy carts", "Defeat the captain", "Pick up the key", "Objective complete", "Approach the gate", "Confirm", "Hazard zone", "Sidestep the red line", "Jump over logs", "Jump", "Slide", "Fire", "Pause", "Enter the zone"],
+  Title: ["新游戏", "继续游戏", "整备", "设置"],
+  TitleEn: ["New game", "Continue", "Loadout", "Settings"],
+  Pause: ["继续", "保存进度", "读取存档", "设置", "返回主菜单"],
+  PauseEn: ["Resume", "Save", "Load", "Settings", "Main menu"],
+  Options: ["静音", "减少闪烁", "关闭震屏", "界面语言", "新手教程", "返回"],
+  OptionsEn: ["Mute", "Less flash", "No shake", "Language", "Tutorial", "Back"],
+  Weapons: ["火铳", "短铳", "陌刀重铳"],
+  WeaponsEn: ["Musket", "Pistol", "Blade gun"],
+  Effects: ["疾步", "剑意", "锋芒", "破甲", "流血", "散逸", "沉重", "过热"],
+  EffectsEn: ["Haste", "Flow", "Edge", "Break", "Bleed", "Spread", "Heavy", "Heat"],
+  Guide: ["靠近灯火，按 E / Y 点亮", "按住空格 / A 高跳，空中再按二段跳", "F 开火 · 方向键切换锁定 · 靠近点灯", "门锁已解，向右走到门前按 E / Y", "按住 E + F 或左键击碎锁具", "击碎剩下的锁具"],
+  GuideEn: ["Move to lantern · E / Y to light", "Hold Space / A · Tap again in air", "F fire · Arrows switch · Light lantern", "Unlocked · Go right · E / Y to exit", "Hold E + F or click locks", "Break remaining locks"],
 };
 
 // Own presentation only. watch.js routes data-action and data-pick to the input latch.
 function createWatchHud(clear, bridge = document.documentElement.dataset.bridge) {
   const $ = id => document.getElementById(id);
-  const v3 = Number(bridge) === 3;
-  const en = v3 && new URLSearchParams(location.search).get('lang') === 'en';
+  const v4 = Number(bridge) === 4;
+  const v3 = v4 || Number(bridge) === 3;
+  let en = v3 && new URLSearchParams(location.search).get('lang') === 'en';
   const t = (zh, english) => en && english ? english : zh;
   const table = name => t(watchWords[name], watchWords[name + 'En']);
-  const action = table('Actions'), special = table('Special');
+  let action = table('Actions'), special = table('Special');
   const main = document.querySelector('main'), header = document.querySelector('header');
   const cards = [...document.querySelectorAll('#cards [data-pick]')];
   const options = [...document.querySelectorAll('#settings input')];
-  const slots = new Int32Array(v3 ? 32 : 20), previousLegacy = new Int32Array(7);
+  const slots = new Int32Array(v4 ? 36 : v3 ? 32 : 20), previousLegacy = new Int32Array(7);
   const TITLE = 0, COMBAT = 1, EXIT = 2, DRAFT = 3, WON = 4, LOST = 5, LOADOUT = 6;
   const PAUSED = 1, NEAR = 2, RELOAD = 4, LOCK = 8;
-  const tiers = t(['初更', '二更', '三更'], ['Watch I','Watch II','Watch III']);
-  const districts = v3 ? table('Districts') : ['内城', '军营', '西门'];
+  let tiers = t(['初更', '二更', '三更'], ['Watch I','Watch II','Watch III']);
+  let districts = v3 ? table('Districts') : ['内城', '军营', '西门'];
   // Contract AttackKind order, including GunLine = 0. Missing cause stays blank.
-  const causes = table('Causes');
+  let causes = table('Causes');
   let touch = navigator.maxTouchPoints > 0;
   let inMenu = true, ready = false, hintDevice = touch ? 'touch' : 'keys';
   let screen = '', metadata = {}, lastMeta = null;
@@ -71,6 +84,22 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
       'WASD Move   Space Jump   Shift/C Slide   Mouse/F Fire   E Use   Esc Pause'));
     text($('pad'), t('左杆移动　右杆选向　南键跳跃　东键滑铲　RT 开火　北键交互　Start 暂停',
       'Left Move   Right Aim   A Jump   B Slide   RT Fire   Y Use   Start Pause'));
+    if (v4) {
+      text($('keys'), t('WASD 移动 · 空格二段跳 · 方向键锁定 · F 开火 · E 交互',
+        'WASD Move · Space Jump twice · Arrows Lock · F Fire · E Use'));
+      text($('pad'), t('左杆移动 · A 二段跳 · 方向键锁定 · B 滑铲 · RT 开火 · Y 交互',
+        'Stick Move · A Jump twice · D-pad Lock · B Slide · RT Fire · Y Use'));
+      document.title = t('孤锋出关','Lone Blade');
+      label($('game'), document.title);
+      text($('healthLabel'), t('体力','HP'));
+      text($('mirror'), t('护心镜','Mirror'));
+      text($('ward'), t('护符','Ward'));
+      label($('stick'), t('虚拟摇杆','Movement'));
+      label($('counter'), t('反击就绪，开火造成双倍伤害','Counter ready, fire for double damage'));
+      label($('cards'), t('选择一张','Pick one'));
+      text($('mismatch'), t('界面版本不匹配，请刷新页面。','Version mismatch. Refresh this page.'));
+      return;
+    }
     if (!en) return;
     document.title = 'Lone Blade';
     $('game').setAttribute('aria-label', document.title);
@@ -171,7 +200,7 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
   // Keep keyboard activation of a checkbox from also confirming a menu.
   window.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const option = options.includes(event.target);
+    const option = options.includes(event.target) || (v4 && event.target.closest?.('#round3-menu button'));
     const card = cards.includes(event.target) || event.target === $('alternate');
     if ((!option && !card) || !['Space', 'Enter', 'NumpadEnter', 'KeyE'].includes(event.code)) return;
     // Use the host's normal confirmation edge for its cursor. A tabbed card
@@ -198,15 +227,30 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
       for (const key of ['ranks','relics','unlocked','best'])
         if (value[key] != null && !Array.isArray(value[key])) return false;
     } else if (value.rev === metadata.rev) return;
+    if (v4) {
+      if (!validMeta(value)) return false;
+      if (value.lang && en !== (value.lang === 'en')) {
+        en = value.lang === 'en';
+        action = table('Actions');
+        special = table('Special');
+        rooms = table('Rooms');
+        districts = table('Districts');
+        causes = table('Causes');
+        tiers = t(['初更','二更','三更'], ['Watch I','Watch II','Watch III']);
+        rewards = en ? rewardsEn : rewardsZh;
+        round2Controls();
+      }
+    }
     metadata = value;
     lastMeta = json;
     if (value.settings) applySettings(value.settings);
     if (ready && slots[0] >= 2) {
-      if (!$('menu').hidden) menu();
+      if (v4 && !$('round3-menu').hidden) pageV4();
+      else if (!$('menu').hidden) menu();
       else play();
     }
   }
-  const rooms = v3 ? table('Rooms') : ['封街','巷口','灯市','闭坊','点兵','操场','鼓巷','夜鼓','瓮城','箭楼','闸前','西门'];
+  let rooms = v3 ? table('Rooms') : ['封街','巷口','灯市','闭坊','点兵','操场','鼓巷','夜鼓','瓮城','箭楼','闸前','西门'];
   const difficulty = v3 ? t([
     '初更出关后开启二更','第 3 至 11 关增援更快，出关后开启三更','增援更快，普通敌人收招缩短 15%，每 7 秒落火'
   ], ['Escape to unlock Watch II','Faster reinforcements in rooms 3–11. Escape to unlock Watch III.',
@@ -230,23 +274,26 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
     inMenu = menuVisible || paused || !ready;
     $('field').dataset.phase = slots[1];
     show($('mismatch'), !ready);
-    show($('menu'), menuVisible);
+    const custom = v4 && ready && (paused || [TITLE,LOADOUT,7,8].includes(slots[1]));
+    if (v4) show($('round3-menu'), custom);
+    show($('menu'), menuVisible && !custom);
     show(header, playVisible);
-    show($('paused'), paused);
+    show($('paused'), paused && !custom);
     $('menu').inert = header.inert = paused;
     (paused ? $('paused') : $('menu')).append($('settings'));
-    show($('settings'), paused || next === '0');
+    show($('settings'), !v4 && (paused || next === '0'));
     layout();
   }
 
   // RewardEffect IDs are stable. Weapon 2 belongs to the separate profile shop.
-  const rewards = en ? [
+  const rewardsEn = [
     null,['Vigor'],['Power'],['Tempo'],['Agility'],['Bell','Counter window\n0.8 → 1.1s'],
     ['Belt','Counter hit +2\nFull ends reload'],['Wedge','Your barrels and\nbraziers deal +10'],
     ['Mirror','First hit per room\n-8 damage, min 1'],['Echo','Counter echoes\nhalf base damage\nwithin 90'],
     ['Boots','Perfect sidestep\nSlide wait -0.4s'],['Salve','Heal 20 HP'],
     ['Pouch','Next room: first\nreload is instant'],['Ward','Next hit\n-5 damage']
-  ] : [
+  ];
+  const rewardsZh = [
     null, ['体魄'], ['火力'], ['机簧'], ['身法'],
     ['铜铃','反击时限\n0.8 → 1.1 秒'],
     ['快带','反击命中补 2 发\n满 5 发即停装填'],
@@ -258,6 +305,7 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
     ['弹袋','下关首次装填\n立即完成'],
     ['护符','下次受伤 -5\n仅生效一次']
   ];
+  let rewards = en ? rewardsEn : rewardsZh;
   const gear = [[9,2],[10,3],[2,5]];
   function describe(id) {
     const rank = metadata.ranks?.[id - 1] || 0;
@@ -308,7 +356,7 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
     show($('hint'), !loadout);
     show(document.querySelector('#menu a'), phase === TITLE);
     if (choices) renderCards(loadout);
-    const weapon = metadata.weapon === 2 ? t('短铳','Pistol') : t('火铳','Musket');
+    const weapon = v4 ? weaponName(metadata.weapon) : metadata.weapon === 2 ? t('短铳','Pistol') : t('火铳','Musket');
     text($('chapter'), draft ? room + '　·　' + balance : [tiers[tier],weapon,balance].join('　·　'));
     text($('heading'), t(['孤锋出关','','','三选一','破晓出关','止步长街','出关整备'],
       ['Lone Blade','','','Pick one','Daybreak','Defeat','Loadout'])[phase]);
@@ -391,6 +439,7 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
     else if (slots[7] === 9 || (slots[2] & LOCK)) hint = special[7];
     else if (candidate === 1) hint = key + action[1];
     else hint = t('在场 ','Enemies ') + slots[8];
+    if (v4) hint = guideV4(state, hint);
     text($('detail'), hint);
     text($('use'), candidate === 6 ? t('交互','Use') : action[candidate] || t('交互','Use'));
   }
@@ -402,7 +451,8 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
     round2Prompt();
     const slide = $('slide'), wait = slots[10];
     slide.classList.toggle('cooling', wait > 0);
-    const total = 81 - 9 * (metadata.ranks?.[3] || 0);
+    const total = 81 - 9 * (metadata.ranks?.[3] || 0) +
+      (v4 && metadata.weapon === 3 ? 12 : 0) - (v4 && (slots[34] & 1) ? 10 : 0);
     slide.style.setProperty('--ready', Math.max(0, 1 - wait / Math.max(1,total)) + 'turn');
     const cooldown = special[11] + (wait ? ' ' + (Math.ceil(wait / 6) / 10).toFixed(1) + t(' 秒','s') : t('就绪',' ready'));
     text($('rollState'), cooldown);
@@ -472,6 +522,7 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
     if (v3) {
       bar($('loss'), slots[3], slots[4]);
       progress();
+      if (v4) stateV4();
     } else {
       text($('objective'), roomName(slots[7]) + (exit ? ' · 通行' : slots[7] === 12 ? ' · 决战' : ' · 清街'));
       text($('detail'), exit ? (near ? '确认出门 →' : '走向右侧城门 →') :
@@ -480,7 +531,7 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
       $('roll').classList.toggle('cooling', slots[10] > 0);
       text($('rollState'), slots[10] ? '翻滚 ' + (Math.ceil(slots[10] / 6) / 10).toFixed(1) : '翻滚就绪');
     }
-    $('detail').classList.toggle('locked', locked);
+    $('detail').classList.toggle('locked', locked || (v4 && slots[25] === 7));
     text($('kills'), t('击退 ','Kills ') + slots[9]);
     text($('seals'), t('关印 ','Seals ') + slots[18]);
     show($('seals'), true);
@@ -545,8 +596,8 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
 
   function hud(packet, sync = false) {
     if (!v3 && arguments.length === 7 && typeof packet === 'number') return legacy.apply(null, arguments);
-    if (packet?.length !== slots.length || packet[0] !== (v3 ? 3 : 2) || !Number.isInteger(packet[1]) ||
-        packet[1] < TITLE || packet[1] > LOADOUT ||
+    if (packet?.length !== slots.length || packet[0] !== (v4 ? 4 : v3 ? 3 : 2) || !Number.isInteger(packet[1]) ||
+        packet[1] < TITLE || packet[1] > (v4 ? 8 : LOADOUT) || (v4 && !validV4(packet)) ||
         (packet[2] & ~15) || packet[6] < 0 || packet[6] > 64 ||
         (v3 && (packet[19] < 0 || packet[19] > 2 || packet[7] > 12 ||
           ((packet[1] === COMBAT || packet[1] === EXIT) && packet[7] < 1)))) {
@@ -571,7 +622,7 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
     }
     if (!changed) return;
     ready = true;
-    const phase = slots[1], paused = !!(slots[2] & PAUSED);
+    const phase = slots[1], paused = !!(slots[2] & PAUSED) && (!v4 || phase < 7);
     const playing = phase === COMBAT || phase === EXIT;
     transition(String(phase) + (paused ? '-paused' : ''), !playing, playing, paused);
     if (v3) {
@@ -581,9 +632,11 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
       if (field.interaction !== String(slots[25])) field.interaction = slots[25];
     }
     if (firstRoom !== (slots[7] <= 1)) prompts();
-    if (playing) play();
+    const custom = v4 && !$('round3-menu').hidden;
+    if (custom) pageV4();
+    else if (playing) play();
     else menu();
-    if (paused) {
+    if (paused && !custom) {
       text($('pauseRoom'), roomName(slots[7]) + '　·　' + tiers[slots[19]]);
       text($('pauseGuide'), v3 ? pauseHelp() : slots[7] === 12 ? '点名、连铳要上下避让，破阵要绕后，封路要躲落火' :
         '收齿前移出条纹，亮金时开火反击。按住交互再开火可瞄准机关。');
@@ -598,7 +651,7 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
     if (screen !== oldScreen || oldSelection !== slots[14]) {
       const selected = (phase === DRAFT || phase === LOADOUT) && cards[slots[14]];
       const target = paused ? $('resume') : playing ? $('game') : selected || $('go');
-      target.focus({preventScroll:true});
+      if (!custom) target.focus({preventScroll:true});
     }
     if (gain > 0 && !paused) {
       const node = playing ? $('seals') : $('chapter');
@@ -619,10 +672,172 @@ function createWatchHud(clear, bridge = document.documentElement.dataset.bridge)
       t('跳过低刺，连铳每次都要换道，避开落火。','Jump low thrusts. Dodge both shots and falling fire.') :
       t('前后移步躲开红线，跳过滚木。按住交互再开火瞄准机关。','Sidestep red lines. Jump logs. Hold Use and fire at props.'));
   }
+  // V4 menu buttons address the session's Round3Menu, independently of
+  // WatchRead's three draft picks. Only the session can confirm a mutation.
+  const pages = ['title-actions','pause-actions','settings-panel','save-panel','gear-panel'];
+  if (v4) {
+    main.classList.add('round3');
+    for (const [panel, count] of [['pause-actions',5],['settings-panel',6],['save-panel',13],['gear-panel',7]]) {
+      for (let i = 0; i < count; i++) {
+        if (panel === 'save-panel' && i < 12 && i % 3 === 0) $(panel).append(document.createElement('span'));
+        const button = document.createElement('button');
+        if (panel === 'gear-panel' && i < 4) {
+          for (const tag of ['b','span','span','small']) button.append(document.createElement(tag));
+        }
+        $(panel).append(button);
+      }
+    }
+    $('settings-panel').lastElementChild.id = 'settings-back';
+    for (const panel of pages) {
+      $(panel).querySelectorAll('button').forEach((button, i) => {
+        button.addEventListener('click', () => {
+          if (!ready || !inMenu || button.disabled || button.closest('[hidden]')) return;
+          window.dispatchEvent(new CustomEvent('watch:menu', {
+            detail:{phase:slots[1], paused:!!(slots[2] & PAUSED), index:i}
+          }));
+        });
+      });
+    }
+  }
+
+  function validV4(p) {
+    return p.every(n => n === (n | 0)) && p[20] >= 0 && p[20] <= 6 && p[25] >= 0 && p[25] <= 7 &&
+      !(p[32] & ~0x3ffff) && (!p[32] || !!(p[32] & 65535)) && !(p[33] & ~0x1ffff) &&
+      !(p[34] & ~7) && !(p[35] & ~31);
+  }
+
+  function validMeta(m) {
+    const validList = (values, lo, hi) => values == null || (Array.isArray(values) &&
+      values.every(s => Number.isInteger(s?.kind) && s.kind >= lo && s.kind <= hi &&
+        Number.isInteger(s.stacks) && s.stacks >= 0 && Number.isInteger(s.remainingTicks) && s.remainingTicks >= 0));
+    return [undefined,'zh','en'].includes(m.lang) &&
+      (m.tutorialStep == null || (Number.isInteger(m.tutorialStep) && m.tutorialStep >= 0 && m.tutorialStep <= 6)) &&
+      validList(m.buffs, 1, 3) && validList(m.debuffs, 4, 8) &&
+      (m.saveSlots == null || (Array.isArray(m.saveSlots) && [0,4].includes(m.saveSlots.length) &&
+        m.saveSlots.every((s,i) => s?.slotId === i && typeof s.occupied === 'boolean' &&
+          (!s.occupied || (s.room >= 1 && s.room <= 12 && s.hp > 0 && s.hp <= s.maxHp &&
+            [1,2,3].includes(s.weaponId) && [0,1,2].includes(s.tier) && Number.isInteger(s.elapsedTicks))))));
+  }
+
+  function weaponName(id) { return table('Weapons')[id - 1] || table('Weapons')[0]; }
+
+  function pageV4() {
+    const phase = slots[1];
+    const selected = phase === TITLE && slots[14] < 0 ? metadata.titleCursor ?? 0 : slots[14] % 16;
+    const panel = phase === 7 ? 'settings-panel' : phase === 8 ? 'save-panel' :
+      phase === LOADOUT ? 'gear-panel' : phase === TITLE ? 'title-actions' : 'pause-actions';
+    for (const id of pages) show($(id), id === panel);
+    const titles = [t('孤锋出关','Lone Blade'), table('Special')[13], table('Title')[3],
+      t('存档','Save slots'), table('Title')[2]];
+    text($('page-title'), titles[pages.indexOf(panel)]);
+    text($('page-context'), [tiers[slots[19]],weaponName(metadata.weapon),slots[18] + t(' 关印',' seals')].join(' · '));
+    show($('page-credits'), phase === TITLE);
+    text($('page-credits'), t('署名与源码','Credits'));
+    const back = table('Options')[5], settings = metadata.settings || {};
+    const toggles = [settings.mute, settings.reducedFlash, settings.noShake, false, metadata.tutorialEnabled !== false];
+    let note = t('方向键选择 · E / Y 确认 · Esc / B 返回','Arrows · E / Y confirm · Esc / B back');
+    if (phase === TITLE && !metadata.hasSave) note = t('暂无可用存档','No saves available');
+    if (phase === LOADOUT) note = t(['初更出关后开启二更','增援更快，出关后开启三更','增援更快，收招缩短，留意落火'][slots[19]],
+      ['Escape to unlock Watch II','Faster reinforcements','Faster recovery · Watch for fire'][slots[19]]);
+    if (phase === LOADOUT && selected === 2)
+      note = t('近战击杀加速 · 连续远射两次，装填变慢','Close kills boost speed · Two long shots slow reload');
+    if (phase === LOADOUT && selected === 3)
+      note = t('剑击回弹 · 移速降低 · 连击四次过热，滑铲散热','Slash restores ammo · Slower movement · Four attacks heat up · Slide to cool');
+    if (phase === 8 && slots[14] >= 16) note = t('再次确认或按返回取消','Confirm again or go back to cancel');
+    text($('page-note'), note);
+    const buttons = $(panel).querySelectorAll('button');
+    buttons.forEach((button, i) => {
+      let name, enabled = true;
+      if (phase === TITLE) {
+        name = table('Title')[i];
+        enabled = i !== 1 || metadata.hasSave === true;
+      } else if (phase === 7) {
+        name = table('Options')[i];
+        if (i === 3) name += t(' · 简体中文',' · English');
+        else if (i !== 5) name += toggles[i] ? t(' · 开',' · On') : t(' · 关',' · Off');
+      } else if (phase === 8) {
+        if (i === 12) name = back;
+        else {
+          const id = Math.floor(i / 3), save = metadata.saveSlots?.[id], confirm = slots[14] === i + 16;
+          const title = id ? t('存档 ','Slot ') + id : t('自动存档','Auto');
+          if (i % 3 === 0) {
+            const info = save?.occupied ?
+              title + ' · ' + save.room + ' ' + rooms[save.room-1] + ' · ' + tiers[save.tier] + '\n' +
+              weaponName(save.weaponId) + ' · HP ' + save.hp + '/' + save.maxHp + ' · ' + clock(save.elapsedTicks) :
+              title + t(' · 空存档',' · Empty');
+            text(button.previousElementSibling, info);
+            name = t('读取','Load');
+          } else if (i % 3 === 1) name = confirm ? t('确认覆盖','Replace?') :
+            save?.occupied ? t('覆盖保存','Replace') : t('保存','Save');
+          else name = confirm ? t('确认删除','Delete?') : t('删除','Delete');
+          enabled = i % 3 === 1 ? !!save && id > 0 && [COMBAT,DRAFT].includes(metadata.settingsReturnPhase) : !!save?.occupied;
+          label(button, title + ' · ' + name);
+        }
+      } else if (phase === LOADOUT) {
+        if (i < 4) {
+          const id = [9,10,2,3][i], price = [2,3,5,6][i], owned = metadata.unlocked?.includes(id);
+          const [heading,positive,negative,state] = button.children;
+          text(heading, i < 2 ? rewards[id][0] : weaponName(id));
+          text(positive, [t('反击弹射','Ricochet'), t('闪避减冷却','Dodge bonus'),
+            t('+ 疾步','+ Haste'), t('+ 破甲 · 剑意','+ Break · Flow')][i]);
+          text(negative, ['', '', t('- 远射散逸','- Spread'), t('- 沉重 · 过热','- Heavy · Heat')][i]);
+          text(state, !owned ? price + t(' 关印',' seals') + (slots[18] < price ? t(' · 不足',' · Low') : '') :
+            i < 2 ? t('已入牌池','Owned') : metadata.weapon === id ? t('已装备','Equipped') : t('可装备','Equip'));
+        } else name = [tiers[slots[19]], table('Title')[0], back][i-4];
+      } else {
+        name = table('Pause')[i];
+        enabled = phase !== EXIT || i !== 1;
+      }
+      if (name) text(button, name);
+      button.disabled = !enabled;
+      button.setAttribute('aria-pressed', String(enabled && selected === i));
+    });
+    if (buttons[selected] && !buttons[selected].disabled) buttons[selected].focus({preventScroll:true});
+  }
+
+  function guideV4(state, fallback) {
+    const use = hintDevice === 'touch' ? t('交互','Use') : hintDevice === 'pad' ? 'Y' : 'E';
+    const fire = hintDevice === 'touch' ? t('开火','Fire') : hintDevice === 'pad' ? 'RT' : 'F';
+    if (slots[25] === 7) {
+      const left = Math.max(0, slots[22] - slots[21]);
+      const task = slots[20] === 4 ? use + t(' 点灯，还差 ',' Light · ') + left :
+        slots[20] === 2 ? use + '+' + fire + t(' 射击，还差 ',' Shoot · ') + left : goal();
+      return t('门已上锁 · ','Locked · ') + task;
+    }
+    if (state.tutorialEnabled !== false && state.tutorialStep) {
+      if (hintDevice === 'touch') return t(['靠近灯火 · 轻触交互','按住跳跃 · 空中再按二段跳','开火迎敌 · 靠近点灯',
+        '门锁已解 · 向右走到门前交互','按住交互 + 开火击碎锁具','击碎剩下的锁具'],
+        ['Approach lantern · Use','Hold Jump · Tap again in air','Fire · Approach lantern',
+          'Unlocked · Go right · Use','Hold Use + Fire at locks','Break remaining locks'])[state.tutorialStep - 1];
+      return table('Guide')[state.tutorialStep - 1].replace('E + F', use + ' + ' + fire)
+        .replace('F ', fire + ' ').replace('空格 / A', hintDevice === 'pad' ? 'A' : '空格');
+    }
+    if (slots[1] === EXIT) return t('门锁已解 · ','Unlocked · ') + fallback;
+    return fallback;
+  }
+
+  function stateV4() {
+    const aim = slots[32], melee = slots[33], target = aim & 65535, cooldown = melee & 65535;
+    let mode = target ? (aim & 65536 ? t('手动','Manual') : t('自动','Auto')) + ' #' + target : '';
+    if (melee & 65536) mode += cooldown ? ' ' + (Math.ceil(cooldown / 6) / 10) + 's' : t(' 近身剑攻就绪',' Slash ready');
+    const state = roomMeta();
+    for (const [id, bits, offset] of [['buffs', slots[34], 0], ['debuffs', slots[35], 3]]) {
+      const list = [];
+      for (let i = 0; bits >> i; i++) {
+        if (!(bits & (1 << i))) continue;
+        const status = state[id]?.find(item => item.kind === i + offset + 1);
+        list.push(table('Effects')[offset + i] + (status?.stacks > 1 ? '×' + status.stacks : ''));
+      }
+      text($(id), list.join(' '));
+    }
+    text($('target'), mode);
+    show($('battle-state'), mode || slots[34] || slots[35]);
+  }
+
   if (v3) round2Controls();
   layout();
   return {
-    ...(v3 ? {hudV3:hud} : {hud}), meta, hint,
+    ...(v4 ? {hudV4:hud} : v3 ? {hudV3:hud} : {hud}), meta, hint,
     get settings() { return settings(); },
     get ready() { return ready; },
     get inMenu() { return inMenu; },

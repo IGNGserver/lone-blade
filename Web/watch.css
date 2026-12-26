@@ -367,3 +367,56 @@ main.stacked #roll { order: 0 }
 @media (prefers-reduced-motion: reduce) {
   .round2 *, .round2 *::before, .round2 *::after { animation: none !important; transition: none !important; scale: none !important }
 }
+
+/* V4 menus use the full safe area, independently of the playfield scale. */
+#round3-menu {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: linear-gradient(#080e1acc,#0b111dee), url(gate.png) center / cover;
+  text-align: center; font-size: clamp(14px, min(3.8cqw,4.6cqh), 24px);
+}
+.folio {
+  width: min(96%, 38em); padding: min(2cqh,16px) 1%;
+  background: linear-gradient(90deg,transparent,#0b1524ed 16% 84%,transparent);
+  border-block: 1px solid #be87596b;
+}
+#page-context { color: #dec5a1; letter-spacing: .07em }
+#page-title { color: var(--gold); font-weight: normal; font-size: 1.65em; letter-spacing: .09em; margin: .22em 0 .46em }
+#page-note { margin-top: .7em; color: #ecd7b9; font-size: .82em }
+#page-credits { display: inline-grid; place-items: center; min-height: 44px; color: #c2d5d8; font-size: .85em }
+#round3-menu button { min-height: max(44px,2.5em); padding: .28em; border-radius: 3px }
+#round3-menu button[aria-pressed=true] { background: #713831; color: #fff5db; border-color: #ffd98e }
+#round3-menu button:disabled { cursor: default; color: #999ca5; border-color: #535462; background: #141a24 }
+#title-actions, #settings-panel, #pause-actions, #gear-panel, #save-panel {
+  display: grid; grid-template-columns: repeat(2,1fr); gap: min(1.4cqh,12px) 2%; margin: auto; max-width: 25em;
+}
+#pause-actions button:last-child, #save-panel button:last-child { grid-column: 1 / -1 }
+#save-panel { max-width: none; grid-template-columns: 1fr repeat(3, minmax(46px, 15%)); gap: min(1cqh,8px) 1%; align-items: center }
+#save-panel span { text-align: left; white-space: pre-line; font-size: .82em; line-height: 1.4 }
+#save-panel button { font-size: .83em; padding: 0 }
+#gear-panel { max-width: none; grid-template-columns: repeat(12,1fr); gap: min(1.5cqh,14px) 1% }
+#gear-panel button { grid-column: span 4; font-size: .88em }
+#gear-panel button:nth-child(-n+4) { grid-column: span 3; display: grid; line-height: 1.6; padding: .6em .1em }
+#gear-panel span { color: #97ebc3; font-size: .88em }
+#gear-panel span + span { color: #ffb09a }
+#gear-panel small { color: var(--paper) }
+#save-warning { position: fixed; inset: 0 0 auto; text-align: center; pointer-events: none; background: #481717; color: white }
+.round3 #detail { max-width: 100%; white-space: normal; line-height: 1.2 }
+#battle-state {
+  grid-column: 1 / -1; display: grid; grid-template-columns: 27% 32% 41%; margin-top: .3em;
+  background: #081120e8; color: var(--gold); text-align: center; font-size: .85em;
+}
+#buffs { color: #94e8cb }
+#debuffs { color: #ffac93 }
+#target { font-weight: normal }
+@container (max-width: 460px) {
+  #gear-panel button:nth-child(-n+4) { grid-column: span 6 }
+  #save-panel span { font-size: min(3.24cqw,14px) }
+  #save-panel button { font-size: min(3.1cqw,14px) }
+}
+@container (max-height: 400px) {
+  .folio { padding-block: 0; border: none }
+  #page-title { display: inline-block; font-size: 1.2em; margin: .25em .7em }
+  #page-context { display: inline-block }
+  #page-note { margin-top: .35em }
+  #save-panel { row-gap: 3px }
+}

@@ -15,7 +15,10 @@ namespace Westward.Content
             tier >= 0 && tier <= 2 && tier <= clearedTier + 1 &&
             (mode == 0 || (mode == 1 && clearedTier >= 0));
 
-        public static int Price(int id) => id switch { 9 => 2, 10 => 3, CampaignRules.ShortGun => 5, _ => 0 };
+        public static int Price(int id) => id switch
+        {
+            9 => 2, 10 => 3, CampaignRules.ShortGun => 5, CampaignRules.HeavyBladeGun => 6, _ => 0
+        };
 
         public static int Recovery(CompiledRules rules, int tier, EnemyKind kind, AttackDef attack)
         {
@@ -32,21 +35,28 @@ namespace Westward.Content
         [Serializable]
         public sealed class Options
         {
-            public bool mute, reducedFlash, noShake;
+            public bool mute, reducedFlash, noShake, hideTutorial;
+            public string lang = "zh";
         }
 
         public int version = 1, seals, weapon = 1, clearedTier = -1, run, awardMask, bestRoom;
         public int[] unlocked = Array.Empty<int>(), best = new int[3];
         public Options settings = new Options();
 
+        internal static bool ValidWeapon(int weapon, int[] unlocked) =>
+            weapon == 1 || ((weapon == CampaignRules.ShortGun || weapon == CampaignRules.HeavyBladeGun) &&
+                            unlocked != null && unlocked.Contains(weapon));
+
+        internal static bool ValidLang(string lang) =>
+            string.IsNullOrEmpty(lang) || lang == "zh" || lang == "en";
+
         public bool Valid()
         {
             if (version != 1 || seals < 0 || run < 0 || awardMask < 0 || awardMask > 15 ||
                 (run == 0 && awardMask != 0) || bestRoom < 0 || bestRoom > 12 ||
-                clearedTier < -1 || clearedTier > 2 || settings == null || best?.Length != 3 ||
-                unlocked == null || unlocked.Any(id => Progression.Price(id) == 0) ||
-                unlocked.Distinct().Count() != unlocked.Length ||
-                (weapon != 1 && !(weapon == CampaignRules.ShortGun && unlocked.Contains(weapon)))) return false;
+                clearedTier < -1 || clearedTier > 2 || settings == null || !ValidLang(settings.lang) ||
+                best?.Length != 3 || unlocked == null || unlocked.Any(id => Progression.Price(id) == 0) ||
+                unlocked.Distinct().Count() != unlocked.Length || !ValidWeapon(weapon, unlocked)) return false;
             for (int i = 0; i < best.Length; i++)
                 if (best[i] < 0 || (best[i] > 0) != (i <= clearedTier)) return false;
             return true;
@@ -56,7 +66,10 @@ namespace Westward.Content
         {
             version = version, seals = seals, weapon = weapon, clearedTier = clearedTier, run = run,
             awardMask = awardMask, bestRoom = bestRoom, unlocked = (int[])unlocked.Clone(), best = (int[])best.Clone(),
-            settings = new Options { mute = settings.mute, reducedFlash = settings.reducedFlash, noShake = settings.noShake }
+            settings = new Options {
+                mute = settings.mute, reducedFlash = settings.reducedFlash, noShake = settings.noShake,
+                hideTutorial = settings.hideTutorial, lang = string.IsNullOrEmpty(settings.lang) ? "zh" : settings.lang
+            }
         };
     }
 
@@ -66,7 +79,7 @@ namespace Westward.Content
         readonly ProfileData data;
         readonly Action<ProfileData> persist;
         int tier, mode;
-        bool active;
+        bool active, inheritedEscape;
 
         public ProfileSession(ProfileData initial, Action<ProfileData> persist = null)
         {
@@ -91,8 +104,21 @@ namespace Westward.Content
             tier = difficulty;
             mode = runMode;
             active = true;
+            inheritedEscape = false;
             data.awardMask = 0;
             return ++data.run;
+        }
+
+        // Each activation has a new HUD/run id. Checkpoint payouts stay spent,
+        // but the result bit belongs only to the previous activation.
+        public int BeginCheckpoint(int difficulty, int paid)
+        {
+            int id = BeginRun(difficulty);
+            if (id == 0) return 0;
+            data.awardMask = paid & (Complete - 1);
+            inheritedEscape = (data.awardMask & Escape) != 0;
+            Save();
+            return id;
         }
 
         bool Current(int run) => active && run == data.run && (data.awardMask & Complete) == 0;
@@ -127,7 +153,7 @@ namespace Westward.Content
         public bool Lose(int run, int room)
         {
             if (!Current(run) || room < Progression.StartRoom(mode) || room > 12 ||
-                (data.awardMask & Escape) != 0) return false;
+                (!inheritedEscape && (data.awardMask & Escape) != 0)) return false;
             active = false;
             if (mode == 1) return true;
             data.bestRoom = Math.Max(data.bestRoom, room);
@@ -146,19 +172,33 @@ namespace Westward.Content
 
         public bool SelectWeapon(int id)
         {
-            if (id == data.weapon || (id != 1 && !(id == CampaignRules.ShortGun && data.unlocked.Contains(id))))
+            if (id == data.weapon || !ProfileData.ValidWeapon(id, data.unlocked))
                 return false;
             data.weapon = id;
             return Save();
         }
 
-        public bool Settings(bool mute, bool reducedFlash, bool noShake)
+        public void ToggleTutorial()
         {
+            data.settings.hideTutorial = !data.settings.hideTutorial;
+            Save();
+        }
+
+        public bool Settings(bool mute, bool reducedFlash, bool noShake) =>
+            Settings(mute, reducedFlash, noShake, data.settings.lang);
+
+        public bool Settings(bool mute, bool reducedFlash, bool noShake, string lang)
+        {
+            string normalized = string.IsNullOrEmpty(lang) ? "zh" : lang;
+            if (!ProfileData.ValidLang(normalized)) return false;
             var s = data.settings;
-            if (s.mute == mute && s.reducedFlash == reducedFlash && s.noShake == noShake) return false;
+            string currentLang = string.IsNullOrEmpty(s.lang) ? "zh" : s.lang;
+            if (s.mute == mute && s.reducedFlash == reducedFlash && s.noShake == noShake &&
+                currentLang == normalized) return false;
             s.mute = mute;
             s.reducedFlash = reducedFlash;
             s.noShake = noShake;
+            s.lang = normalized;
             return Save();
         }
     }

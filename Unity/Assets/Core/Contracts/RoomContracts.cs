@@ -6,7 +6,7 @@ namespace Westward.Contracts
     // Append-only stream numbers shared with Content.StreamId. Never draw from Cards on a retry.
     public enum RoomStream : uint { Layout = 1, Waves = 2, Cards = 3, Director = 4, Mechanisms = 5 }
 
-    public enum TravelKind : byte { Walk, ChangeDepth, Drop, Jump, Bounce, Ride, Wait }
+    public enum TravelKind : byte { Walk, ChangeDepth, Drop, Jump, Bounce, Ride, Wait, DoubleJump }
 
     public struct NavigationEdge
     {

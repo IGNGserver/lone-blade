@@ -15,7 +15,7 @@ MonoBehaviour:
   Enemies: {fileID: 11400000, guid: 084b55038ae14453b5f1b799174549c3, type: 2}
   Rooms: {fileID: 11400000, guid: 6744394ca36645e0815f9fbb3c16e821, type: 2}
   Rewards: {fileID: 11400000, guid: 591235fe99c94b928c3424d5b0b9248a, type: 2}
-  Revision: 3
+  Revision: 4
   MaxHp: 100
   Damage: 10
   FireIntervalTicks: 19
@@ -39,9 +39,54 @@ MonoBehaviour:
     FarDamage: 10
   - Id: 2
     Damage: 13
-    FireIntervalTicks: 19
-    ManualReloadTicks: 69
-    EmptyReloadTicks: 99
+    FireIntervalTicks: 17
+    ManualReloadTicks: 63
+    EmptyReloadTicks: 90
     NearX: 100
     FarX: 640
     FarDamage: 8
+  - Id: 3
+    Damage: 15
+    FireIntervalTicks: 23
+    ManualReloadTicks: 78
+    EmptyReloadTicks: 112
+    NearX: 160
+    FarX: 640
+    FarDamage: 11
+  Round3Weapons:
+  - WeaponId: 1
+    Capacity: 5
+    MeleeDamage: 12
+    MeleeRange: 46
+    MeleeIntervalTicks: 16
+    MoveSpeedPct: 100
+    SlideCooldownDelta: 0
+    OverheatThreshold: 0
+    BuffKind: 0
+    DebuffKind: 0
+    BuffDurationTicks: 0
+    DebuffDurationTicks: 0
+  - WeaponId: 2
+    Capacity: 5
+    MeleeDamage: 15
+    MeleeRange: 50
+    MeleeIntervalTicks: 15
+    MoveSpeedPct: 100
+    SlideCooldownDelta: 0
+    OverheatThreshold: 0
+    BuffKind: 1
+    DebuffKind: 6
+    BuffDurationTicks: 150
+    DebuffDurationTicks: 90
+  - WeaponId: 3
+    Capacity: 4
+    MeleeDamage: 18
+    MeleeRange: 54
+    MeleeIntervalTicks: 18
+    MoveSpeedPct: 88
+    SlideCooldownDelta: 12
+    OverheatThreshold: 4
+    BuffKind: 4
+    DebuffKind: 8
+    BuffDurationTicks: 180
+    DebuffDurationTicks: 90

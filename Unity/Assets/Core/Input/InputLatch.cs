@@ -26,12 +26,13 @@ namespace Westward
         }
 
         internal static bool Active(in InputFrame f) => f.X != 0 || f.Y != 0 || f.AimX != 0 ||
-            f.JumpPressed || f.JumpHeld || f.SlidePressed ||
+            f.TargetNavX != 0 || f.TargetNavY != 0 || f.JumpPressed || f.JumpHeld || f.SlidePressed ||
             f.Point || f.Fire || f.UseHeld || f.Roll || f.Pause || f.Use || f.NavEdge != 0 || f.Pick != 0;
 
         static bool Fresh(in InputFrame now, in InputFrame last) =>
             now.Pause || now.Use || now.Roll || now.JumpPressed || now.SlidePressed ||
-            now.NavEdge != 0 || now.Pick != 0 || (now.Fire && !last.Fire) ||
+            now.TargetNavX != 0 || now.TargetNavY != 0 || now.NavEdge != 0 || now.Pick != 0 ||
+            (now.Fire && !last.Fire) ||
             (now.Point && !last.Point) || (now.UseHeld && !last.UseHeld) ||
             (now.AimX != 0 && !now.Point && (last.AimX == 0 || now.AimX * last.AimX < 0)) ||
             ((now.X != 0 || now.Y != 0) && last.X == 0 && last.Y == 0);
@@ -66,27 +67,33 @@ namespace Westward
     public sealed class InputLatch : IInputLatch
     {
         readonly Queue<(InputFrame Frame, bool Released)> pending = new(SimTime.MaxCatchUpTicks);
-        readonly bool round2;
+        readonly bool round2, round3;
         InputFrame held;
         int budget, rollRemaining;
-        bool blocked, lost, interrupt, pause, buffered;
+        bool blocked, enteringMenu, lost, interrupt, pause, buffered;
 
         public InputLatch(int version = WatchReadV2.Version)
         {
-            if (version != WatchReadV2.Version && version != WatchReadV3.Version)
+            if (version != WatchReadV2.Version && version != WatchReadV3.Version && version != WatchReadV4.Version)
                 throw new System.ArgumentOutOfRangeException(nameof(version));
-            round2 = version == WatchReadV3.Version;
+            round2 = version >= WatchReadV3.Version;
+            round3 = version == WatchReadV4.Version;
         }
 
         // Set from Frame.Exit.CanUse before each tick. The wire has no world state.
         public bool CanExit { get; set; }
 
         public void SetRollRemaining(int ticks) => rollRemaining = ticks > 0 ? ticks : 0;
-        public void EnterOverlay() => Reset();
+        public void EnterOverlay() => Reset(menu:true);
         public void LeaveOverlay() => Reset();
 
-        void Reset()
+        sbyte MenuEdge(in InputFrame frame) =>
+            !round3 || frame.NavEdge != 0 ? frame.NavEdge :
+            frame.TargetNavY != 0 ? frame.TargetNavY : frame.TargetNavX;
+
+        void Reset(bool menu = false)
         {
+            enteringMenu = menu;
             held = default;
             pending.Clear();
             budget = rollRemaining = 0;
@@ -107,27 +114,30 @@ namespace Westward
             budget = SimTime.MaxCatchUpTicks;
             if (loss || interrupt || pause) return;
 
+            bool target = round3 && (raw.TargetNavX != 0 || raw.TargetNavY != 0);
             if (blocked)
             {
                 // A new navigation edge or card tap may still operate a menu.
                 // Neither can re-arm held gameplay actions.
-                blocked = raw.X != 0 || raw.Y != 0 || raw.AimX != 0 || raw.Point ||
+                bool menu = enteringMenu && !lost;
+                blocked = (target && !menu) || raw.X != 0 || raw.Y != 0 || raw.AimX != 0 || raw.Point ||
                     raw.Fire || raw.UseHeld || raw.Roll || raw.JumpPressed || raw.JumpHeld || raw.SlidePressed;
                 if (!blocked) lost = false;
-                if (raw.NavEdge != 0 || raw.Pick != 0)
-                    pending.Enqueue((new InputFrame { NavEdge = raw.NavEdge, Pick = raw.Pick }, false));
+                sbyte nav = menu ? MenuEdge(raw) : raw.NavEdge;
+                if (nav != 0 || raw.Pick != 0)
+                    pending.Enqueue((new InputFrame { NavEdge = nav, Pick = raw.Pick }, false));
                 return;
             }
 
             // Derive release at sampling time. A quick tap can have both edges,
             // even if no sim tick ran while the button was down.
             bool released = round2 && !raw.UseHeld && (held.UseHeld || raw.Use);
-            if (raw.Use || released || raw.Roll || raw.JumpPressed || raw.SlidePressed ||
+            if (target || raw.Use || released || raw.Roll || raw.JumpPressed || raw.SlidePressed ||
                 raw.NavEdge != 0 || raw.Pick != 0 || (raw.Fire && !held.Fire))
                 pending.Enqueue((raw, released));
             held = raw;
             held.Use = held.Roll = held.JumpPressed = held.SlidePressed = false;
-            held.NavEdge = 0;
+            held.TargetNavX = held.TargetNavY = held.NavEdge = 0;
             held.Pick = 0;
         }
 
@@ -151,7 +161,7 @@ namespace Westward
                 input.Pick = sample.Pick;
                 if (input.Pick == 0)
                 {
-                    input.NavEdge = sample.NavEdge;
+                    input.NavEdge = MenuEdge(sample);
                     input.UsePressed = input.NavEdge == 0 && sample.Use;
                 }
                 return true;
@@ -165,6 +175,11 @@ namespace Westward
                 return true;
             }
 
+            if (round3)
+            {
+                input.TargetNavX = sample.TargetNavX;
+                input.TargetNavY = sample.TargetNavY;
+            }
             if (round2)
             {
                 // Sim owns jump/slide arbitration, grace periods and use + fire.

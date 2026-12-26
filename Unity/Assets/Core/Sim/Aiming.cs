@@ -10,6 +10,7 @@ namespace Westward.Sim
         void ResetAim()
         {
             stickyActor = stickyUntil = combo = comboEnd = 0;
+            manualLockTarget = default;
             jumping = walked = slid = false;
         }
 
@@ -60,6 +61,160 @@ namespace Westward.Sim
                     (def.Enabled || def.Kind == MechanismKind.Brazier && objective.Done > 0);
             }
             return false;
+        }
+
+        EntityRef manualLockTarget;
+
+        static long DistanceSquared(WorldPoint a, WorldPoint b)
+        {
+            long x = a.X - b.X, z = a.Z - b.Z, y = a.Y - b.Y;
+            return x * x + 4 * z * z + y * y;
+        }
+
+        Actor Living(EntityRef entity)
+        {
+            if (entity.RoomInstance != visit || entity.Kind != EntityKind.Actor) return null;
+            var actor = FindActor(entity.Id);
+            return actor != null && actor.Hp > 0 && actor != player ? actor : null;
+        }
+
+        AimSolution ActorAim(Actor e, bool gold, bool manual)
+        {
+            int depth = Math.Abs(e.Foot.Z - player.Foot.Z);
+            var point = Lift(e.Foot, Math.Min(e.Spec.StandingHeight / 2, 20 * P));
+            bool blocked = ShotBlocked(Lift(player.Foot, 26 * P), point, e.Entity, out var stop);
+            return new AimSolution {
+                Mode = gold && e.Id == counterOwner ? AimMode.Counter :
+                    depth <= 4 * P ? AimMode.SameLane : AimMode.Adjacent,
+                ManualLock = manual, Target = blocked && !manual ? default : e.Entity,
+                BlockedBy = stop.BlockedBy, Impact = blocked ? stop.Impact : point,
+                Aligned = !blocked && !gold && depth <= 2 * P
+            };
+        }
+
+        AimSolution AutoAim(int facing, bool gold)
+        {
+            int range = devices.AssistRange(player.Body, 640 * P);
+            var best = (blocked: 2, band: 0, score: 0, id: 0);
+            AimSolution result = default, previous = default;
+            long bestDistance = 0, oldDistance = 0;
+            int oldBand = -1;
+            foreach (var e in enemies)
+            {
+                if (e.Hp <= 0) continue;
+                int dx = (e.Foot.X - player.Foot.X) * facing;
+                long squared = DistanceSquared(e.Foot, player.Foot);
+                bool close = squared <= 80L * P * 80 * P;
+                bool counter = gold && e.Id == counterOwner;
+                if (dx < 0 && !counter && (!close || dx < -56 * P) ||
+                    Math.Abs(dx) > devices.AssistRange(e.Body, range)) continue;
+                var aim = ActorAim(e, gold, false);
+                int distance = (int)Math.Sqrt(squared);
+                // Only an immediate threat can outrank the armed counter.
+                int band = gold && squared <= 40L * P * 40 * P ? 0 : counter ? 1 : close ? 2 : 3;
+                int score = close || band == 1 ? distance : dx + 2 * Math.Abs(e.Foot.Z - player.Foot.Z);
+                var rank = (aim.BlockedBy.Id == 0 ? 0 : 1, band, score, e.Id);
+                if (e.Id == stickyActor && tick <= stickyUntil && aim.Target.Id != 0)
+                {
+                    previous = aim;
+                    oldBand = band;
+                    oldDistance = distance;
+                }
+                if (rank.CompareTo(best) >= 0) continue;
+                best = rank;
+                result = aim;
+                bestDistance = distance;
+            }
+            if (best.blocked == 2)
+            {
+                var end = Lift(player.Foot, 26 * P);
+                end.X = facing > 0 ? WorldUnits.MaxX : WorldUnits.MinX;
+                bool blocked = ShotBlocked(Lift(player.Foot, 26 * P), end, default, out var stop);
+                return new AimSolution { Mode = AimMode.Forward, Impact = blocked ? stop.Impact : end,
+                    BlockedBy = stop.BlockedBy };
+            }
+            return oldBand == best.band && Math.Abs(oldDistance - bestDistance) < 18 * P ? previous : result;
+        }
+
+        void SwitchTarget(Actor current, int vx, int vy)
+        {
+            var origin = locomotion.Space.Project((current ?? player).Foot, view.Camera);
+            var best = (2, 0f, 0);
+            foreach (var e in enemies)
+            {
+                if (e.Hp <= 0 || e == current) continue;
+                var screen = locomotion.Space.Project(e.Foot, view.Camera);
+                float x = screen.X - origin.X, y = screen.FootY - origin.FootY;
+                float forward = x * vx + y * vy;
+                if (forward <= 0) continue;
+                float across = Math.Abs(x * vy - y * vx);
+                var rank = (ActorAim(e, false, true).BlockedBy.Id == 0 ? 0 : 1,
+                    across * 20 + forward * 7, e.Id);
+                if (rank.CompareTo(best) >= 0) continue;
+                best = rank;
+                manualLockTarget = e.Entity;
+            }
+        }
+
+        AimSolution CombatAim(in TickInput input, int facing, bool gold, bool navigate)
+        {
+            var manual = Living(manualLockTarget);
+            if (manual == null) manualLockTarget = default;
+            var aim = manual == null ? AutoAim(facing, gold) : ActorAim(manual, gold, true);
+            if (navigate && (input.TargetNavX != 0 || input.TargetNavY != 0))
+            {
+                SwitchTarget(manual ?? Living(aim.Target), input.TargetNavX, input.TargetNavY);
+                manual = Living(manualLockTarget);
+                if (manual != null) aim = ActorAim(manual, gold, true);
+            }
+            if (input.UseHeld || input.UsePressed) return SolveAim(input, facing, gold);
+            if (input.Point)
+            {
+                aim = SolveAim(input, facing, gold);
+                if (Math.Abs(input.AimX - player.X) > weapon.MeleeRange ||
+                    aim.Target.Kind == EntityKind.Mechanism || aim.Target.Kind == EntityKind.Prop) return aim;
+                manual = null;
+            }
+            var close = MeleeTarget(manual);
+            if (close != null)
+            {
+                // A manual lock controls the reticle even when a nearer threat triggers a slash.
+                aim.Mode = AimMode.Melee;
+                aim.Aligned = false;
+                if (manual == null || close == manual)
+                {
+                    aim.Target = close.Entity;
+                    aim.BlockedBy = default;
+                    aim.Impact = Lift(close.Foot, 20 * P);
+                }
+            }
+            if (!input.Point && !aim.ManualLock && stickyActor != aim.Target.Id)
+            {
+                stickyActor = aim.Target.Id;
+                stickyUntil = tick + 6;
+            }
+            return aim;
+        }
+
+        void SetAim(AimSolution next)
+        {
+            var old = view.Aim;
+            view.Aim = next;
+            if (weapon == null) return;
+            int id = next.Target.Kind == EntityKind.Actor ? next.Target.Id : 0;
+            int before = old.Target.Kind == EntityKind.Actor ? old.Target.Id : 0;
+            if (id != before || old.ManualLock != next.ManualLock)
+                Emit(Round2Events.TargetLockChanged, player.Id, id, next.ManualLock ? 1 : 0,
+                    subject: EntityKind.Actor, target: id == 0 ? EntityKind.None : EntityKind.Actor);
+        }
+
+        void ValidateLock(TickInput input)
+        {
+            if (manualLockTarget.Id != 0 && Living(manualLockTarget) == null)
+                manualLockTarget = default;
+            if (view.Aim.Target.Kind == EntityKind.Actor && Living(view.Aim.Target) == null ||
+                view.Aim.ManualLock && view.Aim.Mode == AimMode.Melee && MeleeTarget(null) == null)
+                SetAim(CombatAim(input, AimDirection(input), counterEnd >= tick, false));
         }
 
         // Lexicographic rank. A blocked candidate cannot displace a visible

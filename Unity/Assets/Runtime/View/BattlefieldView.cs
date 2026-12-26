@@ -46,10 +46,11 @@ namespace Westward
 
         public void Render(Frame frame, IReadOnlyList<SimEvent> events = null,
             IReadOnlyList<Sim.CombatSim.Spawn> markers = null, bool reducedFlash = false,
-            RoomBlueprint blueprint = null)
+            RoomBlueprint blueprint = null, bool noShake = false)
         {
             used = 0;
             painter.ReducedFlash = reducedFlash;
+            painter.NoShake = noShake;
             painter.Blueprint = blueprint;
             painter.Paint(frame, events);
             if (frame.World == null && markers != null)

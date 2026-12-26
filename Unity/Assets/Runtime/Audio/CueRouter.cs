@@ -271,6 +271,10 @@ namespace Westward
                         key = "menu_confirm";
                         gain *= .72f;
                         break;
+                    case Round2Events.MeleeSlash:
+                    case Round2Events.LockedDoorTouched:
+                    case Round2Events.DoubleJumped:
+                    case Round2Events.TargetLockChanged:
                     case Round2Events.Landed:
                     case Round2Events.MechanismChanged:
                     case Round2Events.ObjectiveAdvanced:
@@ -280,6 +284,8 @@ namespace Westward
                         WorldCue(frame, e, ref key, ref gain);
                         if (key == null) continue;
                         break;
+                    case Round2Events.StatusChanged:
+                    case Round2Events.TutorialStepChanged:
                     case SimEventKind.ShotHit:
                     case SimEventKind.EnemyDied:
                     case SimEventKind.ExitReady:
@@ -287,7 +293,10 @@ namespace Westward
                         continue; // Visual feedback only.
                     default: throw new ArgumentOutOfRangeException(nameof(e.Kind), e.Kind, "Unmapped event");
                 }
-                if (!muted) play(key, gain);
+                if (muted) continue;
+                play(key, gain);
+                if (e.Kind == Round2Events.MeleeSlash && e.Value > 0)
+                    play("actor_hit", normal * .72f);
             }
             for (; shot < shotTicks.Count; shot++)
                 if (!muted) play(enemyShot, normal * .7f);

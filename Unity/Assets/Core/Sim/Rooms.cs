@@ -332,6 +332,7 @@ namespace Westward.Sim
             if (room.Id == 4 || room.Id == 8)
             {
                 Seals++;
+                awardMask |= room.Id == 4 ? 1 : 2;
                 Emit(SimEventKind.ProfileAward, 1, room.Id, room.Id == 4 ? 1 : 2, 1, 4);
             }
             Emit(SimEventKind.ExitReady, room.Id);
@@ -347,6 +348,7 @@ namespace Westward.Sim
                 if (room.Id == 12)
                 {
                     Seals += 3;
+                    awardMask |= 4;
                     Emit(SimEventKind.ProfileAward, 1, room.Id, 4, 3, 4);
                 }
                 return;
@@ -383,12 +385,8 @@ namespace Westward.Sim
                     var rewards = round2.Rewards;
                     if (!rewards.TryEnter(room.Id, id, ref player.Hp)) return;
                     player.MaxHp = rewards.Stats.MaxHp;
-                    bonusWindow = rewards.RelicBonus((int)RewardEffect.Bell);
-                    belt = rewards.RelicBonus((int)RewardEffect.Quickbelt) > 0;
-                    wedge = rewards.RelicBonus((int)RewardEffect.FireWedge) > 0;
-                    mirror = rewards.RelicBonus((int)RewardEffect.HeartMirror) > 0;
-                    echo = rewards.RelicBonus((int)RewardEffect.EchoShot) > 0;
-                    boots = rewards.RelicBonus((int)RewardEffect.TravelBoots) > 0;
+                    SyncRelics();
+                    if (weapon != null && card.Kind == CardKind.Stat) ranks[id - 1]++;
                     instantReload = rewards.InstantReload;
                     ward |= card.Effect == RewardEffect.SupplyWard;
                 }

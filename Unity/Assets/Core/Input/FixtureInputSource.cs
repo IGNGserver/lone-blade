@@ -44,6 +44,7 @@ namespace Westward
                 WatchReadV1.Version => ValidLegacy(values, WatchReadV1.Count),
                 WatchReadV2.Version => ValidLegacy(values, WatchReadV2.Count),
                 WatchReadV3.Version => WatchReadV3.Valid(values),
+                WatchReadV4.Version => WatchReadV4.Valid(values),
                 _ => false
             };
             if (!valid) return false;
@@ -58,7 +59,12 @@ namespace Westward
             frame.Use = values[WatchReadV1.Use] == 1;
             frame.Pause = values[WatchReadV1.Pause] == 1;
             frame.Interrupt = values[WatchReadV1.Interrupt] == 1;
-            if (version == WatchReadV3.Version)
+            if (version == WatchReadV4.Version)
+            {
+                frame.TargetNavX = (sbyte)values[WatchReadV4.TargetNavX];
+                frame.TargetNavY = (sbyte)values[WatchReadV4.TargetNavY];
+            }
+            if (version >= WatchReadV3.Version)
             {
                 frame.SlidePressed = values[WatchReadV3.SlidePressed] == 1;
                 frame.JumpPressed = values[WatchReadV3.JumpPressed] == 1;

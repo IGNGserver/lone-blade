@@ -22,8 +22,12 @@ T Decode<T>(JsonNode node)
     var value = node.Deserialize<T>(json);
     var expected = node.DeepClone();
     if (typeof(T) == typeof(TickInput))
+    {
         foreach (string key in new[] { "JumpPressed", "JumpHeld", "SlidePressed", "UseReleased" })
             expected.AsObject().Add(key, false);
+        foreach (string key in new[] { "TargetNavX", "TargetNavY" })
+            expected.AsObject().Add(key, 0);
+    }
     if (typeof(T) == typeof(Frame)) expected.AsObject().Add("World", null);
     if (typeof(T) == typeof(SimEvent[]))
         foreach (var row in expected.AsArray())
@@ -107,7 +111,7 @@ Array.Fill(hud.Slots, 99);
 hud.Clear();
 Check(hud.Slots.Select((v, i) => v == (i == Ver ? HudSlots.Version : i == Selection ? -1 : 0)).All(x => x), "clear");
 var samples = Decode<Dictionary<string, int[]>>(Read("hud-20-samples"));
-foreach (var phase in Enum.GetValues<WirePhase>())
+foreach (var phase in Enum.GetValues<WirePhase>().Where(p => p <= WirePhase.Loadout))
     Check(samples[phase.ToString()][Phase] == (int)phase, phase.ToString());
 foreach (var slots in samples.Values)
     Check(slots.Length == Count && slots[Ver] == HudSlots.Version && (slots[Flags] & ~15) == 0
@@ -145,3 +149,4 @@ Check(cards.Distinct().Count() == 3 && cards.SequenceEqual(snapshot.Rewards.Card
     && cards.SequenceEqual(samples["Draft"][CardA..(CardC + 1)]), "draft");
 Console.WriteLine($"PASS Contract v0: {ticks.Count} inputs, gunner lock, {events.Length} events, {samples.Count} HUD packets, rules + seed");
 Round2Checks.Run(Path.Combine(args[0], "v3"));
+Round3Checks.Run();

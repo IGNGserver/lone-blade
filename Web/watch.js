@@ -10,15 +10,17 @@ window.watch = (() => {
   let syncHud = true, useHeld = false;
   const ui = createWatchHud(clear);
   // M8 opts in as a group. boot.js independently checks the staged rules.
-  // Never send a V3 packet to the legacy renderer, or sample to detect a version.
-  const round2 = typeof ui.hudV3 === 'function';
+  // Select the presenter once, without consuming a sample.
+  const round3 = typeof ui.hudV4 === 'function';
+  const round2 = round3 || typeof ui.hudV3 === 'function';
   if (round2 && (typeof ui.meta !== 'function' || !document.querySelector('[data-action="jump"]') ||
       !document.querySelector('[data-action="slide"]'))) return null;
-  const version = round2 ? 3 : 2, inputCount = round2 ? 15 : 13, hudCount = round2 ? 32 : 20;
+  const [version, inputCount, hudCount] = round3 ? [4,17,36] : round2 ? [3,15,32] : [2,13,20];
   const actions = new Set(['move', 'fire', 'use', 'pause', ...(round2 ? ['jump', 'slide'] : ['roll'])]);
   const bindings = {
-    KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-    KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
+    KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down',
+    ArrowLeft: round3 ? 'targetLeft' : 'left', ArrowRight: round3 ? 'targetRight' : 'right',
+    ArrowUp: round3 ? 'targetUp' : 'up', ArrowDown: round3 ? 'targetDown' : 'down',
     KeyF: 'fire', KeyE: 'use', Enter: 'use', NumpadEnter: 'use', Escape: 'pause',
     ...(round2 ? {Space: 'jump', ShiftLeft: 'slide', ShiftRight: 'slide', KeyC: 'slide'} : {Space: 'roll'})
   };
@@ -93,7 +95,7 @@ window.watch = (() => {
     if (e.type !== 'pointerup') {
       taps.delete(p);
       // A sampled use is committed on release. Cancellation must abort it,
-      // not manufacture a release in the next 15-slot packet.
+      // not manufacture a release in the next packet.
       if (round2 && p.action === 'use' && useHeld && owner === p.source &&
           ![...pointers.values()].some(other => other.source === p.source && other.action === 'use'))
         interrupted = true;
@@ -172,6 +174,20 @@ window.watch = (() => {
   const axis = value => Number.isFinite(value) && Math.abs(value) > .2 ? Math.sign(value) * Math.min(1, Math.abs(value)) : 0;
   const direction = x => Math.abs(x) >= .5 ? Math.sign(x) : 0;
 
+  // V4 digital edges are independent of movement and right-stick aim.
+  // In overlays only the menu consumes them, one step per press.
+  function navigate(s, x, y) {
+    if (ui.inMenu) {
+      s.nav = y || x || s.nav;
+      s.use ||= s.jump;
+      s.jump = s.jumpHeld = false;
+    } else {
+      s.nav = 0;
+      s.targetX = x;
+      s.targetY = y;
+    }
+  }
+
   function samplePads(samples) {
     let devices;
     try { devices = navigator.getGamepads?.() || []; }
@@ -183,7 +199,8 @@ window.watch = (() => {
       seen.add(id);
       const down = i => !!pad.buttons[i]?.pressed;
       const left = axis(pad.axes[0]), vertical = axis(pad.axes[1]), aim = axis(pad.axes[2]);
-      const x = left + down(15) - down(14), y = vertical + down(13) - down(12);
+      const x = round3 ? left : left + down(15) - down(14);
+      const y = round3 ? vertical : vertical + down(13) - down(12);
       const fire = down(7) || down(2), useHeld = down(3) || down(5), pause = down(9);
       const roll = !round2 && down(0), jumpHeld = round2 && down(0), slide = round2 && down(1);
       const engaged = left || vertical || aim || down(15) || down(14) || down(13) || down(12) ||
@@ -194,16 +211,24 @@ window.watch = (() => {
         if (engaged) continue;
         blocked.delete(id);
       }
-      const dir = direction(x);
+      const dir = direction(round3 && Math.abs(y) > Math.abs(x) ? y : x);
       const state = {name: pad.id, useHeld, roll, jumpHeld, slide, pause, fire, dir, engaged,
-        moving: !!(x || y), aim, up: down(12), down: down(13)};
+        moving: !!(x || y), aim, up: down(12), down: down(13), left: down(14), right: down(15)};
       pads.set(id, state);
       const sample = {source:id, x, y, aimX:aim, fire, useHeld, use:useHeld && !prev?.useHeld,
         jumpHeld, jump:jumpHeld && !prev?.jumpHeld, slide:slide && !prev?.slide,
         roll:roll && !prev?.roll, pause:pause && !prev?.pause, nav:dir && dir !== prev?.dir ? dir : 0};
+      if (round3) {
+        const edge = key => state[key] && !prev?.[key];
+        navigate(sample, edge('right') - edge('left'), edge('down') - edge('up'));
+        if (ui.inMenu) {
+          sample.pause ||= sample.slide;
+          sample.slide = false;
+        }
+      }
       // Polled edges lose ties to timestamped DOM presses. Stick drift never steals a held action.
       if (engaged && (!prev?.engaged || sample.nav || sample.use || sample.roll || sample.pause ||
-          sample.jump || sample.slide ||
+          sample.jump || sample.slide || sample.targetX || sample.targetY ||
           (fire && !prev.fire) || (state.moving && !prev.moving) || (aim && (!prev.aim || aim * prev.aim < 0)) ||
           (state.up && !prev.up) || (state.down && !prev.down))) sample.order = 1;
       samples.push(sample);
@@ -249,6 +274,12 @@ window.watch = (() => {
     const kd = direction(keys.x), td = direction(touch.x);
     keys.nav = kd ? (kd !== previousKeys ? kd : 0) : edges.has('right') - edges.has('left');
     touch.nav = td !== previousTouch ? td : 0;
+    if (round3) {
+      keys.nav = (edges.has('down') - edges.has('up')) || (edges.has('right') - edges.has('left'));
+      navigate(keys, edges.has('targetRight') - edges.has('targetLeft'),
+        edges.has('targetDown') - edges.has('targetUp'));
+      navigate(touch, 0, 0);
+    }
     previousKeys = kd;
     previousTouch = td;
     edges.clear();
@@ -297,6 +328,7 @@ window.watch = (() => {
     const packet = [s.x / scale, s.y / scale, s.aimX || 0, s.aimY || 0, +!!s.point, +!!s.fire,
       +!!s.use, +!!(round2 ? s.slide : s.roll), +!!s.pause, 0, +!!s.useHeld, s.nav || 0, s.pick || 0];
     if (round2) packet.push(+!!s.jump, +!!s.jumpHeld);
+    if (round3) packet.push(s.targetX || 0, s.targetY || 0);
     return packet;
   }
 
@@ -319,7 +351,8 @@ window.watch = (() => {
     if (kind === 'meta') badMeta = true;
     syncHud = true;
     clear();
-    if (round2) ui.hudV3(null, true);
+    if (round3) ui.hudV4(null, true);
+    else if (round2) ui.hudV3(null, true);
     else ui.hud(null);
     return false;
   }
@@ -332,9 +365,10 @@ window.watch = (() => {
     if (badMeta || legacy.length || !(slots instanceof Int32Array || Array.isArray(slots)) ||
         slots.length !== hudCount || slots[0] !== version ||
         (Array.isArray(slots) && !validInts(slots)) ||
-        slots[1] < 0 || slots[1] > 6 || (slots[2] & ~15) || slots[6] < 0 || slots[6] > 64 ||
-        (round2 && !validRound2(slots))) return mismatch('hud');
-    const accepted = round2 ? ui.hudV3(slots, syncHud) : (ui.hudV2 || ui.hud)(slots);
+        slots[1] < 0 || slots[1] > (round3 ? 8 : 6) || (slots[2] & ~15) || slots[6] < 0 || slots[6] > 64 ||
+        (round2 && !validRound2(slots)) || (round3 && !validRound3(slots))) return mismatch('hud');
+    const accepted = round3 ? ui.hudV4(slots, syncHud) :
+      round2 ? ui.hudV3(slots, syncHud) : (ui.hudV2 || ui.hud)(slots);
     if (accepted === false) return mismatch('hud');
     syncHud = false;
     return true;
@@ -343,7 +377,13 @@ window.watch = (() => {
     // Enum and flag domains come from EncounterContracts and HudContracts.
     for (let i = 20; i < 32; ++i) if (s[i] < 0) return false;
     return s[8] >= 0 && s[10] >= 0 && s[20] <= 6 && !(s[24] & ~31) &&
-      s[25] <= 6 && !(s[26] & ~3) && !(s[30] & ~63);
+      s[25] <= (round3 ? 7 : 6) && !(s[26] & ~3) && !(s[30] & ~63);
+  }
+  function validRound3(s) {
+    // HudSlotsV4 packs 16-bit actor/cooldown values and two/one flags.
+    // StatusBits has three buff and five debuff bits. Stacks are metadata.
+    return !(s[32] & ~0x3ffff) && (!s[32] || (s[32] & 0xffff) !== 0) &&
+      !(s[33] & ~0x1ffff) && !(s[34] & ~7) && !(s[35] & ~31);
   }
   function validInts(slots) {
     for (let i = 0; i < slots.length; i++)

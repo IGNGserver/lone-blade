@@ -6,7 +6,7 @@ using V = Westward.Contracts.HudSlotsV3;
 namespace Westward
 {
     // One presenter on the scene's existing HUD. M6 owns input and V3 exports.
-    public sealed class WatchHudV2 : MonoBehaviour
+    public sealed partial class WatchHudV2 : MonoBehaviour
     {
         static readonly Color Ink = new Color(.035f, .06f, .11f, .93f);
         static readonly Color Gold = new Color(1f, .84f, .54f);
@@ -53,17 +53,23 @@ namespace Westward
             public int[] ranks = null, unlocked = null, best = null;
             public int weapon = 1, bestRoom = 0, cause = -1;
             public int pressure = 0, bossPhase = 0, teach = 0, mirrorSaved = 0, wardSaved = 0;
+            public int tutorialStep = 0, settingsReturnPhase = 0;
+            public bool tutorialEnabled = true, hasSave = false;
+            public string lang = "zh";
+            public SaveSlotMeta[] saveSlots = null;
+            public StatusMeta[] buffs = null, debuffs = null;
             public Report result = null;
             public Options settings = null;
         }
 
         Meta meta = new Meta();
         int? revision;
-        readonly int[] slots = new int[V.Count];
+        readonly int[] slots = new int[HudSlotsV4.Count];
         readonly BrowserHudHost browser = new BrowserHudHost();
         bool visible;
         GUIStyle label;
-        bool Round2 => slots[H.Ver] == V.Version;
+        bool Round2 => slots[H.Ver] >= V.Version;
+        bool Round3 => slots[H.Ver] == HudSlotsV4.Version;
         bool Reduced => meta.settings?.reducedFlash == true;
         bool Still => Reduced || meta.settings?.noShake == true;
         int feedbackSeq, gain, spent, previousHp;
@@ -74,6 +80,7 @@ namespace Westward
         string CardText(int id)
         {
             if (id < 1 || id >= Rewards.Length) return "-";
+            if (English) return DraftEnglish(id);
             if (id == 10 && Round2) return "行靴\n走步完美闪避\n滑铲冷却 -0.4 秒";
             if (id > 4) return Rewards[id];
             int rank = meta.ranks?.Length >= id ? meta.ranks[id - 1] : 0;
@@ -133,7 +140,7 @@ namespace Westward
         {
             now = Time.unscaledTime;
             int[] next = model.Slots;
-            bool v3 = next[H.Ver] == V.Version;
+            bool v3 = next[H.Ver] >= V.Version;
             bool sync = !visible || slots[H.Ver] != next[H.Ver] || (v3 && slots[V.Run] != next[V.Run]);
             bool pause = (next[H.Flags] & (int)HudFlags.Paused) != 0;
             bool page = sync || slots[H.Phase] != next[H.Phase] || Has(HudFlags.Paused) != pause;
@@ -227,7 +234,8 @@ namespace Westward
             try
             {
                 var phase = (WirePhase)slots[H.Phase];
-                if (Has(HudFlags.Paused))
+                if (Round3 && Round3Menu.Count(phase, Has(HudFlags.Paused)) != 0) DrawMenuV4(phase);
+                else if (Has(HudFlags.Paused))
                 {
                     Fill(new Rect(0, 0, 640, 360), Ink);
                     Text(0, 72, 640, "暂停", 28, true);
@@ -274,34 +282,35 @@ namespace Westward
 
         string Room(int number)
         {
-            if (Round2) return Round2Text.Room(number, false);
+            if (Round2) return Round2Text.Room(number, English);
             int i = Mathf.Clamp(number, 1, 12) - 1;
             return $"{Districts[i / 4]} {i % 4 + 1}/4 · {Rooms[i]}";
         }
 
-        string Summary() => $"{Room(slots[H.Room])}　击败 {slots[H.Kills]}　体力 {slots[H.Hp]}/{slots[H.MaxHp]}　关印 {slots[H.Seals]}";
+        string Summary() => English ?
+            $"{Room(slots[H.Room])} · Kills {slots[H.Kills]} · HP {slots[H.Hp]}/{slots[H.MaxHp]} · Seals {slots[H.Seals]}" : $"{Room(slots[H.Room])}　击败 {slots[H.Kills]}　体力 {slots[H.Hp]}/{slots[H.MaxHp]}　关印 {slots[H.Seals]}";
 
         void PrepareCombat()
         {
             bool exit = slots[H.Phase] == (int)WirePhase.ExitReady;
             room = Room(slots[H.Room]);
-            hp = $"体力 {slots[H.Hp]} / {slots[H.MaxHp]}";
-            stock = Has(HudFlags.Reloading) ? "装填中" : $"{slots[H.Ammo]}/{slots[H.Capacity]}";
+            hp = T("体力 ", "HP ") + $"{slots[H.Hp]} / {slots[H.MaxHp]}";
+            stock = Has(HudFlags.Reloading) ? T("装填中", "Load") : $"{slots[H.Ammo]}/{slots[H.Capacity]}";
             int ticks = slots[H.RollTicks];
-            roll = (Round2 ? "滑铲" : "翻滚") + (ticks > 0 ? $" {Seconds(ticks)} 秒" : "就绪");
-            gold = slots[H.CounterTicks] > 0 ? $"金反击就绪 ×2　{Seconds(slots[H.CounterTicks])} 秒" : "";
-            kills = $"击败 {slots[H.Kills]}　关印 {slots[H.Seals]}";
+            roll = (Round2 ? T("滑铲", "Slide") : "翻滚") + (ticks > 0 ? " " + Seconds(ticks) + T(" 秒", "s") : T("就绪", " ready"));
+            gold = slots[H.CounterTicks] > 0 ? T("金反击就绪 ×2　", "Counter ×2 ") + Seconds(slots[H.CounterTicks]) + T(" 秒", "s") : "";
+            kills = English ? $"Kills {slots[H.Kills]} · Seals {slots[H.Seals]}" : $"击败 {slots[H.Kills]}　关印 {slots[H.Seals]}";
             seals = kills + $"  +{gain}";
             combo = !Round2 ? "Esc / Start 暂停" :
-                slots[V.Combo] > 0 ? $"连杀 ×{slots[V.Combo]}" : $"在场 {slots[H.Enemies]} 人";
-            boss = $"{Round2Text.Boss[Mathf.Clamp(meta.bossPhase, 0, 2)]}　{slots[H.BossHp]} / {slots[H.BossMax]}";
+                slots[V.Combo] > 0 ? T("连杀 ×", "Chain ×") + slots[V.Combo] : T($"在场 {slots[H.Enemies]} 人", $"Enemies {slots[H.Enemies]}");
+            boss = $"{(English ? Round2Text.BossEn : Round2Text.Boss)[Mathf.Clamp(meta.bossPhase, 0, 2)]}　{slots[H.BossHp]} / {slots[H.BossMax]}";
             if (Round2)
             {
-                objective = Round2Text.Objective(slots, false);
-                string context = Round2Text.Pressure[Mathf.Clamp(meta.pressure, 0, 3)];
+                objective = Round2Text.Objective(slots, English);
+                string context = (English ? Round2Text.PressureEn : Round2Text.Pressure)[Mathf.Clamp(meta.pressure, 0, 3)];
                 if (context.Length != 0) room += "　" + context;
-                hint = ActionHint(exit);
-                alert = meta.teach is >= 1 and <= 3 ? Round2Text.Special[6 + meta.teach] : "留意红区";
+                hint = Round3 ? Guide(exit) : ActionHint(exit);
+                alert = meta.teach is >= 1 and <= 3 ? (English ? Round2Text.SpecialEn : Round2Text.Special)[6 + meta.teach] : T("留意红区", "Avoid red zones");
             }
             else
             {
@@ -359,8 +368,8 @@ namespace Westward
             Text(110, 38, 48, stock, 11, false, 19);
             if (Round2)
             {
-                Defense(16, DefenseFlags.Mirror, "护心镜", meta.mirrorSaved);
-                Defense(88, DefenseFlags.Ward, "护符", meta.wardSaved);
+                Defense(16, DefenseFlags.Mirror, T("护心镜", "Mirror"), meta.mirrorSaved);
+                Defense(88, DefenseFlags.Ward, T("护符", "Ward"), meta.wardSaved);
             }
             else Text(8, 56, 155, "E / Y 装填", 11, false, 20);
 
@@ -377,7 +386,8 @@ namespace Westward
             bool reward = now - earned < .65f;
             Text(478, 55, 154, reward ? seals : kills, 12, reward && !Reduced, 24);
 
-            int y = 84;
+            if (Round3) DrawStatus();
+            int y = Round3 ? 105 : 84;
             if (slots[H.BossMax] > 0 && slots[H.BossHp] > 0)
             {
                 Fill(new Rect(174, y, 292, 26), Ink);
@@ -386,6 +396,7 @@ namespace Westward
                 Fill(new Rect(319, y + 23, 2, 7), Gold);
                 y += 32;
             }
+            if (Round3 && y > 105) y = 322;
             bool hit = now - counter < .42f;
             bool warning = Has(HudFlags.HazardLock);
             if (warning || hit || gold.Length != 0)
@@ -401,13 +412,13 @@ namespace Westward
                 if (hit || gold.Length != 0)
                 {
                     Fill(new Rect(x, y, width, 24), Ink);
-                    Text(x, y, width, hit ? "金反击命中" : gold, 13, true, 24);
+                    Text(x, y, width, hit ? T("金反击命中", "Counter hit") : gold, 13, true, 24);
                 }
             }
         }
 
         int Tier => Mathf.Clamp(slots[H.Tier], 0, 2);
-        string Heading() => $"{Tiers[Tier]}　{(meta.weapon == 2 ? "短铳" : "火铳")}　关印 {slots[H.Seals]}";
+        string Heading() => $"{TierName(Tier)}　{Weapon(meta.weapon)}　" + T("关印 ", "Seals ") + slots[H.Seals];
         static string Clock(int ticks) => $"{ticks / 3600}:{ticks / 60 % 60:00}";
 
         void Settings()
@@ -423,10 +434,10 @@ namespace Westward
             if (loadout || phase == WirePhase.Draft)
             {
                 Fill(new Rect(22, 24, 596, 312), Ink);
-                Text(0, 35, 640, loadout ? "行装" : "选一张带走", 25, true);
+                Text(0, 35, 640, loadout ? "行装" : T("选一张带走", "Pick one"), 25, true);
                 int next = slots[H.Room] + 1;
                 int floor = next == 5 || next == 9 || next == 12 ? 60 : 40;
-                Text(0, 65, 640, loadout ? Heading() : $"下一站　{Room(next)}　体力至少 {floor}%　关印 {slots[H.Seals]}");
+                Text(0, 65, 640, loadout ? Heading() : English ? $"Next · {Room(next)} · HP ≥ {floor}% · Seals {slots[H.Seals]}" : $"下一站　{Room(next)}　体力至少 {floor}%　关印 {slots[H.Seals]}");
                 if (loadout) Text(0, 84, 640, (Round2 ? DifficultyV3 : Difficulty)[Tier], 12);
                 for (int i = 0; i < 3; i++)
                 {
@@ -439,23 +450,23 @@ namespace Westward
                     Text(r.x, r.y + inset, r.width, loadout ? Gear(i) : CardText(slots[H.CardA + i]), 13, selected, r.height);
                 }
                 Text(0, 258, 640, loadout ? "左右选择行装或出发　Esc / Start 切换难度" :
-                    "左右选择　E / Y 确认　也可点击卡片");
+                    T("左右选择　E / Y 确认　也可点击卡片", "Left / right · E / Y or click a card"));
                 if (loadout) Text(0, 286, 640, slots[H.Selection] < 0 ? "E / Y 出发" : "E / Y 确认行装", 12, true);
                 return;
             }
             bool title = phase == WirePhase.Title;
             Fill(new Rect(46, 44, 548, 290), Ink);
             Text(0, 60, 640, Heading());
-            Text(0, 95, 640, title ? "孤锋出关" : phase == WirePhase.Won ? "顺利出关" : "倒在关前", 28, true);
+            Text(0, 95, 640, title ? "孤锋出关" : phase == WirePhase.Won ? T("顺利出关", "Daybreak") : T("倒在关前", "Defeat"), 28, true);
             Text(0, 138, 640, title ? "天亮前，穿过长街，闯出西门。" : Summary());
             if (!title && meta.result != null)
             {
                 var result = meta.result;
-                Text(0, 165, 640, $"用时 {Clock(result.timeTicks)}　反击 {result.counters}　关印 +{result.seals}", 14, true);
+                Text(0, 165, 640, English ? $"Time {Clock(result.timeTicks)} · Counters {result.counters} · Seals +{result.seals}" : $"用时 {Clock(result.timeTicks)}　反击 {result.counters}　关印 +{result.seals}", 14, true);
                 string note = phase == WirePhase.Lost && meta.cause >= 0 && meta.cause < Round2Text.Causes.Length ?
-                    "死于" + Round2Text.Causes[meta.cause] : "";
-                if (meta.bestRoom > 0) note += $"　最远第 {meta.bestRoom} 关";
-                if (meta.best?.Length > Tier && meta.best[Tier] > 0) note += "　最快 " + Clock(meta.best[Tier]);
+                    T("死于", "Fell to ") + (English ? Round2Text.CausesEn : Round2Text.Causes)[meta.cause] : "";
+                if (meta.bestRoom > 0) note += T($"　最远第 {meta.bestRoom} 关", $" · Best room {meta.bestRoom}");
+                if (meta.best?.Length > Tier && meta.best[Tier] > 0) note += T("　最快 ", " · Best ") + Clock(meta.best[Tier]);
                 Text(0, 193, 640, note);
             }
             if (title && Round2)
@@ -463,10 +474,10 @@ namespace Westward
                 Text(0, 166, 640, "WASD / 左杆移动　空格 / A 跳跃　Shift 或 C / B 滑铲", 12);
                 Text(0, 190, 640, "鼠标左键、F / RT 开火　E / Y 交互　Esc / Start 暂停", 12);
             }
-            string action = slots[H.Selection] == 1 ? "行装" : title ? "出发" : "重试";
-            Text(0, 229, 640, $"E / 回车 / Y　{action}", 17, true);
+            string action = slots[H.Selection] == 1 ? T("行装", "Loadout") : title ? "出发" : T("重试", "Retry");
+            Text(0, 229, 640, T("E / 回车 / Y　", "E / Enter / Y · ") + action, 17, true);
             Text(0, 264, 640, title ? (Round2 ? "左右选择出发或行装" : "左右选行装　WASD 移动　F 开火　空格翻滚") :
-                slots[H.Selection] < 0 ? "从第一关重新出发" : "左右选择重试或行装", 12);
+                slots[H.Selection] < 0 ? T("从第一关重新出发", "Restart in room 1") : T("左右选择重试或行装", "Left / right · Retry or Loadout"), 12);
             if (title) Settings();
         }
     }

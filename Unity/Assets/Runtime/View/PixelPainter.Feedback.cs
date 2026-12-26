@@ -76,6 +76,27 @@ namespace Westward
                     var aim = f.World.Aim;
                     switch (e.Kind)
                     {
+                        case Round2Events.MeleeSlash:
+                        case Round2Events.DoubleJumped:
+                            if (!Find(EntityKind.Actor, e.A, out var hero)) continue;
+                            effect.At = hero.Foot;
+                            if (e.Kind == Round2Events.DoubleJumped) break;
+                            effect.Until = e.Tick + 6;
+                            // Per-target hits precede the slash. CounterHit uses the
+                            // incoming attack id, so match it by tick and counter flag.
+                            for (int j = i - 1; j >= 0 && events[j].Tick == e.Tick; j--)
+                            {
+                                var hit = events[j];
+                                if (hit.RoomInstance != visit || hit.Kind == Round2Events.MeleeSlash) break;
+                                int id = hit.Kind == SimEventKind.ShotHit && hit.C == e.C ? hit.A :
+                                    hit.Kind == SimEventKind.CounterHit && (e.Flags & 1) != 0 ? hit.B : 0;
+                                if (id == 0 || !Find(EntityKind.Actor, id, out var victim)) continue;
+                                var spark = effect;
+                                spark.Impact = true;
+                                spark.At = victim.Foot;
+                                if (spark.Until > f.Tick) pulses.Add(spark);
+                            }
+                            break;
                         case SimEventKind.BossPhase:
                             if (!Find(EntityKind.Actor, e.A, out var leader)) continue;
                             effect.At = leader.Foot;
@@ -154,6 +175,27 @@ namespace Westward
                 float x = p.X, y = p.FootY;
                 switch (e.Kind)
                 {
+                    case Round2Events.DoubleJumped:
+                        Ring(x, y + age, 7 + age * 2, Ivory);
+                        break;
+                    case Round2Events.MeleeSlash:
+                        bool gold = (e.Flags & 1) != 0;
+                        if (effect.Impact)
+                        {
+                            if (!ReducedFlash) draw("hit_spark_0", x, y - 24, 17, 17, false, gold ? Gold : Ivory);
+                            break;
+                        }
+                        int dir = e.B < 0 ? -1 : 1;
+                        for (int i = -5; i <= 5; i++)
+                        {
+                            float edge = x + dir * (33 + age - i * i);
+                            float sy = y - 24 + 5 * i + age;
+                            Line(edge - dir * (2 * i - 1), sy + 5, edge, sy,
+                                gold ? Gold : Jade, 2 + (5 - Math.Abs(i)) / 2);
+                            if (!ReducedFlash)
+                                Line(edge + dir * (2 - 2 * i), sy + 5, edge + dir, sy, Ivory, 1);
+                        }
+                        break;
                     case SimEventKind.Shot:
                         var muzzle = Screen(effect.From);
                         uint tint = (e.Flags & 1) != 0 ? Gold : Ivory;
@@ -188,8 +230,13 @@ namespace Westward
                     case Round2Events.ObjectiveDone:
                         if (f.Exit.State == ExitState.Ready)
                             for (int s = -1; s <= 1; s += 2)
+                            {
                                 draw("-", Snap(f.Exit.X) + s * (12 + age), Snap(f.Exit.Y) - 48 - age,
                                     3, 8, false, Jade, s * 30);
+                                if (!ReducedFlash)
+                                    draw("-", Snap(f.Exit.X) + s * (7 + age), Snap(f.Exit.Y) - 65 - age,
+                                        4, 4, false, Gold, 45);
+                            }
                         break;
                     case Round2Events.MechanismChanged:
                         if (effect.Linked)
@@ -213,6 +260,46 @@ namespace Westward
             }
         }
 
+        void Ring(float x, float y, int radius, uint tint)
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                double a = i * Math.PI / 6;
+                draw("-", x + Snap((float)Math.Cos(a) * radius), y + Snap((float)Math.Sin(a) * radius / 3),
+                    4, 2, false, tint);
+            }
+        }
+
+        public bool NoShake { get; set; }
+
+        void Guidance(Frame f)
+        {
+            var w = f.World;
+            var target = Screen(w.TutorialTarget);
+            int pulse = ReducedFlash ? 0 : Math.Abs(f.Tick / 3 % 10 - 5);
+            if (w.Interaction.Kind == InteractionKind.LockedDoor)
+            {
+                float x = Snap(f.Exit.X), y = Snap(f.Exit.Y) - 62;
+                float shake = NoShake || ReducedFlash ? 0 : (f.Tick / 3 % 3 - 1);
+                draw("-", x, y - 6, 23 + pulse, 21, false, pulse > 2 ? Gold : Red);
+                Lock(x + shake, y);
+                double angle = Math.Atan2(target.FootY - Snap(f.Exit.Y), target.X - x);
+                float dx = (float)Math.Cos(angle), dy = (float)Math.Sin(angle);
+                for (int side = -1; side <= 1; side += 2)
+                    Line(x + dx * 34, y + dy * 34, x + dx * 24 + side * dy * 7,
+                        y + dy * 24 - side * dx * 7, Gold, 3);
+            }
+            else if (w.TutorialStep == 2)
+            {
+                for (int i = 0; i <= 12; i++)
+                    draw("-", target.X - 8 + i * 4, target.FootY - 4 - i * (12 - i), 2, 2, false, Jade);
+                return;
+            }
+            else if (w.TutorialStep is not (1 or 3 or 5 or 6)) return;
+            Ring(target.X, target.FootY, 14 + pulse, Jade);
+            draw("-", target.X, target.FootY - 42 - pulse, 6, 6, false, Jade, 45);
+        }
+
         void Reticle(WorldFrame w)
         {
             var action = w.Interaction;
@@ -229,6 +316,26 @@ namespace Westward
             if (aim.Mode == AimMode.None) return;
             var point = Screen(aim.Impact);
             float x = point.X, y = point.FootY;
+            if (aim.Mode == AimMode.Melee)
+                foreach (var actor in figures)
+                    if (actor.Actor.Kind == ActorKind.Player)
+                    {
+                        var foot = Screen(actor.Foot);
+                        draw("-", foot.X, foot.FootY - 56, 3, 14, false, Ivory, 45);
+                        draw("-", foot.X - 3, foot.FootY - 53, 9, 2, false, Gold, 45);
+                    }
+            if (aim.ManualLock && Here(aim.Target) && Find(EntityKind.Actor, aim.Target.Id, out var locked))
+            {
+                var at = Screen(locked.Foot);
+                for (int h = -1; h <= 1; h += 2)
+                    for (int v = -1; v <= 1; v += 2)
+                    {
+                        draw("-", at.X + h * 14, at.FootY - 24 + v * 11, 3, 9, false, Gold);
+                        draw("-", at.X + h * 11, at.FootY - 24 + v * 14, 9, 3, false, Gold);
+                    }
+                Lock(at.X, at.FootY - 44);
+                if (!Here(aim.BlockedBy)) return;
+            }
             if (Here(aim.BlockedBy))
             {
                 draw("-", x, y, 10, 2, false, Ivory, 45);
@@ -236,6 +343,16 @@ namespace Westward
                 return;
             }
             if (!Here(aim.Target)) return;
+            if (aim.Target.Kind == EntityKind.Actor && aim.Mode != AimMode.Pointer && aim.Mode != AimMode.Counter)
+            {
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    draw("-", x + side * 9, y, 2, 12, false, Jade);
+                    for (int end = -1; end <= 1; end += 2)
+                        draw("-", x + side * 7, y + end * 6, 5, 2, false, Ivory);
+                }
+                return;
+            }
             bool precise = aim.Aligned || aim.Mode == AimMode.Counter;
             uint tint = aim.Mode == AimMode.Counter ? Gold : precise ? Ivory : 0xd8f4f3cd;
             for (int s = -1; s <= 1; s += 2)

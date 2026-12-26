@@ -21,9 +21,12 @@ namespace Westward.Content
             if (!ok) throw new ArgumentException(path);
         }
 
-        static BodyState Start(Anchor a) => new BodyState {
-            Foot = a.Foot, SupportId = a.SurfaceId, Facing = 1, StableTicks = Settle
+        static BodyState Start(Anchor a, in MotionSpec spec) => new BodyState {
+            Foot = a.Foot, SupportId = a.SurfaceId, Facing = 1, StableTicks = Settle,
+            AirJumpsRemaining = spec.MaxAirJumps
         };
+
+        static BodyState Start(Anchor a) => Start(a, MotionSpec.Player);
 
         internal static bool Stable(WorldPoint p, SurfaceDef s) =>
             s.MechanismId == 0 && p.Y == s.TopY &&
@@ -59,7 +62,8 @@ namespace Westward.Content
         static bool Tick(RoomLayout room, SurfaceState[] surfaces, in MotionSpec spec,
             ref BodyState body, TickInput input, int tick, List<RouteStep> record)
         {
-            if (input.JumpPressed && body.SupportId == 0) return false;
+            if (input.JumpPressed && body.SupportId == 0 && body.CoyoteTicks == 0 && body.AirJumpsRemaining <= 0)
+                return false;
             var result = Space.StepBody(spec, body, input, new CollisionSnapshot(tick, 0, surfaces));
             body = result.Body;
             if ((result.Contacts & (Contacts.OutOfBounds | Contacts.Ceiling | Contacts.Side)) != 0 ||
@@ -88,24 +92,28 @@ namespace Westward.Content
         }
 
         static bool TryLeg(RoomLayout room, SurfaceState[] surfaces, MotionSpec spec, BodyState start,
-            Anchor end, int jump, bool hold, List<RouteStep> record, out BodyState body, out int ticks)
+            Anchor end, int jump, int jump2, bool hold, List<RouteStep> record, out BodyState body, out int ticks)
         {
             body = start;
             int still = 0;
+            int lastJump = Math.Max(jump, jump2);
             for (ticks = 0; ticks < MaxLeg; ticks++)
             {
                 int dx = end.Foot.X - body.Foot.X, dz = end.Foot.Z - body.Foot.Z;
+                bool press1 = ticks == jump;
+                bool press2 = jump2 >= 0 && ticks == jump2;
+                bool held = hold && jump >= 0 && ticks >= jump && ticks != jump2 - 1;
                 var intent = new TickInput {
                     X = Axis(dx, spec.WalkPixelsPerSecond), Y = Axis(dz, spec.DepthPixelsPerSecond),
-                    JumpPressed = ticks == jump, JumpHeld = jump >= 0 && ticks >= jump && hold
+                    JumpPressed = press1 || press2, JumpHeld = held
                 };
                 if (Math.Abs(dx) < P / 8) intent.X = 0;
                 if (Math.Abs(dz) < P / 8) intent.Y = 0;
                 if (!Tick(room, surfaces, spec, ref body, intent, ticks, record)) return false;
                 still = At(body, end) && intent.X == 0 && intent.Y == 0 ? still + 1 : 0;
-                if (still == Settle && ticks > jump) { ticks++; return true; }
-                if (still >= Settle && ticks < jump) return false;
-                if (ticks >= jump && intent.X == 0 && intent.Y == 0 &&
+                if (still == Settle && ticks > lastJump) { ticks++; return true; }
+                if (still >= Settle && ticks < lastJump) return false;
+                if (ticks >= lastJump && intent.X == 0 && intent.Y == 0 &&
                     body.SupportId != 0 && body.SupportId != end.SurfaceId) return false;
             }
             return false;
@@ -117,7 +125,7 @@ namespace Westward.Content
             spec.CoyoteTicks = 0;
             kind = end.Foot.Y < start.Foot.Y ? TravelKind.Drop :
                 end.Foot.Z != start.Foot.Z ? TravelKind.ChangeDepth : TravelKind.Walk;
-            if (TryLeg(r, surfaces, spec, start, end, -1, false, record, out body, out ticks)) return true;
+            if (TryLeg(r, surfaces, spec, start, end, -1, -1, false, record, out body, out ticks)) return true;
             record?.Clear();
             if (!canJump) return false;
             kind = TravelKind.Jump;
@@ -134,9 +142,31 @@ namespace Westward.Content
                     bool hold = mode == 0;
                     bool ok = true;
                     for (int dt = -2; dt <= 2; dt++)
-                        if (!TryLeg(r, surfaces, spec, start, end, jump + dt, hold, null, out _, out _))
+                        if (!TryLeg(r, surfaces, spec, start, end, jump + dt, -1, hold, null, out _, out _))
                         { ok = false; break; }
-                    if (ok) return TryLeg(r, surfaces, spec, start, end, jump, hold, record, out body, out ticks);
+                    if (ok) return TryLeg(r, surfaces, spec, start, end, jump, -1, hold, record, out body, out ticks);
+                }
+            }
+            if (spec.MaxAirJumps <= 0 || spec.DoubleJumpSpeed <= 0) return false;
+            kind = TravelKind.DoubleJump;
+            int maxStart = Math.Max(30, run + 4);
+            int[] gaps = { 18, 16, 20, 14, 22, 12 };
+            foreach (bool hold in new[] { true, false })
+            {
+                foreach (int gap in gaps)
+                {
+                    for (int i = 0; i < 2 * maxStart; i++)
+                    {
+                        int jump = center + (i % 2 == 0 ? i / 2 : -(i + 1) / 2);
+                        if (jump < 4 || jump > maxStart) continue;
+                        bool ok = true;
+                        for (int dt = -2; dt <= 2; dt++)
+                        {
+                            if (!TryLeg(r, surfaces, spec, start, end, jump + dt, jump + dt + gap, hold, null, out _, out _))
+                            { ok = false; break; }
+                        }
+                        if (ok) return TryLeg(r, surfaces, spec, start, end, jump, jump + gap, hold, record, out body, out ticks);
+                    }
                 }
             }
             return false;
@@ -152,12 +182,14 @@ namespace Westward.Content
         {
             route = Array.Empty<RouteStep>();
             if (enemy.Motion.StandingHeight > edge.Clearance || edge.RequiredMechanism != 0 ||
-                edge.Travel == TravelKind.Jump && !enemy.CanJump || !room.Edges.Contains(edge)) return false;
+                edge.Travel == TravelKind.Jump && !enemy.CanJump ||
+                edge.Travel == TravelKind.DoubleJump && enemy.Motion.MaxAirJumps <= 0 ||
+                !room.Edges.Contains(edge)) return false;
             var r = new RoomLayout { Surfaces = room.Surfaces.ToArray(), Mechanisms = room.Mechanisms.ToArray() };
             var from = room.Anchors.Single(a => a.Id == edge.FromAnchor);
             var to = room.Anchors.Single(a => a.Id == edge.ToAnchor);
             var steps = new List<RouteStep>();
-            if (!Find(r, World(r), enemy.Motion, Start(from), to, enemy.CanJump, steps, out _, out _, out _))
+            if (!Find(r, World(r), enemy.Motion, Start(from, enemy.Motion), to, enemy.CanJump, steps, out _, out _, out _))
                 return false;
             route = steps.ToArray();
             return true;
@@ -193,14 +225,15 @@ namespace Westward.Content
             return new TickInput { AimX = 1, FireHeld = true, UseHeld = true };
         }
 
-        internal static void Build(RoomLayout r)
+        internal static void Build(RoomLayout r) => Build(r, MotionSpec.Player);
+
+        internal static void Build(RoomLayout r, MotionSpec spec)
         {
             var surfaces = World(r);
             var edges = new List<NavigationEdge>();
             var steps = new List<RouteStep>();
             var leg = new List<RouteStep>();
-            var spec = MotionSpec.Player;
-            var body = Start(r.Entry);
+            var body = Start(r.Entry, spec);
             for (int i = 1; i < r.Anchors.Length; i++)
             {
                 var a = r.Anchors[i - 1];
@@ -210,7 +243,7 @@ namespace Westward.Content
                     $"Edges {a.Id}->{b.Id} unreachable");
                 steps.AddRange(leg);
                 Add(a, b, kind, ticks);
-                Require(Find(r, surfaces, spec, Start(b), a, true, null, out _, out ticks, out kind),
+                Require(Find(r, surfaces, spec, Start(b, spec), a, true, null, out _, out ticks, out kind),
                     $"Edges {b.Id}->{a.Id} no return");
                 Add(b, a, kind, ticks);
                 int dwell = Dwell(r, b);
@@ -228,14 +261,14 @@ namespace Westward.Content
                 var high = r.Anchors[i];
                 if (a.Foot.Y != b.Foot.Y || high.Foot.Y <= a.Foot.Y ||
                     !r.Surfaces.Any(s => s.Id == high.SurfaceId && s.Kind == SurfaceKind.OneWay)) continue;
-                if (Find(r, surfaces, spec, Start(a), b, false, null, out _, out int along, out var kind))
+                if (Find(r, surfaces, spec, Start(a, spec), b, false, null, out _, out int along, out var kind))
                     Add(a, b, kind, along);
-                if (Find(r, surfaces, spec, Start(b), a, false, null, out _, out int back, out kind))
+                if (Find(r, surfaces, spec, Start(b, spec), a, false, null, out _, out int back, out kind))
                     Add(b, a, kind, back);
             }
             r.Edges = edges.ToArray();
             r.SafeRoute = steps.ToArray();
-            Replay(r);
+            Replay(r, spec);
 
             void Add(Anchor from, Anchor to, TravelKind travel, int duration) => edges.Add(new NavigationEdge {
                 Id = edges.Count + 1, FromAnchor = from.Id, ToAnchor = to.Id, Travel = travel,
@@ -243,9 +276,11 @@ namespace Westward.Content
             });
         }
 
-        public static int Replay(RoomLayout room)
+        public static int Replay(RoomLayout room) => Replay(room, MotionSpec.Player);
+
+        public static int Replay(RoomLayout room, in MotionSpec spec)
         {
-            var b = Start(room.Entry);
+            var b = Start(room.Entry, spec);
             var surfaces = World(room);
             int tick = 0, next = 1, wait = 0;
             foreach (var step in room.SafeRoute)
@@ -253,7 +288,7 @@ namespace Westward.Content
                 Require(step.Ticks > 0 && step.Ticks <= 3600, "SafeRoute.Ticks");
                 for (int i = 0; i < step.Ticks; i++)
                 {
-                    if (++tick > 7200 || !Tick(room, surfaces, MotionSpec.Player, ref b, step.Input, tick, null))
+                    if (++tick > 7200 || !Tick(room, surfaces, spec, ref b, step.Input, tick, null))
                         throw new ArgumentException($"SafeRoute failed at tick {tick}");
                     if (next >= room.Anchors.Length) throw new ArgumentException("SafeRoute after door");
                     var stop = room.Anchors[next];

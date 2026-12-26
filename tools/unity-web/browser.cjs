@@ -39,7 +39,7 @@ async function checkHudFont(page) {
   }
 }
 const boot = `
-  const LibraryManager = {library:{}}, mergeInto = Object.assign, HEAPF32 = new Float32Array(17);
+  const LibraryManager = {library:{}}, mergeInto = Object.assign, HEAPF32 = new Float32Array(19);
   const HEAPU8 = new Uint8Array(16384);
   const bytes = text => new TextEncoder().encode(text);
   const lengthBytesUTF8 = text => bytes(text).length;
@@ -70,7 +70,7 @@ const boot = `
     return Array.from(HEAPF32.slice(2,12));
   };
   window.show = data => LibraryManager.library.WatchHud(...data);
-  const HEAP32 = new Int32Array(35);
+  const HEAP32 = new Int32Array(39);
   window.readSlice = () => {
     if (!LibraryManager.library.WatchReadV2(8)) throw Error('V2 host unavailable');
     return Array.from(HEAPF32.slice(2,15));
@@ -93,6 +93,27 @@ const boot = `
     if (LibraryManager.library.WatchHudV3(12,slots.length) !== 1) throw Error('V3 HUD rejected');
     HEAP32.fill(-1);
     if (save) saveProfile(save);
+  };
+  window.loadSaves = () => UTF8ToString(LibraryManager.library.WatchLoadSaves());
+  window.readRound3 = () => {
+    if (LibraryManager.library.WatchReadV4(8) !== 1) throw Error('V4 read rejected');
+    const click = window.lastMessage?.[1] === 'MenuClick' ? window.lastMessage[2] : -1;
+    window.lastMessage = null;
+    return {input:Array.from(HEAPF32.slice(2,19)),click};
+  };
+  window.showRound3 = ({slots,meta,save,catalog}) => {
+    const api = LibraryManager.library;
+    if (save) saveProfile(save);
+    if (catalog) {
+      stringToUTF8(catalog,8,HEAPU8.length-8);
+      if (!api.WatchSaveCatalog(8) || loadSaves() !== catalog) throw Error('Save mismatch');
+    }
+    if (meta) {
+      stringToUTF8(meta,8,HEAPU8.length-8);
+      if (!api.WatchMetaV4(8,lengthBytesUTF8(meta))) throw Error('V4 meta rejected');
+    }
+    HEAP32.set(slots,3);
+    if (!api.WatchHudV4(12,slots.length)) throw Error('V4 HUD rejected');
   };
   window.devices = [];
   Object.defineProperty(navigator,'getGamepads',{value:()=>devices});
@@ -427,7 +448,7 @@ async function testLedger(browser) {
   page.on('pageerror', e => errors.push(e.message));
   try {
     await page.route('**/Build/test.loader.js', r => r.fulfill({contentType:'text/javascript',body:boot}));
-    await page.goto(url);
+    await page.goto(url + 'v3/');
     await page.waitForFunction(() => window.fixtureReady);
     const copies = await page.evaluate(saves => saves.map(save => {
       saveProfile(save);
@@ -495,7 +516,7 @@ async function testRound2(browser, device, market = false) {
   }
   try {
     await page.route('**/Build/test.loader.js', r => r.fulfill({contentType:'text/javascript',body:boot}));
-    await page.goto(url);
+    await page.goto(url + 'v3/');
     await page.waitForFunction(() => window.fixtureReady);
     assert.deepEqual(await page.evaluate(() => [watch.version,watch.inputCount,watch.hudCount]),[3,15,32]);
     child.stdin.write(await page.evaluate(() => loadProfile())+'\n');
@@ -555,9 +576,130 @@ async function testRound2(browser, device, market = false) {
   }
 }
 
+async function testRound3(browser) {
+  const page = await browser.newPage({viewport:{width:1280,height:720}});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.setDefaultTimeout(5000);
+  let child, lines, packet, meta, jumped = false, maxHits = 0;
+  async function frame(count = 1) {
+    for (let n = 0; n < count; n++) {
+      const raw = await page.evaluate(() => readRound3());
+      assert.equal(raw.input.length,17);
+      child.stdin.write(JSON.stringify(raw)+'\n');
+      const reply = JSON.parse((await lines.next()).value);
+      packet = reply.slots;
+      assert.equal(packet.length,36);
+      assert.equal(packet[0],4);
+      if (reply.meta) meta = JSON.parse(reply.meta);
+      jumped ||= reply.jumped;
+      maxHits = Math.max(maxHits,reply.hits);
+      await page.evaluate(data => showRound3(data),reply);
+    }
+  }
+  async function open() {
+    if (child) {
+      child.stdin.end();
+      await page.reload();
+    } else await page.goto(url);
+    await page.waitForFunction(() => window.fixtureReady);
+    assert.deepEqual(await page.evaluate(() => [watch.version,watch.inputCount,watch.hudCount]),[4,17,36]);
+    child = spawn('dotnet', [folder + '/checks/bin/Debug/net10.0/Checks.dll',
+      project + '/Resources', 'v4'], {stdio:['pipe','pipe','inherit']});
+    lines = readline.createInterface({input:child.stdout})[Symbol.asyncIterator]();
+    child.stdin.write(await page.evaluate(() => loadProfile()+'\n'+loadSaves())+'\n');
+    await frame(2);
+    assert.equal(packet[1],0);
+  }
+  async function click(selector, index = 0) {
+    await page.locator(selector).nth(index).click();
+    await frame(2);
+  }
+  try {
+    await page.route('**/Build/test.loader.js', r => r.fulfill({contentType:'text/javascript',body:boot}));
+    await open();
+    assert.ok(await page.isDisabled('#btn-continue'));
+    await click('#btn-settings');
+    assert.equal(packet[1],7);
+    await click('#settings-panel button',3);
+    assert.equal(meta.lang,'en');
+    await click('#settings-panel button',4);
+    assert.equal(meta.tutorialEnabled,false);
+    await open();
+    assert.equal(meta.tutorialEnabled,false);
+    await click('#btn-settings');
+    await click('#settings-panel button',4);
+    await click('#settings-back');
+    await click('#btn-new-game');
+    assert.equal(meta.tutorialStep,1);
+    assert.equal(meta.saveSlots[0].room,1);
+    for (let t = 0; packet[8] < 2 && t < 360; t += 10) await frame(10);
+    const first = packet[32] & 65535;
+    for (const key of ['ArrowRight','ArrowLeft','ArrowDown','ArrowUp']) {
+      await page.keyboard.press(key);
+      await frame();
+      if (packet[32] & 65536) break;
+    }
+    assert.ok(first && (packet[32] & 65536) && (packet[32] & 65535) !== first, 'manual aim');
+    await click('#pause');
+    await click('#pause-actions button',1);
+    assert.equal(packet[1],8);
+    await click('#save-panel button',4);
+    const slot = await page.evaluate(() => JSON.parse(loadSaves()).slots[1]);
+    assert.ok(slot.occupied && slot.elapsedTicks > 0);
+    await open();
+    assert.equal(meta.lang,'en');
+    await click('#btn-continue');
+    await click('#save-panel button',3);
+    assert.equal(packet[1],1);
+    assert.equal(packet[3],slot.hp);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(loadSaves()).slots[1]),slot);
+    // Leave both lanterns dark. Jump the gap, cleave the group on the
+    // far bank and approach the closed door without completing the goal.
+    await frame(229);
+    await page.keyboard.down('KeyD');
+    await frame(105);
+    await page.keyboard.down('Space');
+    await frame(17);
+    await page.keyboard.up('Space');
+    await frame();
+    await page.keyboard.down('Space');
+    await frame(39);
+    await page.keyboard.up('Space');
+    await page.keyboard.down('KeyF');
+    for (let t = 0; t < 120 && packet[25] !== 7; ++t) await frame();
+    await page.keyboard.up('KeyD');
+    await page.keyboard.up('KeyF');
+    assert.ok(jumped && maxHits >= 2, JSON.stringify({jumped,maxHits}));
+    assert.equal(packet[25],7);
+    assert.match(await page.locator('#detail').textContent(),/Locked/);
+    await click('#pause');
+    await click('#pause-actions button',3);
+    await click('#settings-panel button',3);
+    await click('#settings-back');
+    assert.ok(packet[2] & 1);
+    await click('#pause-actions button',4);
+    assert.equal(packet[1],0);
+    let previous = [];
+    async function hold(...actions) {
+      const keys = {right:'KeyD',jump:'Space',use:'KeyE',fire:'KeyF'};
+      for (const k of previous) if (!actions.includes(k)) await page.keyboard.up(keys[k]);
+      for (const k of actions) if (!previous.includes(k)) await page.keyboard.down(keys[k]);
+      previous = actions;
+    }
+    await firstRooms(page, {hold, advance:frame, click:selector => page.click(selector), v4:true});
+    assert.deepEqual(errors,[]);
+    console.log('PASS V4 17/36, title, settings, tutorial, lock switch, double jump, cleave, locked door, manual save, reload, pause, two drafts and retry');
+  } finally {
+    child?.stdin.end();
+    await page.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
   try {
+    await testRound3(browser);
     await testLedger(browser);
     for (const device of ['keys','touch','pad']) {
       await testRound2(browser,device);

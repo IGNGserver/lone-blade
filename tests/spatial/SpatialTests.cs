@@ -34,6 +34,9 @@ static class SpatialTests
     static MotionResult Step(BodyState b, TickInput input = default, SurfaceState[] surfaces = null) =>
         Spatial.StepBody(Spec, b, input, new CollisionSnapshot(1, 0, surfaces ?? Flat));
 
+    static MotionResult StepR3(BodyState b, TickInput input = default, SurfaceState[] surfaces = null) =>
+        Spatial.StepBody(MotionSpec.PlayerRound3, b, input, new CollisionSnapshot(1, 0, surfaces ?? Flat));
+
     static void Actions(JsonNode inputs)
     {
         var samples = inputs["Samples"].AsArray().Select(a => Read<TickInput>(a["Expected"])).ToArray();
@@ -283,6 +286,59 @@ static class SpatialTests
         Console.WriteLine("PASS M1 replay: seeds 1..1000 x 120 ticks, reversed surface order");
     }
 
+    static void DoubleJump()
+    {
+        var aerial = new[] { Floor(), Floor(2, 76, 260, 360) };
+        aerial[1].Definition.Kind = SurfaceKind.OneWay;
+
+        // 1. Holding jump from ground never auto-triggers air jump; fresh JumpPressed at apex reaches Y=76.
+        var b = Ground();
+        int peak = 0;
+        bool sawAirJump = false;
+        for (int t = 0; t < 55; t++)
+        {
+            var input = new TickInput {
+                JumpPressed = t == 0 || t == 18,
+                JumpHeld = t < 17 || t >= 18
+            };
+            var m = StepR3(b, input, aerial);
+            b = m.Body;
+            peak = Math.Max(peak, b.Foot.Y);
+            if (t < 18) Check(!m.Contacts.HasFlag(Contacts.AirJumped) && b.AirJumpsRemaining == 1, "hold never auto-fires");
+            if (t == 18)
+            {
+                sawAirJump = true;
+                Check(m.Contacts.HasFlag(Contacts.Launched | Contacts.AirJumped) && b.AirJumpsRemaining == 0, "air jump");
+            }
+            if (t > 18 && t < 36 && m.Body.SupportId == 0)
+            {
+                // Attempting a 3rd jump in mid-air fails while AirJumpsRemaining == 0.
+                var third = StepR3(b, new TickInput { JumpPressed = true, JumpHeld = true }, aerial);
+                Check(!third.Contacts.HasFlag(Contacts.AirJumped), "no triple jump");
+            }
+            if (b.SupportId == 2) break;
+        }
+        Check(sawAirJump && peak > 95 * P && b.SupportId == 2 && b.Foot.Y == 76 * P && b.AirJumpsRemaining == 1,
+            $"aerial landing peak={peak} support={b.SupportId} air={b.AirJumpsRemaining}");
+
+        // 2. Coyote jump preserves the 1 air jump, then mid-air JumpPressed consumes it.
+        var edge = new[] { Floor(to: 300) };
+        var coyoteBody = StepR3(Ground(304), new TickInput { X = 1 }, edge).Body;
+        Check(coyoteBody.CoyoteTicks == 6 && coyoteBody.AirJumpsRemaining == 1, "coyote setup");
+        var coyoteJump = StepR3(coyoteBody, new TickInput { JumpPressed = true, JumpHeld = true }, edge);
+        Check(coyoteJump.Contacts.HasFlag(Contacts.Launched) && !coyoteJump.Contacts.HasFlag(Contacts.AirJumped) &&
+            coyoteJump.Body.AirJumpsRemaining == 1, "coyote preserves air jump");
+        var mid = coyoteJump.Body;
+        for (int t = 0; t < 10; t++) mid = StepR3(mid, new TickInput { JumpHeld = true }, edge).Body;
+        var second = StepR3(mid, new TickInput { JumpPressed = true, JumpHeld = true }, edge);
+        Check(second.Contacts.HasFlag(Contacts.AirJumped) && second.Body.AirJumpsRemaining == 0, "post-coyote air jump");
+
+        // 3. Tapped air jump clamps to ReleaseSpeed.
+        var airTap = StepR3(mid, new TickInput { JumpPressed = true, JumpHeld = false }, edge);
+        Check(airTap.Contacts.HasFlag(Contacts.AirJumped) &&
+            airTap.Body.Velocity.Y == MotionSpec.PlayerRound3.ReleaseSpeed, "tapped air jump release");
+    }
+
     static void Main(string[] args)
     {
         JsonNode Fixture(string name) => JsonNode.Parse(File.ReadAllText(Path.Combine(args[0], name + ".json")));
@@ -292,6 +348,7 @@ static class SpatialTests
         MovingCover();
         Route();
         Replay();
+        DoubleJump();
         Console.WriteLine($"PASS M1: {checks} action, platform, projection, hit and sweep assertions");
     }
 }

@@ -344,9 +344,85 @@ static partial class Round2Checks
         Console.WriteLine("PASS M8 locale-independent metadata, 36,000 unchanged HUD builds allocated 0 bytes");
     }
 
+    static void Round3Checks()
+    {
+        var data = new WatchMetaV4 { weapon = 3, rev = 1, settings = new WatchMetaV3.Options(),
+            saveSlots = Array.ConvertAll(RunSaveCatalog.CreateEmpty().slots, s => s.ToSummary()) };
+        var menu = new Round3Menu();
+        var confirm = new TickInput { UsePressed = true };
+        menu.Open(WirePhase.Title, false);
+        Check(menu.Step(confirm, data, 1) == MenuAction.None, "disabled continue");
+        menu.Step(new TickInput { NavEdge = 1 }, data);
+        Check(menu.Step(confirm, data) == MenuAction.Loadout, "skip disabled");
+        menu.Open(WirePhase.Settings, false);
+        Check(menu.Step(confirm, data, 3) == MenuAction.Language, "language");
+        menu.Open(WirePhase.SaveLoad, false);
+        data.settingsReturnPhase = (int)WirePhase.ExitReady;
+        Check(!Round3Menu.Enabled(WirePhase.ExitReady, true, 1, false, data.saveSlots, 2) &&
+            menu.Step(confirm, data, 4) == MenuAction.None, "cannot export ExitReady");
+        data.settingsReturnPhase = (int)WirePhase.Combat;
+        data.saveSlots[1].occupied = data.hasSave = true;
+        data.saveSlots[1].weaponId = 3;
+        Check(menu.Step(confirm, data, 1) == MenuAction.None, "auto read only");
+        Check(menu.Step(confirm, data, 4) == MenuAction.None && menu.Selection == 20, "arm overwrite");
+        Check(menu.Step(confirm, data) == MenuAction.Save && menu.Slot == 1, "overwrite");
+        Check(menu.Step(confirm, data, 5) == MenuAction.None &&
+            menu.Step(new TickInput { PausePressed = true }, data) == MenuAction.None &&
+            menu.Step(confirm, data) == MenuAction.None && menu.Step(confirm, data) == MenuAction.Delete, "delete cancel and confirm");
+        var hud = new Round2Hud(4);
+        var native = new WatchHudV2();
+        foreach (string lang in new[] { "zh", "en" })
+        {
+            data.lang = lang;
+            data.rev++;
+            foreach (var phase in new[] { WirePhase.Title, WirePhase.Loadout, WirePhase.Settings, WirePhase.SaveLoad })
+            {
+                var model = hud.MenuV4(data, phase, 1, 5, menu.Selection, 100);
+                Check(Number(model, "weapon") == 3 && model.Slots.Length == 36, "V4 model");
+#if UNITY_WEBGL && !UNITY_EDITOR
+                HudModel sent = null;
+                native.PresentV4(model, m => sent = m);
+                Check(sent == model && Draw(native) == "", "hosted V4 dispatch");
+#else
+                native.PresentV4(model);
+                Check(Draw(native).Length > 0, "V4 menu");
+                if (phase == WirePhase.Settings)
+                    Check(native.MenuIndexAt(new Rect(0, 0, 1280, 720), new Vector2(640, 300)) == 3, "language rect");
+#endif
+            }
+#if !UNITY_WEBGL || UNITY_EDITOR
+            var gear = hud.MenuV4(data, WirePhase.Loadout, 0, 0, 3, 100);
+            native.PresentV4(gear);
+            Check(Draw(native).Contains(lang == "en" ? "Slide to cool" : "滑铲散热"), "heat hint");
+            var play = hud.MenuV4(data, WirePhase.Title, 0, 0, 0, 100);
+            var s = play.Slots;
+            s[1] = 1; s[20] = 4; s[22] = 2; s[25] = 7;
+            s[32] = HudSlotsV4.PackLockState(21, true, true);
+            s[33] = HudSlotsV4.PackMeleeState(true, 0);
+            s[34] = 7; s[35] = 31;
+            native.PresentV4(play);
+            var text = Draw(native);
+            Check(text.Contains(lang == "en" ? "Locked" : "门已上锁") &&
+                text.Contains(lang == "en" ? "Slash ready" : "近身剑攻就绪"), "V4 combat");
+            s[2] = 1;
+            native.PresentV4(play);
+            Check(Draw(native).Contains(lang == "en" ? "Main menu" : "返回主菜单"), "pause menu");
+            s[2] = 0; s[1] = 3;
+            for (int id = 1; id <= 13; id++)
+            {
+                s[15] = s[16] = s[17] = id;
+                native.PresentV4(play);
+                Check(Draw(native).Contains(lang == "en" ? "Pick one" : "选一张"), "V4 draft");
+            }
+#endif
+        }
+        Console.WriteLine("PASS V4 menu actions, save confirmations, HUD and dispatch");
+    }
+
     public static void Main(string[] args)
     {
         NativeChecks(args[0]);
+        Round3Checks();
 #if !UNITY_WEBGL || UNITY_EDITOR
         rules = new RulesCompiler().Compile(CampaignRules.CreateRound2());
         Metadata();

@@ -112,13 +112,15 @@ namespace Westward.Sim
                 Spawns = new SpawnIntent[MaxEnemies], Projectiles = new ProjectileView[MaxProjectiles],
                 Threats = new Threat[MaxThreats]
             };
+            if (rules.Round3 != null && weapon == null) Equip();
             ResetPlayer();
             var stats = round2.Rewards.Stats;
-            player.Spec = MotionSpec.Player;
+            player.Spec = weapon == null ? MotionSpec.Player : MotionSpec.PlayerRound3;
             player.Spec.WalkPixelsPerSecond = stats.WalkSpeed;
             player.Spec.DepthPixelsPerSecond = stats.DepthSpeed;
             player.Spec.SlideCooldownTicks = stats.RollCooldownTicks;
             Place(player, map.Entry);
+            if (weapon != null) ResetWeapon();
             InterruptActions();
             ResetAim();
             BeginObjectives();
@@ -127,6 +129,7 @@ namespace Westward.Sim
             BeginBookings();
             RefreshDevices(false);
             UpdateInteraction();
+            UpdateTutorial();
         }
 
         void Materialize(SpawnIntent m, Anchor at)
@@ -136,6 +139,7 @@ namespace Westward.Sim
             var actor = new Actor { Id = ++nextActor, Def = def, Hp = def.Hp, MaxHp = def.Hp,
                 Navigation = new NavigationState(), Ability = ability, Spec = ability.Motion, Facing = player.Foot.X < at.Foot.X ? -1 : 1,
                 Ready = tick + 30, PoseStart = tick };
+            if (weapon != null) actor.Statuses = new ActiveStatus[StatusCount];
             Place(actor, at);
             enemies.Add(actor);
             if (m.Priority != SpawnPriority.Ordinary) MarkCritical(actor);
@@ -146,7 +150,7 @@ namespace Westward.Sim
         {
             a.Memory = default;
             a.Body = new BodyState { Entity = Reference(EntityKind.Actor, a.Id), Foot = at.Foot,
-                Facing = a.Facing, SupportId = at.SurfaceId, SafeAnchor = at };
+                Facing = a.Facing, AirJumpsRemaining = a.Spec.MaxAirJumps, SupportId = at.SurfaceId, SafeAnchor = at };
             a.Before = at.Foot;
             Project(a);
         }
@@ -189,12 +193,19 @@ namespace Westward.Sim
                 objective.Phase = ObjectivePhase.Departed;
                 view.Interaction = default;
                 ExitRoom();
+                UpdateTutorial();
                 return;
             }
 
+            if (weapon != null) TickStatuses();
             MovePlayer(input, out bool fire);
+            if (weapon != null)
+            {
+                view.Camera.Lift = Math.Min(24 * P, Math.Max(0, player.Foot.Y - 48 * P) / 3);
+                Project(player);
+            }
             if (phase == RunPhase.Combat)
-                foreach (var e in enemies) MoveEnemy(e);
+                foreach (var e in enemies) if (e.Hp > 0) MoveEnemy(e);
             devices.Observe(Occupants());
             UpdateInteraction();
             Use(input);
@@ -252,6 +263,8 @@ namespace Westward.Sim
                 CollectSupply();
                 UpdateInteraction();
             }
+            if (weapon != null && phase == RunPhase.Combat) ValidateLock(input);
+            UpdateTutorial();
             RefreshDevices(true);
         }
 
@@ -263,7 +276,8 @@ namespace Westward.Sim
             InterruptActions();
             counterEnd = 0;
             view.Interaction = default;
-            view.Aim = default;
+            manualLockTarget = default;
+            SetAim(default);
             foreach (var e in enemies)
             {
                 e.Booking = 0;

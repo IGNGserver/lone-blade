@@ -54,7 +54,7 @@ namespace Westward.Contracts
     public enum ObjectivePhase : byte { Inactive, Active, Completed, ExitReady, Departed }
     [Flags]
     public enum ObjectiveFlags { None = 0, InZone = 1, KeyDropped = 2, KeyHeld = 4, Completed = 8, ExitReady = 16 }
-    public enum InteractionKind : byte { None, Reload, Lever, Light, Pickup, Exit, ShootProp }
+    public enum InteractionKind : byte { None, Reload, Lever, Light, Pickup, Exit, ShootProp, LockedDoor }
 
     public struct ObjectiveDef
     {

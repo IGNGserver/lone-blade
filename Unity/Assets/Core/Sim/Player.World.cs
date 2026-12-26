@@ -13,7 +13,7 @@ namespace Westward.Sim
         {
             if (reloadEnd == tick)
             {
-                Ammo = Capacity;
+                Ammo = MagazineCapacity;
                 Emit(SimEventKind.ReloadDone, player.Id, value: Ammo, subject: EntityKind.Actor);
             }
             var old = player.Body;
@@ -29,6 +29,10 @@ namespace Westward.Sim
             bool spring = devices.Bounce(ref result);
             if ((result.Contacts & Contacts.Launched) != 0) jumping = !spring;
             player.Body = result.Body;
+            if ((result.Contacts & Contacts.AirJumped) != 0)
+                Emit(Round2Events.DoubleJumped, player.Id, player.Body.AirJumpsRemaining, player.Foot.Y,
+                    subject: EntityKind.Actor);
+            if (weapon != null && old.SlideTicks == 0 && player.Body.SlideTicks > 0) CoolWeapon();
             Board(player);
             if (player.Body.SupportId != 0) jumping = false;
             slid = player.Body.SlideTicks > 0;
@@ -45,9 +49,8 @@ namespace Westward.Sim
                 pressed = default;
                 if (phase == RunPhase.Combat)
                 {
-                    int damage = room.Id == 1 && !taughtFall ? Math.Min(10, player.Hp - 1) : 10;
+                    Wound(10, default, Activation(), AttackKind.Pit);
                     taughtFall = true;
-                    if (damage > 0) Wound(damage, default, Activation(), AttackKind.Pit);
                 }
                 graceEnd = tick + 45;
                 return;
@@ -75,6 +78,12 @@ namespace Westward.Sim
         void Wound(int amount, EntityRef source, int activation, AttackKind cause)
         {
             if (Protected || player.Hp <= 0) return;
+            if (Active(player, StatusKind.Overheat)) amount = (amount * 115 + 50) / 100;
+            if (cause == AttackKind.Pit && room.Id == 1 && !taughtFall)
+            {
+                amount = Math.Min(amount, player.Hp - 1);
+                if (amount <= 0) return;
+            }
             int original = amount;
             if (mirrorReady) Absorb(DefenseFlags.Mirror, 8);
             if (ward) Absorb(DefenseFlags.Ward, 5);
@@ -112,17 +121,32 @@ namespace Westward.Sim
         void AimAndFire(in TickInput input, bool fire)
         {
             var intent = fire && !input.FireHeld ? fireTap : input;
+            // A slide can buffer a shot, never replay a target-navigation edge.
+            intent.TargetNavX = input.TargetNavX;
+            intent.TargetNavY = input.TargetNavY;
             bool gold = counterEnd >= tick;
             int facing = AimDirection(intent);
             if (!slid && (intent.Point || Math.Abs(intent.AimX) > .2f))
                 player.Body.Facing = player.Facing = facing;
-            view.Aim = SolveAim(intent, facing, gold);
+            SetAim(weapon == null ? SolveAim(intent, facing, gold) : CombatAim(intent, facing, gold, true));
+            if (view.Aim.Mode == AimMode.Melee)
+            {
+                if (fire && player.Hp > 0)
+                {
+                    var primary = Living(view.Aim.Target);
+                    ExecuteMeleeSlash(view.Aim.ManualLock ? MeleeTarget(primary) : primary, gold);
+                }
+                return;
+            }
             if (player.Hp <= 0 || !fire || !gold && (tick < shotReady || tick < reloadEnd || Ammo == 0)) return;
             var aim = view.Aim;
+            if (weapon != null && Living(aim.Target) is Actor locked && locked.Foot.X != player.Foot.X)
+                facing = Math.Sign(locked.Foot.X - player.Foot.X);
             player.Body.Facing = player.Facing = facing;
             player.SetPose(ActorPose.Fire, tick);
             var rewards = round2.Rewards;
-            shotReady = tick + rewards.Stats.FireIntervalTicks;
+            bool far = gun != null && Math.Abs(aim.Impact.X - player.Foot.X) > gun.NearX * P;
+            shotReady = tick + AttackInterval(false, far);
             int id = Activation();
             if (gold) counterEnd = 0;
             else Ammo--;
@@ -145,37 +169,23 @@ namespace Westward.Sim
             if (target == null || target.Hp <= 0) return;
             if (!gold)
             {
-                if (aim.Aligned)
+                if (aim.Aligned && (weapon == null || weapon.WeaponId == 1))
                 {
                     damage++;
                     Emit(Round2Events.PrecisionHit, player.Id, target.Id, id, 1,
                         subject: EntityKind.Actor, target: EntityKind.Actor);
                 }
                 if (ShieldUp(target) && (player.Foot.X - target.Foot.X) * target.Facing > 0 &&
-                    Math.Abs(player.Foot.Z - target.Foot.Z) <= 5 * P) damage = (damage + 1) / 2;
+                    Math.Abs(player.Foot.Z - target.Foot.Z) <= 5 * P)
+                    damage = weapon?.BuffKind == StatusKind.ArmorBreak ? (damage * 3 + 2) / 4 : (damage + 1) / 2;
             }
-            byte fatal = (byte)(damage >= target.Hp ? 2 : 0);
             if (gold)
             {
                 Counters++;
-                if (belt)
-                {
-                    Ammo = Math.Min(Capacity, Ammo + 2);
-                    if (Ammo == Capacity) reloadEnd = 0;
-                }
-                Emit(SimEventKind.CounterHit, player.Id, target.Id, counterAttack, damage, (byte)(fatal | 1),
-                    EntityKind.Actor, EntityKind.Actor);
+                if (belt) RefundAmmo(2);
             }
-            else Emit(SimEventKind.ShotHit, target.Id, rewards.WeaponId, id, damage, fatal, EntityKind.Actor);
-            Strike(target, damage, player.Entity, id);
-            if (!gold || !echo) return;
-            foreach (var other in enemies)
-            {
-                if (other == target || other.Hp <= 0 || Math.Abs(other.Foot.X - target.Foot.X) > 90 * P ||
-                    Blocked(aim.Impact, Lift(other.Foot, 20 * P), out _)) continue;
-                Strike(other, rewards.EchoDamage, player.Entity, id);
-                break;
-            }
+            HitActor(target, damage, id, gold, false, !far);
+            if (gold && echo) Echo(target, aim.Impact, id);
         }
     }
 }

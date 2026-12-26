@@ -1,8 +1,8 @@
 <Project>
   <PropertyGroup>
     <BUILD_SCRATCH_ROOT Condition="'$(BUILD_SCRATCH_ROOT)' == ''">$(HOME)/.build</BUILD_SCRATCH_ROOT>
-    <BaseIntermediateOutputPath>$(BUILD_SCRATCH_ROOT)/lone-blade/gf-round2-m6/tests/obj/</BaseIntermediateOutputPath>
-    <BaseOutputPath>$(BUILD_SCRATCH_ROOT)/lone-blade/gf-round2-m6/tests/bin/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(BUILD_SCRATCH_ROOT)/lone-blade/gf-round3-m6/tests/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(BUILD_SCRATCH_ROOT)/lone-blade/gf-round3-m6/tests/bin/</BaseOutputPath>
   </PropertyGroup>
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
   <PropertyGroup>
@@ -18,6 +18,7 @@
     <Compile Include="../../Unity/Assets/Core/Input/*.cs" />
     <Compile Include="../../Unity/Assets/Core/GateRun.cs" />
     <Compile Include="../../Unity/Assets/Runtime/Input/BrowserHost.cs" />
+    <None Update="input-v4-17.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="input-v1-10.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../contracts/fixtures/v3/input-jump-slide.json" Link="input-jump-slide.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../contracts/fixtures/input-v2-13.json" Link="input-v2-13.json" CopyToOutputDirectory="PreserveNewest" />

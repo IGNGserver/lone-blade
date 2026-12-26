@@ -296,7 +296,7 @@ async function protocol(browser) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   const html = fs.readFileSync(path.join(root, 'Web/index.html'), 'utf8')
-    .replace('data-bridge="3"', 'data-bridge="2"');
+    .replace('data-bridge="4"', 'data-bridge="2"');
   await page.setContent(html.replace(/<script .*?<\/script>|<link .*?>/g, ''));
   await page.addStyleTag({path:path.join(root, 'Web/watch.css')});
   for (const file of ['hud.js','watch.js']) await page.addScriptTag({path:path.join(root, 'Web', file)});
@@ -374,6 +374,11 @@ async function protocol(browser) {
 
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM || undefined});
-  try { await run(browser); await protocol(browser); await require('./round2-browser.cjs')(browser); }
+  try {
+    await run(browser);
+    await protocol(browser);
+    await require('./round2-browser.cjs')(browser);
+    await require('./round3-browser.cjs')(browser);
+  }
   finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

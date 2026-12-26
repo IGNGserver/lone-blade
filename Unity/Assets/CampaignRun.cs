@@ -16,23 +16,26 @@ namespace Westward
         public RoomPlan Plan { get; private set; }
         public CombatSim Sim { get; }
 
-        public CampaignRun(CompiledRules rules, int seed, int tier, ProfileData profile)
+        public CampaignRun(CompiledRules rules, int seed, int tier, ProfileData profile, RunSaveSlot slot = null)
         {
             var mode = GameEntry.Select(false, rules.Revision);
             if (mode == CampaignMode.TwoRoomFixture || rules.Rooms?.Rooms?.Length != 12 ||
-                (mode == CampaignMode.Round2) != (rules.Round2 != null))
+                (mode == CampaignMode.Round2 || mode == CampaignMode.Round3) != (rules.Round2 != null) ||
+                (mode == CampaignMode.Round3) != (rules.Round3 != null))
                 throw new System.ArgumentException("Expected a matching campaign book", nameof(rules));
             this.seed = unchecked((uint)seed);
             this.tier = tier;
-            WeaponId = profile.weapon;
-            Rewards = new RunRewards(rules, this.seed, WeaponId, profile.unlocked);
-            if (mode == CampaignMode.Round2)
+            WeaponId = slot?.weaponId ?? profile.weapon;
+            Rewards = slot == null ? new RunRewards(rules, this.seed, WeaponId, profile.unlocked)
+                : new RunRewards(rules, slot, profile.unlocked);
+            if (rules.Round2 != null)
             {
                 var setup = new Round2Setup(new Round2Planner(rules, this.seed, tier), this,
                     RouteProof.TryTraverse, CampaignRules.Reinforcements, CampaignRules.ThreatCost,
                     CampaignRules.ProgressSupply,
                     room => SeedStream.For(this.seed, 0, 0, room, StreamId.Director).Index);
                 Sim = new CombatSim(rules, seed, tier: tier, round2: setup);
+                if (slot != null) Sim.Restore(slot);
                 return;
             }
 

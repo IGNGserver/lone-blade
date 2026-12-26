@@ -11,7 +11,54 @@ namespace Westward
     // before ClearEvents. The returned model is borrowed until the next display.
     public sealed class Round2Hud
     {
-        readonly HudModel model = new HudModel(V.Version);
+        readonly HudModel model;
+        readonly WatchMetaV3 common = new WatchMetaV3();
+        WatchMetaV4 extra;
+
+        public Round2Hud(int version = V.Version)
+        {
+            if (version != V.Version && version != HudSlotsV4.Version)
+                throw new ArgumentOutOfRangeException(nameof(version));
+            model = new HudModel(version);
+        }
+
+        // Use one presenter per session. The host calls WriteMetaV4 and advances
+        // data.rev on metadata changes. The slot writer runs every display.
+        WatchMetaV3 Adapt(WatchMetaV4 data)
+        {
+            if (model.Slots.Length != HudSlotsV4.Count || data == null)
+                throw new ArgumentException("Expected a V4 session.");
+            extra = data;
+            common.rev = data.rev;
+            common.run = data.run;
+            common.weapon = data.weapon;
+            common.bestRoom = data.bestRoom;
+            common.clearedTier = data.clearedTier;
+            common.ranks = data.ranks;
+            common.relics = data.relics;
+            common.best = data.best;
+            common.unlocked = data.unlocked;
+            common.settings = data.settings;
+            return common;
+        }
+
+        public HudModel BuildV4(CombatSim sim, WatchMetaV4 data, int seals, int magazineCapacity, Action<int[]> writeSlots, int cursor = -1)
+        {
+            if (writeSlots == null) throw new ArgumentNullException(nameof(writeSlots));
+            Build(sim, Adapt(data), seals, cursor);
+            model.Slots[H.Capacity] = magazineCapacity;
+            writeSlots(model.Slots);
+            return model;
+        }
+
+        public HudModel MenuV4(WatchMetaV4 data, WirePhase phase, int tier, int seals, int cursor, int maxHp)
+        {
+            if (phase is not (WirePhase.Title or WirePhase.Loadout or WirePhase.Settings or WirePhase.SaveLoad))
+                throw new ArgumentOutOfRangeException(nameof(phase));
+            if (phase == WirePhase.Title && cursor < 0) cursor = data.titleCursor;
+            return MenuCore(Adapt(data), phase, tier, seals, cursor, maxHp);
+        }
+
         readonly HudSignals signals = new HudSignals();
         int lastRev = -1, lastRun = -1, lastRoom, lastPressure, lastPhase, lastTeach;
         int lastMirror, lastWard;
@@ -21,12 +68,12 @@ namespace Westward
         // The wire revision also covers low-frequency presentation changes.
         public HudModel Build(CombatSim sim, WatchMetaV3 data, int seals, int cursor = -1)
         {
-            if (sim == null || sim.Revision != GameEntry.Round2Revision || sim.Frame.World == null)
-                throw new ArgumentException("Expected a published Round 2 frame.", nameof(sim));
+            if (sim == null || sim.Revision != model.Slots[H.Ver] || sim.Frame.World == null)
+                throw new ArgumentException("Expected a matching published frame.", nameof(sim));
             var f = sim.Frame;
             var w = f.World;
             var phase = (WirePhase)f.Phase;
-            int[] s = Begin(data, phase, sim.Tier, seals, phase == WirePhase.Draft ? sim.Selection : cursor);
+            int[] s = Begin(data, phase, sim.Tier, seals, phase == WirePhase.Draft && !f.Paused ? sim.Selection : cursor);
             HudFlags flags = f.Paused ? HudFlags.Paused : HudFlags.None;
             if (f.Exit.CanUse) flags |= HudFlags.NearExit;
             if (sim.ReloadTicks > 0) flags |= HudFlags.Reloading;
@@ -68,7 +115,11 @@ namespace Westward
 
         public HudModel Menu(WatchMetaV3 data, bool loadout, int tier, int seals, int cursor, int maxHp)
         {
-            var phase = loadout ? WirePhase.Loadout : WirePhase.Title;
+            return MenuCore(data, loadout ? WirePhase.Loadout : WirePhase.Title, tier, seals, cursor, maxHp);
+        }
+
+        HudModel MenuCore(WatchMetaV3 data, WirePhase phase, int tier, int seals, int cursor, int maxHp)
+        {
             int[] s = Begin(data, phase, tier, seals, cursor);
             s[H.Hp] = s[H.MaxHp] = maxHp;
             s[H.Ammo] = CombatSim.Capacity;
@@ -81,6 +132,8 @@ namespace Westward
         {
             if (data == null || data.run < 0 || data.rev < 0)
                 throw new ArgumentException("Expected session metadata.", nameof(data));
+            if (model.Slots.Length == HudSlotsV4.Count && data != common)
+                throw new ArgumentException("Use the V4 entry point.");
             model.Clear();
             int[] s = model.Slots;
             s[H.Phase] = (int)phase;
@@ -90,6 +143,23 @@ namespace Westward
             s[H.Selection] = cursor;
             s[V.Run] = data.run;
             return s;
+        }
+
+        static string ExtraFields(WatchMetaV4 data)
+        {
+            if (data == null) return "";
+            string Flag(bool b) => b ? "true" : "false";
+            string Status(StatusMeta s) => FormattableString.Invariant(
+                $"{{\"kind\":{s.kind},\"stacks\":{s.stacks},\"remainingTicks\":{s.remainingTicks}}}");
+            string List(StatusMeta[] values) => values == null ? "" : string.Join(",", Array.ConvertAll(values, Status));
+            string Slot(SaveSlotMeta s) => FormattableString.Invariant(
+                $"{{\"slotId\":{s.slotId},\"occupied\":{Flag(s.occupied)},\"room\":{s.room},\"tier\":{s.tier},\"weaponId\":{s.weaponId},\"hp\":{s.hp},\"maxHp\":{s.maxHp},\"phase\":{s.phase},\"elapsedTicks\":{s.elapsedTicks},\"savedAtUnix\":{s.savedAtUnix}}}");
+            string slots = data.saveSlots == null ? "" : string.Join(",", Array.ConvertAll(data.saveSlots, Slot));
+            return $"\"lang\":\"{(data.lang == "en" ? "en" : "zh")}\",\"hasSave\":{Flag(data.hasSave)}," +
+                $"\"titleCursor\":{data.titleCursor},\"settingsReturnPhase\":{data.settingsReturnPhase}," +
+                $"\"tutorialEnabled\":{Flag(data.tutorialEnabled)},\"tutorialStep\":{data.tutorialStep}," +
+                $"\"lockedTargetId\":{data.lockedTargetId},\"manualLock\":{Flag(data.manualLock)}," +
+                $"\"saveSlots\":[{slots}],\"buffs\":[{List(data.buffs)}],\"debuffs\":[{List(data.debuffs)}],";
         }
 
         // Only fixed keys, integers and booleans cross the bridge. Derive roomKey
@@ -131,6 +201,7 @@ namespace Westward
                 $"\"best\":[{Numbers(data.best)}],\"unlocked\":[{Numbers(data.unlocked)}]," +
                 $"\"pressure\":{pressure},\"bossPhase\":{boss},\"teach\":{teach}," +
                 $"\"mirrorSaved\":{mirror},\"wardSaved\":{ward},\"cause\":{Signed(cause)},\"result\":{result}," +
+                ExtraFields(extra) +
                 $"\"settings\":{{\"mute\":{Flag(settings?.mute == true)}," +
                 $"\"reducedFlash\":{Flag(settings?.reducedFlash == true)},\"noShake\":{Flag(settings?.noShake == true)}}}}}";
         }

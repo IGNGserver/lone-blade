@@ -124,7 +124,7 @@ namespace Westward
                 Check(names.Contains(key), "Missing slice frame " + key), names.Contains);
             Check(names.Count == 79, "Expected 78 frames plus the solid pixel.");
             Check(!player.useLegacy && player.campaign == Load<GameRulesAsset>(Rules) &&
-                player.Mode == Contracts.CampaignMode.Round2 &&
+                player.Mode == Contracts.CampaignMode.Round3 &&
                 player.campaign.Enemies == Load<EnemyBookAsset>(Enemies) &&
                 player.campaign.Rooms == Load<RoomBookAsset>(Rooms) &&
                 player.campaign.Rewards == Load<RewardBookAsset>(Rewards), "Check campaign references.");
@@ -133,8 +133,8 @@ namespace Westward
             var slice = new SliceSession(20261222, player.campaign.Compile());
             slice.Display(new Contracts.InputFrame { Use = true }, false, 0);
             Check(slice.Sim.Frame.World != null && slice.Sim.Blueprint?.RoomId == 1 &&
-                Contracts.GameEntry.Matches(Contracts.WatchReadV3.Version, Contracts.WatchReadV3.Count,
-                    slice.Hud.Slots), "Expected the first Round 2 room and V3 HUD.");
+                Contracts.GameEntry.Matches(Contracts.WatchReadV4.Version, Contracts.WatchReadV4.Count,
+                    slice.Hud.Slots), "Expected the first Round 3 room and V4 HUD.");
             painter.Blueprint = slice.Sim.Blueprint;
             painter.Paint(slice.Sim.Frame, slice.Sim.Events);
 
@@ -205,7 +205,7 @@ namespace Westward
 
             foreach (string folder in new[] { "Config", "Prefabs" })
                 if (!AssetDatabase.IsValidFolder("Assets/" + folder)) AssetDatabase.CreateFolder("Assets", folder);
-            var defaults = Content.CampaignRules.CreateRound2();
+            var defaults = Content.CampaignRules.CreateRound3();
             var campaign = Config<GameRulesAsset>(Rules, x => x.Load(defaults));
             campaign.Enemies = Config<EnemyBookAsset>(Enemies, x => x.Load(defaults));
             campaign.Rooms = Config<RoomBookAsset>(Rooms, x => x.Load(defaults));

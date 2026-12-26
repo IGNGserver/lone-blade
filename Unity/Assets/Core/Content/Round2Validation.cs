@@ -43,12 +43,13 @@ namespace Westward.Content
             catch (ArgumentException e) { errors.Add("Round2." + e.Message); return; }
             for (int id = 1; id <= 12; id++)
             {
+                var motion = rules.Revision == GameEntry.Round3Revision ? MotionSpec.PlayerRound3 : MotionSpec.Player;
                 try
                 {
                     Require(rooms.TryGetValue(id, out var room), "missing");
                     Require(room.MapId == 100 + id && chunks.ContainsKey(room.MapId), "MapId missing");
                     Room(room);
-                    var joined = Round2Maps.Join(room, chunks[1], chunks[room.MapId], chunks[3]);
+                    var joined = Round2Maps.Join(room, chunks[1], chunks[room.MapId], chunks[3], 0, motion);
                     Same(room.Anchors, joined.Anchors, "Anchors");
                     Same(room.Surfaces, joined.Surfaces, "Surfaces");
                     Same(room.Targets, joined.Targets, "Targets");
@@ -57,7 +58,7 @@ namespace Westward.Content
                     Same(room.Links, joined.Links, "Links");
                     Same(room.Edges, joined.Edges, "Edges");
                     Same(room.SafeRoute, joined.SafeRoute, "SafeRoute");
-                    var rescue = Round2Maps.Join(room, chunks[1], Round2Maps.Rescue(room), chunks[3]);
+                    var rescue = Round2Maps.Join(room, chunks[1], Round2Maps.Rescue(room), chunks[3], 0, motion);
                     Same(room.Targets, rescue.Targets, "Rescue.Targets");
                 }
                 catch (ArgumentException e) { errors.Add($"Round2.Rooms[{id}].{e.Message}"); }

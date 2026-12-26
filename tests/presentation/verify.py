@@ -77,6 +77,7 @@ def verify(work, captures):
         check("node", here / "view/contact-sheet.cjs")
     check(sys.executable, here / "hud/verify.py", HUD_TRACE=str(trace))
     check("node", "tests/ui/ui-fixture.cjs")
+    check("node", "tests/ui/round3.cjs")
     check("node", "tests/ui/round2.cjs", HUD_TRACE=str(trace), WATCH_COMPOSITE="1" if captures else "")
 
 

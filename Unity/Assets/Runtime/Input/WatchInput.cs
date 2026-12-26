@@ -33,12 +33,18 @@ namespace Westward
         public InputFrame SampleV3(bool menu, Func<Rect, Vector2, byte> pickAt = null) =>
             Read(menu, pickAt, WatchReadV3.Version);
 
-        public void PresentV3(HudModel model)
+        public InputFrame SampleV4(bool menu, Func<Rect, Vector2, byte> pickAt = null) =>
+            Read(menu, pickAt, WatchReadV4.Version);
+
+        public void PresentV3(HudModel model) => Present(model, WatchReadV3.Version);
+        public void PresentV4(HudModel model) => Present(model, WatchReadV4.Version);
+
+        void Present(HudModel model, int version)
         {
-            if (!Hosted || sampled != Time.frameCount || sampledVersion != WatchReadV3.Version ||
-                presented == sampled) return;
+            if (!Hosted || sampled != Time.frameCount || sampledVersion != version || presented == sampled) return;
             presented = sampled;
-            host.PresentV3(model);
+            if (version == WatchReadV4.Version) host.PresentV4(model);
+            else host.PresentV3(model);
         }
 
         InputFrame Read(bool menu, Func<Rect, Vector2, byte> pickAt, int version)
@@ -52,7 +58,7 @@ namespace Westward
             // An absent or incompatible browser host is a pause, never a native fallback.
             Hosted = host.TryRead(version, out frame);
 #else
-            frame = native.Read(viewport, menu, pickAt, version == WatchReadV3.Version);
+            frame = native.Read(viewport, menu, pickAt, version);
 #endif
             return frame;
         }
@@ -99,9 +105,10 @@ namespace Westward
             }
         }
 
-        static void Movement(ref InputFrame frame, Vector2 move, int tap, ref int previous)
+        static void Movement(ref InputFrame frame, Vector2 move, int tap, ref int previous, bool vertical = false)
         {
-            int direction = Mathf.Abs(move.x) >= .5f ? Math.Sign(move.x) : 0;
+            float axis = vertical && Mathf.Abs(move.y) > Mathf.Abs(move.x) ? -move.y : move.x;
+            int direction = Mathf.Abs(axis) >= .5f ? Math.Sign(axis) : 0;
             if (direction != previous || direction == 0)
                 frame.NavEdge = (sbyte)(direction != 0 ? direction : Math.Sign(tap));
             previous = direction;
@@ -110,7 +117,21 @@ namespace Westward
             frame.Y = -move.y;
         }
 
-        InputFrame ReadPad(bool round2, out bool pressed, out bool held)
+        // Both the keyboard and D-pad report physical press edges, even for
+        // taps shorter than one display frame. Screen Y increases downwards.
+        static void Navigate(ref InputFrame frame, bool menu, int x, int y)
+        {
+            if (menu)
+            {
+                if (x != 0 || y != 0) frame.NavEdge = (sbyte)(y != 0 ? y : x);
+                return;
+            }
+            frame.NavEdge = 0;
+            frame.TargetNavX = (sbyte)x;
+            frame.TargetNavY = (sbyte)y;
+        }
+
+        InputFrame ReadPad(bool round2, bool round3, bool menu, out bool pressed, out bool held)
         {
             pressed = held = false;
             var pad = Gamepad.current;
@@ -142,14 +163,28 @@ namespace Westward
             };
             int tap = (pad.dpad.right.wasPressedThisFrame ? 1 : 0) -
                 (pad.dpad.left.wasPressedThisFrame ? 1 : 0);
-            Movement(ref result, stick + dpad, tap, ref previousPad);
+            if (round3)
+            {
+                Movement(ref result, stick, 0, ref previousPad, vertical:true);
+                int vertical = (pad.dpad.down.wasPressedThisFrame ? 1 : 0) -
+                    (pad.dpad.up.wasPressedThisFrame ? 1 : 0);
+                Navigate(ref result, menu, tap, vertical);
+                if (menu)
+                {
+                    result.Pause |= result.SlidePressed;
+                    result.Use |= result.JumpPressed;
+                    result.SlidePressed = result.JumpPressed = result.JumpHeld = false;
+                }
+            }
+            else Movement(ref result, stick + dpad, tap, ref previousPad);
             return result;
         }
 
         static float AimAxis(float x) => Mathf.Abs(x) > .2f ? Mathf.Clamp(x, -1, 1) : 0;
 
-        public InputFrame Read(WatchViewport viewport, bool menu, Func<Rect, Vector2, byte> pickAt, bool round2)
+        public InputFrame Read(WatchViewport viewport, bool menu, Func<Rect, Vector2, byte> pickAt, int version)
         {
+            bool round2 = version >= WatchReadV3.Version, round3 = version == WatchReadV4.Version;
             InputFrame c = default;
             var move = Vector2.zero;
             int tap = 0;
@@ -157,10 +192,10 @@ namespace Westward
             var k = Keyboard.current;
             if (k != null)
             {
-                bool left = k.aKey.isPressed || k.leftArrowKey.isPressed;
-                bool right = k.dKey.isPressed || k.rightArrowKey.isPressed;
-                bool up = k.wKey.isPressed || k.upArrowKey.isPressed;
-                bool down = k.sKey.isPressed || k.downArrowKey.isPressed;
+                bool left = k.aKey.isPressed || (!round3 && k.leftArrowKey.isPressed);
+                bool right = k.dKey.isPressed || (!round3 && k.rightArrowKey.isPressed);
+                bool up = k.wKey.isPressed || (!round3 && k.upArrowKey.isPressed);
+                bool down = k.sKey.isPressed || (!round3 && k.downArrowKey.isPressed);
                 if (left) move.x--;
                 if (right) move.x++;
                 if (up) move.y++;
@@ -178,7 +213,8 @@ namespace Westward
                     k.rightShiftKey.wasPressedThisFrame || k.cKey.wasPressedThisFrame);
                 keysHeld = k.spaceKey.isPressed || k.escapeKey.isPressed ||
                     (round2 && (k.leftShiftKey.isPressed || k.rightShiftKey.isPressed || k.cKey.isPressed)) ||
-                    left || right || up || down;
+                    left || right || up || down || k.leftArrowKey.isPressed || k.rightArrowKey.isPressed ||
+                    k.upArrowKey.isPressed || k.downArrowKey.isPressed;
                 c.Pause = k.escapeKey.wasPressedThisFrame;
             }
 
@@ -209,7 +245,20 @@ namespace Westward
             }
 
             Movement(ref c, move, tap, ref previousKeys);
-            var controller = ReadPad(round2, out bool padPress, out bool padHeld);
+            if (round3 && k != null)
+            {
+                int x = (k.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (k.leftArrowKey.wasPressedThisFrame ? 1 : 0);
+                int y = (k.downArrowKey.wasPressedThisFrame ? 1 : 0) - (k.upArrowKey.wasPressedThisFrame ? 1 : 0);
+                if (menu)
+                {
+                    int vertical = (k.sKey.wasPressedThisFrame ? 1 : 0) - (k.wKey.wasPressedThisFrame ? 1 : 0);
+                    c.NavEdge = (sbyte)(vertical != 0 ? vertical : tap);
+                    c.Use |= c.JumpPressed;
+                    c.JumpPressed = c.JumpHeld = false;
+                }
+                Navigate(ref c, menu, x, y);
+            }
+            var controller = ReadPad(round2, round3, menu, out bool padPress, out bool padHeld);
             if (round2 && cancelledUse)
             {
                 Suspend();

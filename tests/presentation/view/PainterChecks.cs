@@ -178,6 +178,48 @@ static partial class Round2Checks
         Console.WriteLine("PASS aim impact, duplicate, retry, reduced flash and stale room");
     }
 
+    static void Round3Feedback()
+    {
+        var f = Platforms();
+        var w = f.World;
+        f.ActorCount = w.BodyCount = 3;
+        w.Aim = new AimSolution { Mode = AimMode.Melee, ManualLock = true,
+            Target = new EntityRef { RoomInstance = 6, Kind = EntityKind.Actor, Id = 2 } };
+        w.TutorialStep = 2;
+        w.TutorialTarget = new WorldPoint { X = 288 * P };
+        var events = new[] {
+            new SimEvent { Seq = 1, Tick = f.Tick, RoomInstance = 6, Kind = SimEventKind.ShotHit, A = 2, C = 4 },
+            new SimEvent { Seq = 2, Tick = f.Tick, RoomInstance = 6, Kind = SimEventKind.ShotHit, A = 3, C = 4 },
+            new SimEvent { Seq = 3, Tick = f.Tick, RoomInstance = 6, Kind = Round2Events.MeleeSlash, A = 1, B = -1, C = 4, Value = 2 },
+            new SimEvent { Seq = 4, Tick = f.Tick, RoomInstance = 6, Kind = Round2Events.DoubleJumped, A = 1 }
+        };
+        painter.BeginRun();
+        Paint(f, events);
+        Check(layers.Count(l => l.Key == "hit_spark_0") == 2 &&
+            layers.Count(l => l.Color == 0xffd079ff && l.W == 9 && l.H == 3) == 4 &&
+            layers.Any(l => l.X == 304 && l.Y == 266), "cleave, manual brackets, jump arc");
+        int count = layers.Count;
+        Paint(f, events);
+        Check(count == layers.Count, "no duplicate V4 pulses");
+        painter.ReducedFlash = true;
+        Paint(f, events);
+        Check(!layers.Any(l => l.Key == "hit_spark_0"), "reduced cleave");
+        painter.ReducedFlash = false;
+        f.Tick += 6;
+        Paint(f, events);
+        Check(!layers.Any(l => l.Key == "hit_spark_0"), "six-tick slash");
+        w.Aim.ManualLock = false;
+        w.Interaction = new InteractionCandidate { Kind = InteractionKind.LockedDoor };
+        f.Exit = new ExitView { Id = 1, X = 550, Y = 306, State = ExitState.Locked };
+        painter.NoShake = true;
+        Paint(f, events);
+        Check(layers.Count(l => l.Color == Jade && l.W == 2 && l.H == 12) >= 2 &&
+            layers.Any(l => l.X == 550 && l.Y == 238 && l.W >= 23) &&
+            layers.Any(l => l.X == 288 && l.Angle == 45 && l.Color == Jade), "auto brackets and gate to target");
+        painter.NoShake = false;
+        Console.WriteLine("PASS V4 cleave, brackets, jump arc, gate marker and pulse lifetime");
+    }
+
     static void ChainAndBridge()
     {
         var s = Arena(6);
@@ -407,6 +449,7 @@ static partial class Round2Checks
         var frame = Platforms();
         Geometry(frame);
         Feedback(frame);
+        Round3Feedback();
         ChainAndBridge();
         Overlap();
         ReleasedProjectile();

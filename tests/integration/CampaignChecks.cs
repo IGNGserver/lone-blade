@@ -165,10 +165,134 @@ static class CampaignChecks
         var compiled = asset.Compile();
         string Json(object value) => JsonSerializer.Serialize(value, value.GetType(), options);
         if (!JsonNode.DeepEquals(JsonNode.Parse(raw), JsonNode.Parse(Json(asset))) ||
-            Json(asset.ToDto()) != Json(CampaignRules.CreateRound2()) ||
+            Json(asset.ToDto()) != Json(CampaignRules.CreateRound3()) ||
             Json(compiled) != Json(SliceRules.DefaultCampaign()))
-            throw new Exception("Staged YAML, authored DTO and compiled Round 2 rules disagree");
+            throw new Exception("Staged YAML, authored DTO and compiled Round 3 rules disagree");
         return compiled;
+    }
+
+    internal static void Round3(CompiledRules rules)
+    {
+        void Check(bool ok, string detail)
+        {
+            if (!ok) throw new Exception("V4 " + detail);
+        }
+        for (int weapon = 1; weapon <= 3; weapon++)
+        for (int tier = 0; tier <= 2; tier++)
+        {
+            var disk = new MemorySaveStorage();
+            var data = new ProfileData { weapon = weapon, unlocked = new[] { 2, 3 },
+                clearedTier = 2, best = new[] { 50000, 50000, 50000 } };
+            SliceSession NewSession() => new SliceSession(20261222, rules,
+                new ProfileSession(data, p => data = p), new SaveSession(disk));
+            bool replay = tier == 0 && weapon == 1;
+            if (replay)
+            {
+                // A valid envelope can still carry an impossible magazine.
+                var invalid = new RunSaveSlot { seed = 99, hp = 100, maxHp = 100, ammo = 8 };
+                Check(new SaveSession(disk).SaveManual(3, invalid), "invalid fixture");
+            }
+            var session = NewSession();
+            void Display(InputFrame input = default, double seconds = 0)
+            {
+                session.Display(input, false, seconds);
+                Check(GameEntry.Matches(4, 17, session.Hud.Slots), "HUD");
+                session.Sim?.ClearEvents();
+            }
+            void Click(int index)
+            {
+                session.MenuClick(session.MenuPageCode + index);
+                Display();
+            }
+            Click(2);
+            for (int i = 0; i < tier; i++) Click(4);
+            Click(5);
+            Display();
+            var sim = session.Sim;
+            Check(sim.Tier == tier && sim.Revision == 4 && session.Hud.Slots[H.Capacity] == sim.MagazineCapacity,
+                "loadout and magazine");
+            if (replay)
+            {
+                Display(new InputFrame { Pause = true });
+                Click(2);
+                Click(9);
+                Check(session.Sim == sim && sim.Frame.Paused && data.run == 1 &&
+                    session.Hud.Slots[H.Phase] == (int)WirePhase.SaveLoad, "invalid load replaced run");
+                Click(11);
+                Check(session.Hud.Slots[H.Selection] == 27 && new SaveSession(disk).GetSlot(3).occupied,
+                    "delete confirmation");
+                Click(11);
+                Check(!new SaveSession(disk).GetSlot(3).occupied, "delete");
+                Click(7); // Manual slot 2, before earning any seals.
+                Click(0);
+                Display();
+            }
+            // Heavy changes travel time. Certify a new input sequence over a copy
+            // of the actual plan, without changing the live blueprint or actors.
+            IReadOnlyList<RouteStep> Route(RoomBlueprint b)
+            {
+                int speed = rules.Round3.Weapons.Single(w => w.WeaponId == weapon).MoveSpeedPct;
+                if (speed == 100) return b.SafeRoute;
+                var motion = MotionSpec.PlayerRound3;
+                motion.WalkPixelsPerSecond = rules.Start.WalkSpeed * speed / 100;
+                motion.DepthPixelsPerSecond = rules.Start.DepthSpeed * speed / 100;
+                var copy = new RoomLayout {
+                    RoomId = b.RoomId, MapId = b.MapId, Entry = b.Entry, Door = b.Door,
+                    Objective = b.Objective, Director = b.Director, Anchors = b.Anchors.ToArray(),
+                    Surfaces = b.Surfaces.ToArray(), Mechanisms = b.Mechanisms.ToArray(),
+                    Links = b.Links.ToArray(), Spawns = b.Spawns.ToArray(), Targets = b.Targets.ToArray()
+                };
+                RouteProof.Build(copy, motion);
+                return copy.SafeRoute;
+            }
+            int room = 0;
+            foreach (var action in Round2Checks.Pilot(sim, Route))
+            {
+                if (room != sim.Frame.Room)
+                {
+                    var auto = new SaveSession(disk).GetSlot(0);
+                    Check(auto.occupied && auto.room == ++room && auto.weaponId == weapon &&
+                        auto.tier == tier && auto.seed == sim.Seed, "room checkpoint");
+                }
+                if (action.Pick != 0 && room == 4)
+                {
+                    Display(new InputFrame { Pause = true });
+                    Click(1);
+                    Click(4);
+                    Click(0);
+                    Display();
+                    Check(!sim.Frame.Paused && sim.Frame.Phase == RunPhase.Draft, "resume draft");
+                }
+                Display(Decode(action), 1d / 60);
+                if (action.Pick != 0) Display();
+            }
+            Check(room == 12 && sim.Frame.Phase == RunPhase.Won && data.seals == 5 &&
+                !new SaveSession(disk).GetSlot(0).occupied, "win and auto cleanup");
+            session = NewSession();
+            Click(1);
+            Click(3);
+            Check(session.Sim.Frame.Room == 4 && session.Sim.Frame.Phase == RunPhase.Draft &&
+                data.awardMask == 7 && data.seals == 5, "reload paid draft");
+            Display(new InputFrame { Pick = 1 });
+            Check(session.Sim.Frame.Room == 5 && new SaveSession(disk).GetSlot(0).room == 5, "draft to room 5");
+            if (replay)
+            {
+                session = NewSession();
+                Click(1);
+                Click(6);
+                Display();
+                // Restoring enters the checkpoint after the fresh simulation's bootstrap room.
+                foreach (var action in Round2Checks.Pilot(session.Sim, restored: true))
+                {
+                    Display(Decode(action), 1d / 60);
+                    if (action.Pick != 0) Display();
+                }
+                Check(session.Sim.Frame.Phase == RunPhase.Won && data.seals == 5 &&
+                    data.awardMask == 15, "old manual checkpoint paid twice");
+                Console.WriteLine("PASS V4 invalid load, delete confirmation and a second win from room 1 without duplicate seals");
+            }
+            Console.WriteLine($"PASS V4 YAML campaign tier={tier} weapon={weapon} rooms={room} ticks={sim.Frame.Tick} seals={data.seals}, manual draft reload");
+        }
     }
 
     static InputFrame Decode(TickInput action)
@@ -262,7 +386,7 @@ static class CampaignChecks
         }
 
         Check(slots[H.Phase] == 0 && disk == null, "title");
-        Console.WriteLine("PASS four staged YAML assets -> DTO -> compiled V3 defaults, 32-slot menu");
+        Console.WriteLine("PASS V3 defaults, 32-slot menu");
         for (int turn = 0; turn < 4; turn++)
         {
             int tier = Math.Min(2, turn);

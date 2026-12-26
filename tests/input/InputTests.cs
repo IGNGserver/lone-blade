@@ -177,8 +177,19 @@ static partial class InputTests
             BrowserTrace(JsonSerializer.Deserialize<float[][]>(Console.In.ReadToEnd()));
             return;
         }
+        if (args.Length == 1 && args[0] == "--web-v4")
+        {
+            var latch = new InputLatch(4);
+            foreach (var packet in JsonSerializer.Deserialize<float[][]>(Console.In.ReadToEnd()))
+            {
+                latch.Push(InputPacket.Decode(packet, 4), false);
+                Console.WriteLine(JsonSerializer.Serialize(Tick(latch), Json));
+            }
+            return;
+        }
         Packets();
         Round2Latch();
+        Round3Latch();
         BrowserRecovery();
         Replay();
         CatchUp();

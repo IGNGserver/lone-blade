@@ -36,7 +36,8 @@ namespace Westward.Spatial
             in CollisionSnapshot world)
         {
             if (spec.HalfX <= 0 || spec.HalfZ <= 0 || spec.Gravity >= 0 || spec.StandingHeight <= 0 ||
-                spec.SlidingHeight < 0 || spec.WalkPixelsPerSecond < 0 || spec.DepthPixelsPerSecond < 0)
+                spec.SlidingHeight < 0 || spec.WalkPixelsPerSecond < 0 || spec.DepthPixelsPerSecond < 0 ||
+                spec.MaxAirJumps < 0 || spec.DoubleJumpSpeed < 0)
                 throw new ArgumentOutOfRangeException(nameof(spec));
             if (!(intent.X >= -1 && intent.X <= 1 && intent.Y >= -1 && intent.Y <= 1))
                 throw new ArgumentOutOfRangeException(nameof(intent));
@@ -53,6 +54,7 @@ namespace Westward.Spatial
             }
 
             bool supported = Support(spec, body, world, out var carry);
+            if (supported) b.AirJumpsRemaining = spec.MaxAirJumps;
             if (!supported && body.SupportId != 0) b.CoyoteTicks = spec.CoyoteTicks;
             b.SlideTicks = supported ? Age(body.SlideTicks) : 0;
             b.SlideCooldownTicks = Age(body.SlideCooldownTicks);
@@ -62,12 +64,23 @@ namespace Westward.Spatial
             bool canCancel = b.SlideTicks == 0 || spec.SlideTicks - b.SlideTicks >= spec.JumpCancelTicks;
             bool jump = spec.JumpSpeed > 0 && b.JumpBufferTicks > 0 && canCancel &&
                         (supported || b.CoyoteTicks > 0);
+            bool airJump = !jump && !supported && b.CoyoteTicks == 0 && intent.JumpPressed &&
+                           b.AirJumpsRemaining > 0 && spec.DoubleJumpSpeed > 0;
+            bool launched = jump || airJump;
             if (jump)
             {
                 b.JumpBufferTicks = b.SlideBufferTicks = b.CoyoteTicks = b.SlideTicks = 0;
                 b.Velocity.Y = spec.JumpSpeed;
                 b.JumpReleased = false;
                 result.Contacts |= Contacts.Launched;
+            }
+            else if (airJump)
+            {
+                b.AirJumpsRemaining--;
+                b.JumpBufferTicks = b.SlideBufferTicks = b.SlideTicks = 0;
+                b.Velocity.Y = spec.DoubleJumpSpeed;
+                b.JumpReleased = false;
+                result.Contacts |= Contacts.Launched | Contacts.AirJumped;
             }
             else if (!b.JumpReleased && !intent.JumpHeld && b.Velocity.Y > 0)
             {
@@ -76,7 +89,7 @@ namespace Westward.Spatial
             }
             if (b.SlideTicks == 0 && x != 0) b.Facing = Math.Sign(x);
             if (b.Facing == 0) b.Facing = 1;
-            if (supported && !jump && b.SlideBufferTicks > 0 && b.SlideTicks == 0 &&
+            if (supported && !launched && b.SlideBufferTicks > 0 && b.SlideTicks == 0 &&
                 b.SlideCooldownTicks == 0 && spec.SlideTicks > 0)
             {
                 b.SlideBufferTicks = 0;
@@ -88,12 +101,12 @@ namespace Westward.Spatial
                 ? Travel(spec.SlidePixelsPerSecond, b.Facing * P, ref b.Remainder.X)
                 : Travel(spec.WalkPixelsPerSecond, x, ref b.Remainder.X);
             b.Velocity.Z = Travel(spec.DepthPixelsPerSecond, z, ref b.Remainder.Z);
-            b.Velocity.Y = checked((supported && !jump ? 0 : b.Velocity.Y) + spec.Gravity);
+            b.Velocity.Y = checked((supported && !launched ? 0 : b.Velocity.Y) + spec.Gravity);
             var end = Plus(Plus(body.Foot, carry), b.Velocity);
             Clamp(ref end);
             b.SupportId = 0;
             Resolve(spec, world, ref b, end, ref result);
-            if (jump && !intent.JumpHeld && b.Velocity.Y > 0)
+            if (launched && !intent.JumpHeld && b.Velocity.Y > 0)
             {
                 // A tap already released at sampling still gets a full first step.
                 b.Velocity.Y = Math.Min(b.Velocity.Y, spec.ReleaseSpeed);
@@ -104,14 +117,15 @@ namespace Westward.Spatial
             if (b.SupportId == 0)
             {
                 b.StableTicks = b.SlideTicks = 0;
-                b.CoyoteTicks = supported && !jump ? spec.CoyoteTicks : Age(b.CoyoteTicks);
+                b.CoyoteTicks = supported && !launched ? spec.CoyoteTicks : Age(b.CoyoteTicks);
                 if (b.Foot.Y < FallLimit) result.Contacts |= Contacts.OutOfBounds;
             }
             else
             {
                 b.CoyoteTicks = 0;
+                b.AirJumpsRemaining = spec.MaxAirJumps;
                 b.StableTicks = b.SupportId == body.SupportId ? body.StableTicks + 1 : 1;
-                if (!supported || jump)
+                if (!supported || launched)
                 {
                     result.Contacts |= Contacts.Landed;
                     result.ContactSurfaceId = b.SupportId;

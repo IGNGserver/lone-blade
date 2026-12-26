@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 
 // Same public controls and DOM assertions for a running WebGL player and the
 // stepped browser fixture. Only the fixture can advance the clock itself.
-module.exports = async function firstRooms(page, {hold, advance, click}) {
+module.exports = async function firstRooms(page, {hold, advance, click, v4 = false}) {
   const field = page.locator('#field');
   const until = async (state, budget = 240) => {
     if (advance) {
@@ -56,15 +56,16 @@ module.exports = async function firstRooms(page, {hold, advance, click}) {
   };
 
   await until({phase:0});
-  await click('#go');
+  await click(v4 ? '#btn-new-game' : '#go');
   await until({phase:1, room:1});
   await neutral();
   await click('#pause');
   if (advance) await advance();
-  await page.locator('#resume').waitFor({state:'visible'});
-  await click('#resume');
+  const resume = v4 ? '#pause-actions button:first-child' : '#resume';
+  await page.locator(resume).waitFor({state:'visible'});
+  await click(resume);
   if (advance) await advance();
-  await page.locator('#paused').waitFor({state:'hidden'});
+  await page.locator(v4 ? '#pause-actions' : '#paused').waitFor({state:'hidden'});
   await neutral();
 
   assert.match(await page.locator('#objective').textContent(), /点亮灯火 0\/2/);

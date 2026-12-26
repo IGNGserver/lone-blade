@@ -11,6 +11,35 @@ mergeInto(LibraryManager.library, {
   WatchSaveProfile: function (ptr) {
     if (window.gufengProfile) window.gufengProfile.commit(JSON.parse(UTF8ToString(ptr)));
   },
+  // The save store owns validation, cross-tab checks and memory fallback.
+  // Unity frees the returned UTF-8 string. Zero means unavailable or rejected.
+  WatchLoadSaves: function () {
+    try {
+      var store = window.gufengSaves;
+      if (!store) return 0;
+      var catalog = store.read();
+      if (!catalog) return 0;
+      var json = JSON.stringify(catalog);
+      var size = lengthBytesUTF8(json) + 1;
+      var ptr = _malloc(size);
+      if (!ptr) return 0;
+      stringToUTF8(json, ptr, size);
+      return ptr;
+    } catch (error) { return 0; }
+  },
+  WatchSaveCatalog: function (ptr) {
+    try {
+      var store = window.gufengSaves;
+      if (!store || !Number.isInteger(ptr) || ptr <= 0 || ptr >= HEAPU8.length) return 0;
+      var end = HEAPU8.indexOf(0, ptr);
+      if (end < 0) return 0;
+      var json = new TextDecoder('utf-8', {fatal:true}).decode(HEAPU8.subarray(ptr, end));
+      var catalog = JSON.parse(json);
+      if (!catalog || catalog.version !== 1 || !Array.isArray(catalog.slots) || catalog.slots.length !== 4)
+        return 0;
+      return store.commit(catalog) === true ? 1 : 0;
+    } catch (error) { return 0; }
+  },
   // Emscripten links $watchBridge as watchBridge. The browser fixtures execute
   // the raw library before linking and call its methods on the library object.
   $watchBridge: {
@@ -23,6 +52,7 @@ mergeInto(LibraryManager.library, {
       if (version === 1 && host.version === 2)
         return typeof host.readLegacy === 'function' && this.matches(host, 2);
       if (version !== host.version || (version !== 1 && typeof host.meta !== 'function')) return false;
+      if (version === 4) return host.inputCount === 17 && host.hudCount === 36;
       if (version === 3) return host.inputCount === 15 && host.hudCount === 32;
       // Original V1 and V2 hosts do not advertise sizes. Reject conflicting declarations.
       return (host.inputCount === undefined || host.inputCount === (version === 1 ? 10 : 13)) &&
@@ -69,7 +99,7 @@ mergeInto(LibraryManager.library, {
       for (var i = 0; i < count; ++i) {
         var v = sample[i];
         if (!Number.isFinite(v) || (i < 2 && Math.abs(v) > 1) ||
-            (i >= 4 && (!Number.isInteger(v) || v < (i === 11 ? -1 : 0) ||
+            (i >= 4 && (!Number.isInteger(v) || v < (i === 11 || i === 15 || i === 16 ? -1 : 0) ||
              v > (i === 12 ? 3 : 1)))) return false;
         packet[i] = v;
       }
@@ -78,7 +108,7 @@ mergeInto(LibraryManager.library, {
     },
 
     read: function (version, ptr) {
-      var host, count = version === 3 ? 15 : version === 2 ? 13 : 10;
+      var host, count = version === 4 ? 17 : version === 3 ? 15 : version === 2 ? 13 : 10;
       try {
         host = typeof window !== 'undefined' && window.watch;
         if (this.matches(host, version) && (!this.reader || this.reader === host) &&
@@ -102,7 +132,7 @@ mergeInto(LibraryManager.library, {
         host = typeof window !== 'undefined' && window.watch;
         if (!Number.isInteger(ptr)) return this.fail(host, 'hud');
         start = ptr / 4;
-        if (this.matches(host, version) && count === (version === 3 ? 32 : 20) &&
+        if (this.matches(host, version) && count === (version === 4 ? 36 : version === 3 ? 32 : 20) &&
             Number.isInteger(start) && start > 0 && start + count <= HEAP32.length &&
             HEAP32[start] === version && host.hud(HEAP32.slice(start, start + count)) !== false)
           return 1;
@@ -176,5 +206,20 @@ mergeInto(LibraryManager.library, {
   WatchMetaV3: function (ptr, len) {
     var bridge = typeof watchBridge !== 'undefined' ? watchBridge : this.$watchBridge;
     return bridge.meta(3, ptr, len);
+  },
+  WatchReadV4__deps: ['$watchBridge'],
+  WatchReadV4: function (ptr) {
+    var bridge = typeof watchBridge !== 'undefined' ? watchBridge : this.$watchBridge;
+    return bridge.read(4, ptr);
+  },
+  WatchHudV4__deps: ['$watchBridge'],
+  WatchHudV4: function (ptr, count) {
+    var bridge = typeof watchBridge !== 'undefined' ? watchBridge : this.$watchBridge;
+    return bridge.hud(4, ptr, count);
+  },
+  WatchMetaV4__deps: ['$watchBridge'],
+  WatchMetaV4: function (ptr, len) {
+    var bridge = typeof watchBridge !== 'undefined' ? watchBridge : this.$watchBridge;
+    return bridge.meta(4, ptr, len);
   }
 });

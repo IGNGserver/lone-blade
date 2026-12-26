@@ -24,17 +24,21 @@ env = dict(os.environ, DOTNET_ROOT=str(sdk), DOTNET_CLI_HOME=str(scratch),
 def stage(directory):
     directory.mkdir(parents=True, exist_ok=True)
     project = directory / "CoreSimTests.csproj"
+    core = root / "Unity/Assets/Core"
+    # The independent Sim worker starts with frozen V4 contracts and V3 content.
+    integration = "M4M5_INTEGRATION"
+    if (core / "Content/SaveSystem.cs").is_file():
+        integration += ";ROUND3_CONTENT"
     project.write_text("""<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <LangVersion>9.0</LangVersion>
-    <DefineConstants>$(DefineConstants);M4M5_INTEGRATION</DefineConstants>
+    <DefineConstants>$(DefineConstants);%s</DefineConstants>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 </Project>
-""", encoding="utf-8")
-    core = root / "Unity/Assets/Core"
+""" % integration, encoding="utf-8")
     for source_dir in (core / "Contracts", core / "Spatial", core / "Sim", core / "Content", core / "Input", here):
         for source in sorted(source_dir.rglob("*.cs")):
             dest = directory / source_dir.name / source.relative_to(source_dir)

@@ -11,6 +11,7 @@ namespace Westward.Content
     {
         readonly CompiledRules rules;
         readonly WeaponDef weapon;
+        readonly WeaponSpecV4 weaponV4;
         readonly Dictionary<int, CardDef> cards;
         readonly Dictionary<int, int> ranks = new Dictionary<int, int>();
         readonly HashSet<int> owned = new HashSet<int>();
@@ -22,22 +23,90 @@ namespace Westward.Content
 
         public RunRewards(CompiledRules rules, uint seed, int weaponId = 1, IEnumerable<int> unlocks = null, int mode = 0)
         {
-            this.rules = rules;
+            this.rules = rules ?? throw new ArgumentNullException(nameof(rules));
             this.seed = seed;
             this.mode = mode;
             nextDraft = Progression.StartRoom(mode);
             unlocked = new HashSet<int>(unlocks ?? Array.Empty<int>());
             if (weaponId != 1 && !unlocked.Contains(weaponId)) throw new ArgumentException(nameof(weaponId));
             weapon = rules.Weapons.Single(w => w.Id == weaponId);
+            weaponV4 = rules.Round3?.Weapons?.SingleOrDefault(w => w.WeaponId == weaponId);
             cards = rules.Rewards.Cards.ToDictionary(c => c.Id);
             Stats = rules.Start;
         }
 
+        public RunRewards(CompiledRules rules, RunSaveSlot restore, IEnumerable<int> unlocks = null, int mode = 0)
+        {
+            this.rules = rules ?? throw new ArgumentNullException(nameof(rules));
+            if (restore == null || !restore.occupied || !restore.Valid())
+                throw new ArgumentException("Invalid save slot", nameof(restore));
+            int startRoom = Progression.StartRoom(mode);
+            if (restore.room < startRoom || restore.room > 12)
+                throw new ArgumentOutOfRangeException(nameof(restore), "Save room out of range");
+
+            seed = unchecked((uint)restore.seed);
+            this.mode = mode;
+            nextDraft = restore.room;
+            unlocked = new HashSet<int>(unlocks ?? Array.Empty<int>());
+            if (restore.weaponId != 1 && !unlocked.Contains(restore.weaponId))
+                throw new ArgumentException("Weapon not unlocked", nameof(restore));
+
+            weapon = rules.Weapons.Single(w => w.Id == restore.weaponId);
+            weaponV4 = rules.Round3?.Weapons?.SingleOrDefault(w => w.WeaponId == restore.weaponId);
+            cards = rules.Rewards.Cards.ToDictionary(c => c.Id);
+
+            for (int i = 0; i < 4; i++)
+            {
+                int id = i + 1;
+                int rank = restore.ranks[i];
+                if (rank > 0)
+                {
+                    if (!cards.TryGetValue(id, out var statCard) || statCard.Kind != CardKind.Stat || rank > statCard.RankCap)
+                        throw new ArgumentException($"Invalid stat rank {id}={rank}", nameof(restore));
+                    ranks[id] = rank;
+                }
+            }
+            foreach (int id in restore.relics)
+            {
+                if (!cards.TryGetValue(id, out var relic) || relic.Kind != CardKind.Relic)
+                    throw new ArgumentException($"Invalid relic {id}", nameof(restore));
+                owned.Add(id);
+            }
+
+            Stats = BuildStats();
+            InstantReload = restore.instantReload;
+            if (restore.ward)
+                Ward = cards.Values.FirstOrDefault(c => c.Effect == RewardEffect.SupplyWard)?.Amount ?? 5;
+            if (restore.phase == (int)RunPhase.Draft && restore.room < 12)
+            {
+                foreach (int id in restore.draftOffer)
+                    if (!cards.ContainsKey(id))
+                        throw new ArgumentException($"Invalid draft card {id}", nameof(restore));
+                offer = (int[])restore.draftOffer.Clone();
+            }
+        }
+
+        public int WeaponId => weapon.Id;
+        public WeaponDef Weapon => weapon;
+        public WeaponSpecV4 WeaponV4 => weaponV4;
+        public int NextDraft => nextDraft;
+        public int[] OwnedRelics => owned.OrderBy(id => id).ToArray();
         public StatBlock Stats { get; private set; }
         public bool InstantReload { get; private set; }
         public int Ward { get; private set; }
         public int Rank(int id) => ranks.TryGetValue(id, out int rank) ? rank : 0;
         public int RelicBonus(int id) => owned.Contains(id) ? cards[id].Amount : 0;
+
+        public void ExportSave(RunSaveSlot target)
+        {
+            if (target == null) throw new ArgumentNullException(nameof(target));
+            target.weaponId = weapon.Id;
+            target.ranks = new[] { Rank(1), Rank(2), Rank(3), Rank(4) };
+            target.relics = OwnedRelics;
+            target.instantReload = InstantReload;
+            target.ward = Ward > 0;
+            target.draftOffer = offer != null && offer.Length == 3 ? (int[])offer.Clone() : new int[3];
+        }
 
         public int ShotDamage(float distanceX, bool counter)
         {

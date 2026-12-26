@@ -121,11 +121,13 @@ def check_assets():
         require((config / name).read_bytes() == (PROJECT.parent / "assets/font" / name).read_bytes(),
                 f"Native and Web font sources differ: {name}")
     rules = docs[config / "GameRules.asset"][11400000]["MonoBehaviour"]
-    require(rules["Revision"] == 3, "Watch must use the Round 2 campaign")
+    require(rules["Revision"] == 4, "Watch must use the Round 3 campaign")
+    require([w["WeaponId"] for w in rules["Round3Weapons"]] == [1, 2, 3] and
+            [w["Id"] for w in rules["Weapons"]] == [1, 2, 3], "Expected all three V4 weapons")
     web = PROJECT.parent / "Web"
-    require((web / "index.html").read_text(encoding="utf-8").count('data-bridge="3"') == 1 and
-            (web / "boot.js").read_text(encoding="utf-8").count("const requiredBridge = 3;") == 1,
-            "Expected V3 page and loader")
+    require((web / "index.html").read_text(encoding="utf-8").count('data-bridge="4"') == 1 and
+            (web / "boot.js").read_text(encoding="utf-8").count("const requiredBridge = 4;") == 1,
+            "Expected V4 page and loader")
     for key, book in (("Enemies", "EnemyBook"), ("Rooms", "RoomBook"), ("Rewards", "RewardBook")):
         require(assets[rules[key]["guid"]] == config / (book + ".asset"), f"Wrong {key} binding")
     rooms = docs[config / "RoomBook.asset"][11400000]["MonoBehaviour"]["Rooms"]

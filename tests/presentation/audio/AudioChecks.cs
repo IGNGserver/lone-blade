@@ -184,6 +184,31 @@ static partial class Round2Checks
         Console.WriteLine("PASS V3 1/2/5 tick batches, six new events, two chain links, gold, slides, gate and draft");
     }
 
+    static void Round3Audio()
+    {
+        var heard = new List<string>();
+        var router = new CueRouter((key, gain) => heard.Add(key), Keys.Contains);
+        var f = Room();
+        var events = new[] {
+            Event(1, Round2Events.DoubleJumped, 90),
+            Event(2, Round2Events.MeleeSlash, 90, activation: 2, value: 2),
+            Event(3, Round2Events.TargetLockChanged, 90, target: 2, activation: 1),
+            Event(4, Round2Events.StatusChanged, 90),
+            Event(5, Round2Events.LockedDoorTouched, 90),
+            Event(6, Round2Events.TutorialStepChanged, 90)
+        };
+        router.Flush(f, events, false);
+        router.Flush(f, events, false);
+        Check(heard.SequenceEqual(new[] { "menu_confirm", "afterimage_whoosh", "afterimage_whoosh",
+            "actor_hit", "menu_confirm", "gate_slam" }), "V4 batch");
+        heard.Clear();
+        router.BeginRun();
+        router.Flush(f, events, true);
+        router.Flush(f, events, false);
+        Check(heard.Count == 0, "V4 muted events stay consumed");
+        Console.WriteLine("PASS V4 cues, mute and replay");
+    }
+
     static void AudioGuns()
     {
         foreach (string mode in new[] { "visible", "skipped", "event", "cancelled", "revoked", "muted", "volley" })
@@ -304,6 +329,7 @@ static partial class Round2Checks
     {
         Wire(args[0]);
         AudioBatches();
+        Round3Audio();
         AudioGuns();
         AudioRevisit();
         SoakAudio();

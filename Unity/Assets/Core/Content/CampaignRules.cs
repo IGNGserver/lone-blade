@@ -13,7 +13,7 @@ namespace Westward.Content
         public const int FallEnemyDamage = 35, FallPlayerDamage = 20, FallBossDamage = 25;
         public const int Magazine = 5, CounterTicks = 48, EchoRange = 90;
         public const int MedicineHp = 18, PickupX = 22, PickupY = 9;
-        public const int ShortGun = 2;
+        public const int ShortGun = 2, HeavyBladeGun = 3;
 
         public static GameRules Create() => new GameRules
         {
@@ -28,6 +28,7 @@ namespace Westward.Content
         public static GameRules Create(int revision) => revision switch {
             GameEntry.CampaignRevision => Create(),
             GameEntry.Round2Revision => CreateRound2(),
+            GameEntry.Round3Revision => CreateRound3(),
             _ => throw new ArgumentOutOfRangeException(nameof(revision))
         };
 
@@ -40,7 +41,7 @@ namespace Westward.Content
                 Enemy(EnemyKind.Thrower, 30, 54, 210, 0, Attack(101, ShapeKind.Lob, 48, 90, 14, 240))
             }).ToArray();
             var chunks = new[] { Round2Maps.Wing(false), Round2Maps.Wing(true) }
-                .Concat(Enumerable.Range(1, 12).Select(Round2Maps.Middle)).ToArray();
+                .Concat(Enumerable.Range(1, 12).Select(id => Round2Maps.Middle(id))).ToArray();
             return new GameRulesV3 {
                 Start = basis.Start, Weapons = basis.Weapons, TierRecoveryPct = basis.TierRecoveryPct,
                 Heal = basis.Heal, Enemies = basis.Enemies, Rooms = basis.Rooms, Rewards = basis.Rewards,
@@ -50,6 +51,56 @@ namespace Westward.Content
                     Enemies = basis.Enemies.Enemies.Select(Movement).ToArray(),
                     Attacks = basis.Enemies.Enemies.SelectMany(e =>
                         e.Attacks.Select(a => Volume(e.Id, a))).ToArray()
+                }
+            };
+        }
+
+        public static GameRulesV4 CreateRound3()
+        {
+            var basis = CreateRound2();
+            var chunks = new[] { Round2Maps.Wing(false), Round2Maps.Wing(true) }
+                .Concat(Enumerable.Range(1, 12).Select(id => Round2Maps.Middle(id, round3: true))).ToArray();
+            return new GameRulesV4 {
+                Start = basis.Start,
+                Weapons = new[] {
+                    Weapon(1, 10, 0, 10, 19, 69, 99),
+                    Weapon(ShortGun, 13, 100, 8, 17, 63, 90),
+                    Weapon(HeavyBladeGun, 15, 160, 11, 23, 78, 112)
+                },
+                TierRecoveryPct = basis.TierRecoveryPct,
+                Heal = basis.Heal,
+                Enemies = basis.Enemies,
+                Rooms = basis.Rooms,
+                Rewards = basis.Rewards,
+                Round2 = new Round2Book {
+                    Chunks = chunks,
+                    Rooms = Enumerable.Range(1, 12).Select(id =>
+                        Round2Maps.Join(Round2Maps.Template(id), chunks[0], chunks[id + 1], chunks[1],
+                            0, MotionSpec.PlayerRound3)).ToArray(),
+                    Enemies = basis.Round2.Enemies,
+                    Attacks = basis.Round2.Attacks
+                },
+                Round3 = new Round3Book {
+                    Weapons = new[] {
+                        new WeaponSpecV4 {
+                            WeaponId = 1, Capacity = 5, MeleeDamage = 12, MeleeRange = 46, MeleeIntervalTicks = 16,
+                            MoveSpeedPct = 100, SlideCooldownDelta = 0, OverheatThreshold = 0,
+                            BuffKind = StatusKind.None, DebuffKind = StatusKind.None,
+                            BuffDurationTicks = 0, DebuffDurationTicks = 0
+                        },
+                        new WeaponSpecV4 {
+                            WeaponId = ShortGun, Capacity = 5, MeleeDamage = 15, MeleeRange = 50, MeleeIntervalTicks = 15,
+                            MoveSpeedPct = 100, SlideCooldownDelta = 0, OverheatThreshold = 0,
+                            BuffKind = StatusKind.WindStep, DebuffKind = StatusKind.FarSpreadPenalty,
+                            BuffDurationTicks = 150, DebuffDurationTicks = 90
+                        },
+                        new WeaponSpecV4 {
+                            WeaponId = HeavyBladeGun, Capacity = 4, MeleeDamage = 18, MeleeRange = 54, MeleeIntervalTicks = 18,
+                            MoveSpeedPct = 88, SlideCooldownDelta = 12, OverheatThreshold = 4,
+                            BuffKind = StatusKind.ArmorBreak, DebuffKind = StatusKind.Overheat,
+                            BuffDurationTicks = 180, DebuffDurationTicks = 90
+                        }
+                    }
                 }
             };
         }
@@ -132,10 +183,11 @@ namespace Westward.Content
             _ => null
         };
 
-        static WeaponDef Weapon(int id, int damage, int nearX, int farDamage) => new WeaponDef
+        static WeaponDef Weapon(int id, int damage, int nearX, int farDamage,
+            int fireInterval = 19, int manualReload = 69, int emptyReload = 99) => new WeaponDef
         {
             Id = id, Damage = damage, NearX = nearX, FarX = 640, FarDamage = farDamage,
-            FireIntervalTicks = 19, ManualReloadTicks = 69, EmptyReloadTicks = 99
+            FireIntervalTicks = fireInterval, ManualReloadTicks = manualReload, EmptyReloadTicks = emptyReload
         };
 
         static AttackDef Attack(int id, ShapeKind shape, int windup, int recovery, int damage, int a, int b = 0)

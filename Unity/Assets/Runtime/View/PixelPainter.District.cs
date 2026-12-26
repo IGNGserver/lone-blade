@@ -147,6 +147,20 @@ namespace Westward
                     uint face = wood ? 0x613622ffu : 0x253043ffu;
                     uint trim = wood ? 0xd6945bff : 0x95afbfff;
                     float thickness = Math.Min(32, Math.Max(3, d.Thickness / (float)Unit));
+                    if (y >= 60 * Unit && right - l >= 28)
+                    {
+                        // Recessed timbers, with the bright lip marking the playable edge.
+                        for (int side = -1; side <= 1; side += 2)
+                        {
+                            float post = side < 0 ? l + 8 : right - 8;
+                            float baseY = Screen(Point(r.X0, r.Z1)).FootY;
+                            Box(post - 3, front, post + 3, baseY, 0x351f1cb0);
+                            Box(post - 2, front, post, baseY, 0xaf6942a0);
+                            Line(post, front + 19, post - side * 12, front + 4, 0xae754aff, 3);
+                            Line(post + side * 6, t + 2, post + side * 12, t - 3, Gold, 2);
+                        }
+                        trim = Gold;
+                    }
                     Box(l, t, right, front + thickness, Ink);
                     Box(l + 1, t + 1, right - 1, front, wood ? 0x865337ff : 0x4d637aff);
                     if (wood && right - l > 4 && front - t > 5)

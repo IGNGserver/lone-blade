@@ -14,6 +14,9 @@ namespace Westward
         [DllImport("__Internal")] internal static extern int WatchReadV3([Out] float[] values);
         [DllImport("__Internal")] internal static extern int WatchHudV3([In] int[] slots, int count);
         [DllImport("__Internal")] internal static extern int WatchMetaV3([In] byte[] utf8, int len);
+        [DllImport("__Internal")] internal static extern int WatchReadV4([Out] float[] values);
+        [DllImport("__Internal")] internal static extern int WatchHudV4([In] int[] slots, int count);
+        [DllImport("__Internal")] internal static extern int WatchMetaV4([In] byte[] utf8, int len);
     }
 }
 #endif

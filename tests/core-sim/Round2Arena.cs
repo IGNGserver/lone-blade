@@ -52,7 +52,15 @@ namespace Westward.Sim
         }
 
         internal bool Probe(Threat t, bool direct = true) => CanBook(t, direct);
-        internal void Refill() { Ammo = Capacity; shotReady = reloadEnd = 0; }
+        internal void ArmCounter(Actor e)
+        {
+            counterOwner = e.Id;
+            counterEnd = tick + 48;
+            counterAttack = Activation();
+            belt = true;
+        }
+
+        internal void Refill() { Ammo = MagazineCapacity; shotReady = reloadEnd = 0; }
         internal void SuppressDamage() => graceEnd = int.MaxValue;
         internal void EmptyGun() { Ammo = 0; reloadEnd = tick + 90; shotReady = tick + 90; }
         internal void DelaySlide(int ticks) => player.Body.SlideCooldownTicks = ticks;

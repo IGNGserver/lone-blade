@@ -21,7 +21,7 @@ static class AssetChecks
 
     internal static void Run()
     {
-        foreach (int rev in new[] { 2, 3 })
+        foreach (int rev in new[] { 2, 3, 4 })
         {
             var source = CampaignRules.Create(rev);
             var asset = new GameRulesAsset {
@@ -40,6 +40,7 @@ static class AssetChecks
             source.Rooms.Rooms[0].ChunkIds[0] = source.Enemies.Boss.AboveHalf[0] =
                 source.Rewards.RelicIds[0] = source.Heal.ElevatedRoomIds[0] = 999;
             if (source is GameRulesV3 v3) v3.Round2.Chunks[0].Anchors[0].Foot.X = 0;
+            if (source is GameRulesV4 v4) v4.Round3.Weapons[2].Capacity = 99;
             var loaded = JsonSerializer.Deserialize<GameRulesAsset>(Json(asset), Options);
             if (!loaded.Validate().Ok || Json(loaded.ToDto()) != baseline || Json(loaded.Compile()) != expected)
                 throw new Exception($"V{rev} data roundtrip");
@@ -47,8 +48,9 @@ static class AssetChecks
             copy.Rooms.Chunks[0].SpawnSlotIds[0] = copy.Enemies.Boss.BelowHalf[0] =
                 copy.TierRecoveryPct[0] = copy.Rewards.SupplyIds[0] = 999;
             if (copy is GameRulesV3 newer) newer.Round2.Rooms[0].SafeRoute[0].Ticks = 0;
+            if (copy is GameRulesV4 newerV4) newerV4.Round3.Weapons[0].MeleeDamage = 0;
             if (Json(loaded.ToDto()) != baseline) throw new Exception($"V{rev} leaked asset reference");
-            if (rev == 3)
+            if (rev >= 3)
             {
                 loaded.Rooms.Layouts[5].Director.MarkerTicks = 53;
                 if (loaded.Compile().Round2.Rooms[5].Director.MarkerTicks != 53)

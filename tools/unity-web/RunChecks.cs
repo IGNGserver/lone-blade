@@ -69,9 +69,15 @@ class RunChecks
             SliceChecks.BrowserCampaign(new RulesCompiler().Compile(CampaignRules.Create()));
             return;
         }
+        else if (args[1] == "v4")
+        {
+            SliceChecks.BrowserCampaign(CampaignChecks.Load(root));
+            return;
+        }
         else if (args[1] == "v3" || args[1] == "v3-market")
         {
-            SliceChecks.BrowserCampaign(CampaignChecks.Load(root), args[1] == "v3-market");
+            SliceChecks.BrowserCampaign(new Westward.Content.RulesCompiler().Compile(
+                Westward.Content.CampaignRules.CreateRound2()), args[1] == "v3-market");
             return;
         }
         else if (args[1] == "v2")
